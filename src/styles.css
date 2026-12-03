@@ -677,7 +677,7 @@ body { overflow: hidden; }
 .update-banner { flex: none; }
 
 /* Vorschau: drei Ansichten, jede passt aufs Fenster */
-.vorschau-pane { height: 100%; grid-template-rows: minmax(0, 1fr); }
+.vorschau-pane { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
 .vorschau-pane > .card { display: flex; flex-direction: column; min-height: 0; }
 .vorschau-pane .detail-head { flex-wrap: wrap; row-gap: 8px; margin-bottom: 14px; }
 .vorschau-pane .detail-head h2 { margin: 0 8px 0 0; }
@@ -685,7 +685,7 @@ body { overflow: hidden; }
 .vorschau-pane .big { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; container-type: size; }
 .vorschau-pane .big .desk { width: 100%; max-height: 100cqh; }
 .apps-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
-.apps-view .app-previews { grid-template-columns: 1fr 1fr; gap: 12px; }
+.apps-view .app-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .apps-view .app-win { height: 170px; }
 .palette-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; align-items: start; }
 .palette-view .palette { margin-top: 0; }
@@ -903,7 +903,7 @@ svg { flex: none; }
   .stage-desktop .win { box-shadow: 0 6px 18px #0003; }
   .vstrip { grid-template-columns: repeat(9,minmax(0,1fr)); gap: 5px; }
   .vchip { padding: 5px; }
-  .vchip-name { white-space: normal; overflow-wrap: anywhere; }
+  .vchip-name { white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
   .field { padding: 13px 0; gap: 8px; }
   @container (max-width: 580px) { .vstrip { grid-template-columns: repeat(5,minmax(0,1fr)); } }
 }
@@ -947,3 +947,11 @@ svg { flex: none; }
 button.chip { cursor: pointer; font-family: inherit; color: inherit; }
 button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outline: none; }
 .visibility-card { padding: 14px 16px; }
+
+/* Schmale Fenster (Handy): kein horizontales Überlaufen in Vorschau › Programme und Sammlung */
+@media (max-width: 660px) {
+  .apps-view .app-previews { grid-template-columns: 1fr; }
+  .apps-view > *, .apps-view .app-previews > * { min-width: 0; }
+  .collection .detail-head { flex-wrap: wrap; }
+  .collection .name { width: auto; flex: 1 1 160px; min-width: 0; }
+}
