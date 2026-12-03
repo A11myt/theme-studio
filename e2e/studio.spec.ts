@@ -1,0 +1,127 @@
+import { test as base, expect, type Page } from "@playwright/test";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+// Kernabläufe der Web-Version (ohne Tauri): laden, Bild wählen, Farbthema, Vorschau, Export.
+// Jeder Test sammelt Konsolenfehler und scheitert, wenn welche auftreten.
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const SAMPLE = path.join(here, "..", "test", "fixtures", "sample.png");
+const SHOTS = path.join(here, "screenshots");
+
+const test = base.extend<{ errors: string[] }>({
+  errors: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await use(errors);
+    expect(errors, "Konsolenfehler").toEqual([]);
+  },
+});
+
+/** Ganzseitiger Screenshot nach e2e/screenshots/<projekt>/<name>.png – plus Prüfung auf horizontales Überlaufen. */
+async function shot(page: Page, name: string) {
+  const dir = path.join(SHOTS, test.info().project.name);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true, animations: "disabled" });
+  const width = test.info().project.use.viewport!.width;
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect.soft(scrollWidth, `${name}: Seite breiter als das Fenster (horizontales Scrollen)`).toBeLessThanOrEqual(width);
+}
+
+/** Beispielbild laden – über „Bild wählen …“ (breit) bzw. die Bildbibliothek (schmal, dort standardmäßig offen). */
+async function loadSample(page: Page) {
+  const accentBefore = await accent(page);
+  const notice = page.locator(".stage-notice");
+  if (await notice.isVisible()) {
+    await expect(notice).toContainText("Noch kein Wallpaper");
+    await notice.locator("input[type=file]").setInputFiles(SAMPLE);
+    await expect(notice).toBeHidden();
+  } else {
+    await expect(page.locator(".library")).toContainText("Noch keine Bilder");
+    await page.locator(".library input[type=file]").setInputFiles(SAMPLE);
+  }
+  await expect(page.getByRole("textbox", { name: "Name des Themes" })).toHaveValue("sample");
+  await expect.poll(() => accent(page)).not.toBe(accentBefore);
+}
+
+const accent = (page: Page) => page.locator(".app").evaluate((el) => getComputedStyle(el).getPropertyValue("--accent").trim());
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("tablist", { name: "Bereiche" })).toBeVisible();
+});
+
+test("App lädt ohne Konsolenfehler, ohne Tauri-Teile", async ({ page, errors }) => {
+  await expect(page.getByRole("tab", { name: /Farbe/ })).toHaveAttribute("aria-selected", "true");
+  // „Anwenden“ (System ändern) gibt es nur in der Desktop-App
+  await expect(page.locator("header").getByRole("button", { name: "Anwenden" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
+  await shot(page, "01-start");
+  void errors;
+});
+
+test("Beispielbild erzeugt ein Farbthema", async ({ page, errors }) => {
+  await loadSample(page);
+  // Bild taucht in der Bibliothek auf (auf schmalen Breiten ist sie standardmäßig offen)
+  const lib = page.getByRole("button", { name: "Bildbibliothek" });
+  if ((await lib.getAttribute("aria-pressed")) !== "true") await lib.click();
+  await expect(page.getByRole("button", { name: "Bild sample.png auswählen" })).toHaveAttribute("aria-pressed", "true");
+  await shot(page, "02-farbe-mit-bild");
+
+  // Variante wechseln ändert das Thema (schmal: erst auf „Live-Vorschau“ umschalten)
+  const live = page.getByRole("button", { name: "Live-Vorschau" }).or(page.getByRole("tab", { name: "Live-Vorschau" }));
+  if (await live.isVisible()) {
+    await live.click();
+    await shot(page, "02b-farbe-live-vorschau");
+  }
+  const variants = page.getByRole("radiogroup", { name: /Varianten/ }).getByRole("radio");
+  await expect(variants).toHaveCount(9);
+  const before = await accent(page);
+  const target = (await variants.nth(0).getAttribute("aria-checked")) === "true" ? variants.nth(5) : variants.nth(0);
+  await target.click();
+  await expect(target).toHaveAttribute("aria-checked", "true");
+  await expect.poll(() => accent(page)).not.toBe(before);
+  void errors;
+});
+
+test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
+  await loadSample(page);
+
+  for (const [tab, file] of [["Schrift", "03-schrift"], ["Terminal", "04-terminal"]] as const) {
+    await page.getByRole("tab", { name: new RegExp(tab) }).click();
+    await expect(page.getByRole("tab", { name: new RegExp(tab) })).toHaveAttribute("aria-selected", "true");
+    await shot(page, file);
+  }
+
+  await page.getByRole("tab", { name: /Vorschau/ }).click();
+  const views = page.locator(".vorschau-pane").getByRole("tablist", { name: "Ansicht" });
+  for (const [view, file] of [["Desktop", "05-vorschau-desktop"], ["Programme", "06-vorschau-programme"], ["Palette & Lesbarkeit", "07-vorschau-palette"]] as const) {
+    await views.getByRole("tab", { name: view }).click();
+    await expect(views.getByRole("tab", { name: view })).toHaveAttribute("aria-selected", "true");
+    await shot(page, file);
+  }
+
+  await page.getByRole("tab", { name: /Export/ }).click();
+  await expect(page.locator(".export-pane .summary")).toContainText("sample");
+  await expect(page.getByRole("heading", { name: /Dateien/ })).toBeVisible();
+  const files = page.locator(".files > li");
+  expect(await files.count()).toBeGreaterThan(3);
+  await shot(page, "08-export");
+
+  // Speichern im Browser = Download
+  const download = page.waitForEvent("download");
+  await files.first().getByRole("button", { name: "Speichern" }).click();
+  expect((await download).suggestedFilename()).toBeTruthy();
+  void errors;
+});
+
+test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
+  await loadSample(page);
+  await page.locator("header").getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
+  await page.getByRole("tab", { name: /Sammlung/ }).click();
+  await expect(page.locator(".main")).toContainText("sample");
+  await shot(page, "09-sammlung");
+  void errors;
+});
