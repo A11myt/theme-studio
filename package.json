@@ -14,7 +14,9 @@
     "app": "tauri dev",
     "app:build": "tauri build",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm test"
+    "check": "pnpm typecheck && pnpm test",
+    "e2e": "playwright test",
+    "verify": "pnpm build && pnpm test && pnpm e2e"
   },
   "dependencies": {
     "@material/material-color-utilities": "0.4.0",
@@ -31,6 +33,7 @@
     "react-dom": "19.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tauri-apps/cli": "2.12.4",
     "@types/node": "24.19.2",
     "@types/react": "19.1.8",
