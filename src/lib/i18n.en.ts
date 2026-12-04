@@ -545,7 +545,7 @@ export const EN: Record<string, string> = {
   "beispiel": "sample",
   "Bilder bleiben auf deinem Gerät – nichts wird hochgeladen.": "Images stay on your device – nothing is uploaded.",
   "Noch kein Wallpaper": "No wallpaper yet",
-  "Die Vorschau nutzt die Ausgangsfarbe. Bild hierher ziehen oder:": "The preview uses the source color. Drop an image here or:",
+  "Die Vorschau nutzt die Ausgangsfarbe – Bild hierher ziehen.": "The preview uses the source color – drop an image here.",
   "Variante": "Variant",
   "Palette": "Palette",
   "Wähle Ausgangsfarbe und Variante – die Vorschau zeigt jede Änderung sofort.": "Pick a source color and a variant – the preview shows every change instantly.",
