@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-![Theme Studio – Farbansicht](docs/screenshots/color.webp)
+![Theme Studio – alle neun Varianten eines Wallpapers](docs/screenshots/de/variants.gif)
 
 Desktop-Themes aus eigenen Wallpapern bauen. Alle neun Material-You-Varianten nebeneinander auf Mini-Desktops
 vergleichen, feinjustieren und per Klick übernehmen – unter **Windows** (Akzentfarbe, Wallpaper, Windows
@@ -10,7 +10,7 @@ Terminal, VS Code, PowerShell-Prompt, komorebi) und unter **Linux**. Alles bleib
 
 | Vorschau mit Apps | Prompt-Assistent | Sammlung |
 |---|---|---|
-| ![Vorschau](docs/screenshots/preview.webp) | ![Prompt-Assistent](docs/screenshots/prompt.webp) | ![Sammlung](docs/screenshots/collection.webp) |
+| ![Vorschau](docs/screenshots/de/preview.png) | ![Prompt-Assistent](docs/screenshots/prompt.webp) | ![Sammlung](docs/screenshots/de/collection.png) |
 
 ## Holen
 

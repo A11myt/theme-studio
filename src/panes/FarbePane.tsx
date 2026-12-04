@@ -18,9 +18,10 @@ export function FarbePane({ s }: { s: Studio }) {
   const notice = !bg && (
     <div className="stage-notice">
       <ImagePlus size={18} aria-hidden="true" />
-      <p><b>{t("Noch kein Wallpaper")}</b>{" "}<span>{t("Die Vorschau nutzt die Ausgangsfarbe. Bild hierher ziehen oder:")}</span></p>
+      <p><b>{t("Noch kein Wallpaper")}</b>{" "}<span>{t("Die Vorschau nutzt die Ausgangsfarbe – Bild hierher ziehen.")}</span></p>
       <span className="grow" />
-      <button type="button" className="primary" onClick={() => fileInput.current?.click()}>{t("Bild wählen …")}</button>
+      {/* breit steht „Wallpaper wählen …“ schon in der Anleitung daneben – dort nur Hinweis, schmal mit Knopf */}
+      <button type="button" className="primary notice-pick" onClick={() => fileInput.current?.click()}>{t("Bild wählen …")}</button>
       {hasWallhaven && <button type="button" className="ghost" onClick={() => setWallhaven({})}>{t("Auf wallhaven suchen")}</button>}
       <input ref={fileInput} type="file" accept="image/*" multiple hidden
         onChange={(e) => { const f = [...(e.target.files ?? [])]; if (f.length) void addImages(f); e.target.value = ""; }} />

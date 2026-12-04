@@ -21,6 +21,9 @@ pnpm verify       # = pnpm build (tsc + vite) && pnpm test (vitest) && pnpm e2e 
   It fails on any console error and on horizontal overflow. Screenshots land in `e2e/screenshots/<width>/` –
   look at them after UI changes. First run: `npx playwright install chromium`.
 - Rust parts (desktop app): `cd src-tauri && cargo test`.
+- README/store images: `pnpm build && pnpm screenshots` (English) and `pnpm screenshots -- --lang de` write
+  `docs/screenshots/<lang>/{color,preview,export,collection}.png` and `variants.gif`, always with the locally
+  generated sample wallpaper. Regenerate them after visible UI changes; the GIF needs ImageMagick (`convert`).
 - Add a line to `CHANGELOG.md` under `## [Unreleased]` for anything users notice.
 - Visible text goes through `t("…")`. **The German text is the key**; add the English translation to
   `src/lib/i18n.en.ts` – `test/i18n.test.ts` fails if one is missing.

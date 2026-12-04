@@ -16,6 +16,7 @@
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm test",
     "e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
     "verify": "pnpm build && pnpm test && pnpm e2e"
   },
   "dependencies": {

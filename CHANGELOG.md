@@ -17,11 +17,18 @@ you bump the version.
 - Settings → General shows what stays on your device and what goes online (wallhaven search, Nerd Fonts from
   GitHub, update check).
 
+### Changed
+- Without a wallpaper, the bar above the preview is now just a hint on wide windows – the "Choose wallpaper"
+  button already sits in the guide next to it. On narrow windows the bar keeps its button.
+
 ### Fixed
+- Collection cards no longer end with a stray "·" when a theme has no monospace font set.
 - No horizontal overflow on narrow windows; long variant names hyphenate instead of breaking mid-word.
 
 ### Development
 - `pnpm verify` runs build, unit tests and Playwright UI tests in three window widths, with screenshots.
+- `pnpm screenshots` creates consistent PNG screenshots and a GIF of all variants (English and German) from the
+  sample wallpaper; README and the Flathub metainfo now use them (Flathub needs PNG/JPEG).
 - `CHANGELOG.md`, a user guide (`docs/USER-GUIDE.md`) and `CONTRIBUTING.md`.
 - Packaging for winget and Flathub prepared (not submitted yet): manifest generator
   `scripts/winget-manifest.mjs`, AppStream metadata and a Flatpak manifest draft – see `docs/DISTRIBUTION.md`.

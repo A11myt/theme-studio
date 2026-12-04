@@ -31,19 +31,23 @@
   <url type="homepage">https://github.com/A11myt/theme-studio</url>
   <url type="bugtracker">https://github.com/A11myt/theme-studio/issues</url>
   <url type="vcs-browser">https://github.com/A11myt/theme-studio</url>
-  <!-- Flathub verlangt PNG/JPEG: vor dem Einreichen PNG-Fassungen der Screenshots ins Repo legen und hier verlinken -->
+  <!-- PNG (Flathub verlangt PNG/JPEG), erzeugt mit `pnpm screenshots` aus dem Beispiel-Wallpaper -->
   <screenshots>
     <screenshot type="default">
       <caption>Color view with all Material You variants</caption>
-      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/color.webp</image>
+      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/en/color.png</image>
     </screenshot>
     <screenshot>
       <caption>Preview with apps</caption>
-      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/preview.webp</image>
+      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/en/preview.png</image>
     </screenshot>
     <screenshot>
       <caption>Collection</caption>
-      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/collection.webp</image>
+      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/en/collection.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Export to terminals, editors and more</caption>
+      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/en/export.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1">
