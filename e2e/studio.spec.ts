@@ -125,3 +125,22 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await shot(page, "09-sammlung");
   void errors;
 });
+
+test("Einstellungen zeigen den Datenschutz-Hinweis, die Seite lädt nichts von fremden Servern", async ({ page, errors }) => {
+  // neu laden und dabei alle Anfragen mitschneiden – Schriften usw. müssen aus der App selbst kommen
+  const foreign: string[] = [];
+  page.on("request", (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.hostname !== "localhost" && u.hostname !== "127.0.0.1") foreign.push(r.url()); });
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByRole("tablist", { name: "Bereiche" })).toBeVisible();
+  expect(foreign, "Anfragen an fremde Server beim Start").toEqual([]);
+  const plex = await page.evaluate(() => [...document.fonts].some((f) => f.family.replace(/"/g, "") === "IBM Plex Sans" && f.status === "loaded"));
+  expect(plex, "IBM Plex Sans aus der App geladen").toBe(true);
+
+  await page.getByRole("button", { name: "Einstellungen" }).click();
+  const dialog = page.getByRole("dialog", { name: "Einstellungen" });
+  await expect(dialog.getByTestId("privacy-note")).toContainText("Kein Konto, keine Nutzungsdaten");
+  await expect(dialog.getByTestId("privacy-note")).toContainText("GitHub Pages");
+  await shot(page, "05-einstellungen");
+  void errors;
+});
