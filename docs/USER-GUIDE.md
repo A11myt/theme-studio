@@ -1,0 +1,131 @@
+# Theme Studio – User guide
+
+This guide covers the first theme in five minutes, applying it on Windows and Linux, and what to do when
+something does not work. Feature overview: [README](../README.md).
+
+- [Quick start](#quick-start)
+- [Apply on Windows](#apply-on-windows)
+- [Apply on Linux (wallthemes + fontgen)](#apply-on-linux-wallthemes--fontgen)
+- [Exports without applying](#exports-without-applying)
+- [Privacy and offline use](#privacy-and-offline-use)
+- [Troubleshooting](#troubleshooting)
+
+## Quick start
+
+1. **Install** – Windows: the installer (`…_x64-setup.exe`, updates itself) or `…-portable.exe` (just run it).
+   Linux: AppImage or `.deb`. All from [Releases](https://github.com/A11myt/theme-studio/releases).
+   No install at all: the [web version](https://a11myt.github.io/theme-studio/) can design and export, but not apply.
+2. **First start** – the app asks which system it should apply themes to (Windows or Linux, detected
+   automatically). You can change this later in ⚙ Settings → General → System.
+3. **Add a wallpaper** – drag images into the window, click “Choose image …”, or search **wallhaven** from the
+   sidebar (desktop app only).
+4. **Pick a variant** – the **Color** tab shows all nine Material You variants as mini desktops. Click one
+   (or press `1`–`9`), switch dark/light with `D`/`H`. Fine-tune hue and chroma or override single colors;
+   the readability check warns about low contrast.
+5. **Fonts and terminal** (optional) – choose UI, mono and accent fonts in **Fonts**; install Nerd Fonts with
+   one click. **Terminal** has the prompt wizard (like `p10k configure`).
+6. **Save** – give the theme a name and press **Save**. It lands in the **Collection**, where you can favorite,
+   search, share it as a link, or apply it again later.
+7. **Apply** (desktop app) – the **Apply** button in the header. See below for what happens on each system.
+
+Keyboard: everything is reachable with Tab/arrow keys. Single-key shortcuts (`1`–`9`, `D`, `H`, `Z` random,
+`B` sidebar) can be turned off in Settings if you use voice input or a screen reader.
+
+## Apply on Windows
+
+Nothing else to install – the app does it natively:
+
+- wallpaper, accent color, light/dark mode
+- Windows Terminal color scheme and font, VS Code colors and font
+- PowerShell prompt (via oh-my-posh), komorebi borders and bar, Obsidian and Firefox (if found)
+
+Before applying, the dialog shows which apps were found and what is missing (with install hints). Every step is
+logged. **Undo** restores the previous state; **Reset to default** removes everything Theme Studio ever changed.
+Backups live in `%APPDATA%\theme-studio\backups\`.
+
+In ⚙ Settings → *Autostart & services* the app can run in the notification area, recolor automatically when the
+wallpaper changes, and start with Windows (installed version only).
+
+## Apply on Linux (wallthemes + fontgen)
+
+Linux desktops differ too much for one built-in way (Hyprland, Sway, GNOME, KDE, Quickshell …). Theme Studio
+therefore calls two small programs that **you** provide and that know your setup:
+
+| Program | Called as | Job |
+|---|---|---|
+| `wallthemes` | `wallthemes [IMAGE] --color '#rrggbb' --scheme SCHEME --mode dark\|light --contrast N [--override ROLE=#rrggbb …]` | set the wallpaper, generate colors (e.g. with matugen templates), reload bar/terminal/GTK … |
+| `fontgen` | `fontgen use PROFILE` or `fontgen define studio UI MONO ACCENT UI_SIZE MONO_SIZE` | switch fonts system-wide |
+
+- The app looks in `~/.local/bin` first (desktop launchers often lack it in `PATH`), then in `PATH`.
+- `SCHEME` is one of `tonal-spot vibrant expressive fidelity content fruit-salad rainbow neutral monochrome`,
+  `N` is between `-1` and `1`. All values are validated before the call; programs run without a shell.
+- Exit code `0` = success. Everything the programs print appears in the apply log.
+- The font step is optional (checkbox in the apply dialog). Without `fontgen`, leave it unchecked.
+- The prompt from the wizard is written to `~/.config/theme-studio/` and hooked into your shells
+  (zsh via powerlevel10k or oh-my-posh; bash/fish via oh-my-posh).
+
+### Minimal `wallthemes` with matugen
+
+If you do not have your own script yet, this is a starting point. It uses
+[matugen](https://github.com/InioX/matugen) – which produces exactly the colors Theme Studio shows – and your
+matugen templates (`~/.config/matugen/config.toml`) do the rest. Save as `~/.local/bin/wallthemes` and
+`chmod +x` it. *Example – adapt to your setup; overrides (`--override`) are ignored here.*
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+image="" color="" scheme="tonal-spot" mode="dark" contrast="0"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --color) color="$2"; shift 2 ;;
+    --scheme) scheme="$2"; shift 2 ;;
+    --mode) mode="$2"; shift 2 ;;
+    --contrast) contrast="$2"; shift 2 ;;
+    --override) shift 2 ;;                       # not supported in this example
+    *) image="$1"; shift ;;
+  esac
+done
+# wallpaper (replace with your tool: swww, hyprpaper, feh, gsettings …)
+[ -n "$image" ] && command -v swww >/dev/null && swww img "$image"
+# colors from the exact source color the app picked
+matugen color hex "$color" --type "scheme-$scheme" --mode "$mode" --contrast "$contrast"
+```
+
+A matching `fontgen` only needs to understand `use <profile>` and `define studio …` and write the font names into
+your configs (e.g. GTK `font-name`, terminal config, editor settings). The **Export** tab also offers a
+*fontgen profile* (TOML) if your script reads profiles from `~/.config/fontgen/config.toml`.
+
+## Exports without applying
+
+The **Export** tab writes files you can use anywhere: theme file (re-importable), VS Code extension (`.vsix`),
+Windows Terminal scheme, komorebi theme, oh-my-posh / powerlevel10k prompt, base16 YAML, pywal `colors.json`,
+Xresources, CSS variables, and your own templates with placeholders such as
+`{{colors.primary.default.hex}}`, `{{fonts.mono}}` and `{{mode}}`. Choose which formats are visible via
+**Customize view**. The desktop app saves into the export folder (⚙ Settings), the browser into Downloads.
+
+## Privacy and offline use
+
+Theme Studio has no account and sends no usage data. Images, themes and the collection stay on your device.
+A shared theme link carries the theme in the part after `#`, which browsers do not send to the server.
+
+The app only goes online when:
+
+| What | Where to | When |
+|---|---|---|
+| wallhaven search and download | `wallhaven.cc` | when you search |
+| Nerd Fonts list and install | `api.github.com`, `github.com` | when you open the Nerd Font list / install |
+| Update check | GitHub Releases (`latest.json`) | on start of the installed app |
+
+Everything else – color extraction, variants, previews, exports, applying – works offline. The web version is
+hosted on GitHub Pages; it loads no fonts or scripts from other servers.
+
+## Troubleshooting
+
+- **“Apply” is missing** – you are in the web version; applying needs the desktop app.
+- **Linux: `✗ … (installiert?)` in the log** – `wallthemes` or `fontgen` was not found. Put them in
+  `~/.local/bin` or `PATH` (see above), or uncheck the font step.
+- **Windows: a program shows as missing** – the apply dialog lists install hints; the rest is still applied.
+- **Something looks wrong after applying (Windows)** – press **Undo** in the apply dialog, or
+  **Reset to default** to remove all changes.
+- **Need help** – open a [GitHub issue](https://github.com/A11myt/theme-studio/issues) with the apply log.
+  On Windows the apply dialog has **Copy diagnostics** (user name redacted).
