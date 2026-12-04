@@ -1,0 +1,92 @@
+# Changelog
+
+All notable changes to Theme Studio. The newest version is at the top.
+Format: one `## [x.y.z] – YYYY-MM-DD` section per release; the release workflow copies that section into the
+GitHub release notes (`scripts/changelog.mjs`). Put upcoming changes under `## [Unreleased]` and rename it when
+you bump the version.
+
+## [Unreleased]
+
+### Privacy
+- The interface fonts (IBM Plex Sans/Mono) are now bundled with the app instead of being loaded from Google Fonts
+  on every start – the app and the website no longer contact third-party servers when they open.
+- Settings → General shows what stays on your device and what goes online (wallhaven search, Nerd Fonts from
+  GitHub, update check).
+
+### Fixed
+- No horizontal overflow on narrow windows; long variant names hyphenate instead of breaking mid-word.
+
+### Development
+- `pnpm verify` runs build, unit tests and Playwright UI tests in three window widths, with screenshots.
+- `CHANGELOG.md`, a user guide (`docs/USER-GUIDE.md`) and `CONTRIBUTING.md`.
+
+## [0.5.5] – 2026-11-21
+
+- Compact logo; the header no longer clips on smaller windows.
+
+## [0.5.4] – 2026-11-21
+
+- The step framing around the work areas is gone – each area stands on its own.
+
+## [0.5.3] – 2026-11-21
+
+- Decluttered interface: clearer labels, tidier menus, prompt chips, choose which exports are visible.
+
+## [0.5.2] – 2026-11-20
+
+- Improved theme editor on the desktop, export controls and settings.
+- Shell and app detection runs in parallel (faster start of the apply dialog).
+
+## [0.5.1] – 2026-11-13
+
+- Control background services from the app; Linux options are hidden on Windows (0.5.0).
+- Old `wintheme` leftovers are removed completely; blocked PowerShell installations are skipped.
+- Prompt shows the full path instead of one-letter folders.
+- Apply dialog: the footer with “Apply” stays visible.
+
+## [0.4.1] – 2026-11-09
+
+- No more page scrolling: every area fits the window (0.4.0).
+- Fonts: pick with direct installation, empty by default, terminal-only preview.
+- Every element moved to its place.
+
+## [0.3.3] – 2026-11-09
+
+- Sidebar shows images only, templates moved to Export, exports shown as cards.
+
+## [0.3.2] – 2026-11-09
+
+- Palette under the image, terminal shown as a window, calmer collection cards.
+
+## [0.3.1] – 2026-11-09
+
+- Design v2: calmer, tidier, consistent.
+
+## [0.3.0] – 2026-11-09
+
+- Runs in the background (Windows): tray icon, apply saved themes with one click.
+- Recolor automatically when the Windows wallpaper changes.
+- Obsidian (CSS snippet per vault) and Firefox (userChrome.css) are themed too.
+
+## [0.2.2] – 2026-11-09
+
+- ⋯ menu for rare actions, collapsible sidebar.
+- Guided flow, empty state, preview toggle in the right place, narrow windows.
+
+## [0.2.1] – 2026-11-09
+
+- Windows: “Reset to default” removes everything Theme Studio ever changed (also for the dotfiles-windows setup).
+
+## [0.2.0] – 2026-11-04
+
+First public release.
+
+- Themes from your own wallpapers: source colors exactly like matugen (compiled to WebAssembly), nine Material You
+  variants side by side, fine-tuning, readability check, random theme, undo/redo.
+- Desktop app (Tauri 2) for Windows and Linux with automatic updates, portable Windows `.exe`, web version.
+- Apply on Windows natively from the app (no Python, no scripts): wallpaper, accent color, Windows Terminal,
+  VS Code, PowerShell prompt, komorebi. Target system chosen on first start.
+- Fonts and Nerd Fonts, prompt wizard (like `p10k configure`) with shell detection: PowerShell, Git Bash, bash,
+  zsh, fish.
+- Collection, app previews, share themes as links, many export formats.
+- Interface in English and German; keyboard and screen reader support.

@@ -106,6 +106,13 @@ export function SettingsDialog({ value, singleKeys, onSingleKeys, system, detect
             <input type="checkbox" checked={singleKeys} onChange={(e) => onSingleKeys(e.target.checked)} />
             <span>{t("Einzeltasten-Kürzel (1–9 Variante, D/H dunkel/hell, Z Zufall, B Seitenleiste)")}<small>{" "}{t("– ausschalten, falls du Spracheingabe oder einen Screenreader nutzt")}</small></span>
           </label>
+          <p className="hint privacy" data-testid="privacy-note">
+            <b>{t("Datenschutz")}:</b>{" "}
+            {t("Kein Konto, keine Nutzungsdaten. Bilder, Themes und Sammlung bleiben auf diesem Gerät, geteilte Links tragen das Theme nur in der Adresse.")}{" "}
+            {isTauri
+              ? t("Ins Internet geht die App nur für die wallhaven-Suche (wallhaven.cc), Nerd Fonts (GitHub) und die Update-Prüfung beim Start (GitHub Releases).")
+              : t("Diese Webseite liegt auf GitHub Pages; die wallhaven-Suche gibt es nur in der Desktop-App.")}
+          </p>
         </div>
         </>}
         </div>

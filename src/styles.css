@@ -1,5 +1,4 @@
 /* Theme Studio – dunkle Arbeitsfläche, Akzent folgt dem gewählten Theme (--accent wird von App gesetzt) */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 
 :root {
   --bg: #111216; --panel: #1a1b21; --panel-2: #22232b; --fg: #e7e7ee; --muted: #9a9cab; --line: #2c2e38;

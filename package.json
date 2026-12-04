@@ -19,6 +19,8 @@
     "verify": "pnpm build && pnpm test && pnpm e2e"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/ibm-plex-sans": "5.3.0",
     "@material/material-color-utilities": "0.4.0",
     "@tauri-apps/api": "2.12.4",
     "@tauri-apps/plugin-clipboard-manager": "2.5.0",
