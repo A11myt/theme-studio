@@ -61,6 +61,22 @@ test("App lädt ohne Konsolenfehler, ohne Tauri-Teile", async ({ page, errors })
   void errors;
 });
 
+test("Leerer Start zeigt die Anleitung, das Beispielbild erzeugt ein Thema", async ({ page, errors }) => {
+  const guide = page.getByRole("region", { name: "So entsteht dein Theme" });
+  await expect(guide).toBeVisible();
+  await expect(guide.getByRole("listitem")).toHaveCount(3);
+  await guide.scrollIntoViewIfNeeded();
+  await shot(page, "01b-anleitung");
+  const accentBefore = await accent(page);
+  await guide.getByRole("button", { name: "Mit Beispielbild ausprobieren" }).click();
+  await expect(page.getByRole("textbox", { name: "Name des Themes" })).toHaveValue("beispiel");
+  await expect.poll(() => accent(page)).not.toBe(accentBefore);
+  await expect(guide).toBeHidden();
+  await expect(page.getByRole("button", { name: /^Ausgangsfarbe 1/ })).toBeVisible();
+  await shot(page, "01c-beispielbild");
+  void errors;
+});
+
 test("Beispielbild erzeugt ein Farbthema", async ({ page, errors }) => {
   await loadSample(page);
   // Bild taucht in der Bibliothek auf (auf schmalen Breiten ist sie standardmäßig offen)
