@@ -10,6 +10,9 @@ you bump the version.
 ### Added
 - First start without a wallpaper: a short three-step guide in the Color section and a "Try with a sample image"
   button. The sample wallpaper (an evening sky) is generated locally in the app – no download.
+- Export for Linux terminals: kitty, Alacritty, foot, Ghostty and WezTerm (colors and, if chosen, the mono font),
+  meant to be included from your own config. kitty and Alacritty are in the compact selection, the rest under
+  "Customize view".
 
 ### Privacy
 - The interface fonts (IBM Plex Sans/Mono) are now bundled with the app instead of being loaded from Google Fonts

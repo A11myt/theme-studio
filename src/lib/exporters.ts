@@ -4,6 +4,7 @@ import { ansi } from "./ansi";
 import { t as tr } from "./i18n";
 import { effectiveSource, palette, SCHEMES, type Palette, type ThemeSettings } from "./color";
 import { DEFAULT_FONTS, hasFonts, fontValues, type Fonts } from "./fonts";
+import { alacrittyToml, footIni, ghosttyConf, kittyConf, weztermToml } from "./linuxTerminals";
 
 export type ExportGroup = "windows" | "linux" | "allgemein";
 
@@ -126,6 +127,26 @@ export function exportsFor(name: string, t: ThemeSettings, imageName?: string, f
         palette: "Custom", colours: base16(c, t.mode === "dark"), single_border: "Base0D", stack_border: "Base0E",
         monocle_border: "Base09", floating_border: "Base0C", unfocused_border: "Base02", bar_accent: "Base0D",
       }),
+    },
+    {
+      id: "kitty", group: "linux", label: "kitty", hint: "nach ~/.config/kitty/theme-studio.conf, in kitty.conf: include theme-studio.conf",
+      filename: `${s}.kitty.conf`, text: kittyConf(name, c, t, f),
+    },
+    {
+      id: "alacritty", group: "linux", label: "Alacritty", hint: "nach ~/.config/alacritty/theme-studio.toml, in alacritty.toml unter [general] importieren",
+      filename: `${s}.alacritty.toml`, text: alacrittyToml(name, c, t, f),
+    },
+    {
+      id: "foot", group: "linux", label: "foot", hint: "nach ~/.config/foot/theme-studio.ini, in foot.ini: include=~/.config/foot/theme-studio.ini",
+      filename: `${s}.foot.ini`, text: footIni(name, c, t, f),
+    },
+    {
+      id: "ghostty", group: "linux", label: "Ghostty", hint: "nach ~/.config/ghostty/theme-studio, in der Ghostty-Konfig: config-file = theme-studio",
+      filename: `${s}.ghostty`, text: ghosttyConf(name, c, t, f),
+    },
+    {
+      id: "wezterm", group: "linux", label: "WezTerm", hint: "nach ~/.config/wezterm/colors/, dann in wezterm.lua: config.color_scheme = \"{name}\"", vars: { name },
+      filename: `${s}.wezterm.toml`, text: weztermToml(name, c, t),
     },
     {
       id: "base16", group: "linux", label: "base16 / tinted-theming", hint: "Stylix, Neovim, tinty, VS-Code-Erweiterungen … verstehen dieses Format",

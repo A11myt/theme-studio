@@ -129,6 +129,16 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   const download = page.waitForEvent("download");
   await files.first().getByRole("button", { name: "Speichern" }).click();
   expect((await download).suggestedFilename()).toBeTruthy();
+
+  // Linux-Terminals direkt: kitty und Alacritty in der kompakten Auswahl
+  await page.getByRole("group", { name: "Dateien filtern" }).getByRole("button", { name: "Linux" }).click();
+  const kitty = files.filter({ has: page.locator("b", { hasText: /^kitty$/ }) });
+  await expect(kitty).toBeVisible();
+  await expect(files.filter({ has: page.locator("b", { hasText: /^Alacritty$/ }) })).toBeVisible();
+  const kittyDl = page.waitForEvent("download");
+  await kitty.getByRole("button", { name: "Speichern" }).click();
+  expect((await kittyDl).suggestedFilename()).toMatch(/\.kitty\.conf$/);
+  await shot(page, "08b-export-linux");
   void errors;
 });
 
