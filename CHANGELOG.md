@@ -7,6 +7,10 @@ you bump the version.
 
 ## [Unreleased]
 
+### Added
+- First start without a wallpaper: a short three-step guide in the Color section and a "Try with a sample image"
+  button. The sample wallpaper (an evening sky) is generated locally in the app – no download.
+
 ### Privacy
 - The interface fonts (IBM Plex Sans/Mono) are now bundled with the app instead of being loaded from Google Fonts
   on every start – the app and the website no longer contact third-party servers when they open.
