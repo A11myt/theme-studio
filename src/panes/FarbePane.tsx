@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { HexField } from '../components/HexField';
 import { ImagePlus, Search } from "lucide-react";
 import { LivePreview } from "../components/LivePreview";
+import { Onboarding } from "../components/Onboarding";
 import { Field, StepLayout } from "../components/StepLayout";
 import { hueName, onColor, palette, SCHEMES, type Mode, type SchemeName } from "../lib/color";
 import { hasWallhaven } from "../lib/platform";
@@ -10,7 +11,7 @@ import type { Studio } from "../useStudio";
 import { t } from "../lib/i18n";
 
 export function FarbePane({ s }: { s: Studio }) {
-  const { settings, setWallhaven, image, update, tune, effSource, overrideCount, bg, addImages, pal } = s;
+  const { settings, setWallhaven, image, update, tune, effSource, overrideCount, bg, addImages, pal, busy } = s;
   const fileInput = useRef<HTMLInputElement>(null);
   const schemes = Object.keys(SCHEMES) as SchemeName[];
 
@@ -69,6 +70,8 @@ export function FarbePane({ s }: { s: Studio }) {
     <StepLayout step="farbe"
       hint={t("Wähle Ausgangsfarbe und Variante – die Vorschau zeigt jede Änderung sofort.")}
       preview={<LivePreview s={s} initial="desktop" notice={notice} actions={actions} footer={variants} onDropFiles={(f) => void addImages(f)} />}>
+
+      {!bg && <Onboarding busy={busy} addImages={addImages} />}
 
       <Field label={t("Ausgangsfarbe")} hint={image ? t("Aus dem Wallpaper erkannt – oder eine eigene wählen.") : t("Eine eigene Farbe wählen – oder ein Wallpaper hinzufügen.")}
         value={<code className="value">{settings.source}{image && <small title={image.engine === "matugen"

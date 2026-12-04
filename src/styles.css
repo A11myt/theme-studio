@@ -783,6 +783,20 @@ svg { flex: none; }
 .stage-notice p { margin: 0; font-size: .85rem; }
 .stage-notice p span { color: var(--muted); }
 
+/* Erster Start ohne Wallpaper: kurze Anleitung oben im Farbe-Bereich */
+.onboarding { display: grid; gap: 12px; margin: 16px 0 4px; padding: 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.onboarding h3 { margin: 0; font-size: .9rem; font-weight: 600; }
+.onboarding ol { margin: 0; padding: 0; list-style: none; counter-reset: ob; display: grid; gap: 10px; }
+.onboarding li { counter-increment: ob; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; font-size: .82rem; }
+.onboarding li::before { content: counter(ob); grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 .75rem var(--mono); background: var(--accent); color: var(--on-accent); }
+.onboarding li b { font-weight: 600; }
+.onboarding li span { color: var(--muted); }
+.onboarding-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.onboarding-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.onboarding .field-hint { margin: 0; }
+
 /* Varianten unter der Vorschau */
 .stage-foot { display: grid; gap: 8px; flex: none; }
 .stage-foot .field-head kbd { margin: 0; }

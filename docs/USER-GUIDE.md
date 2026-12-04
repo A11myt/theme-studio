@@ -18,7 +18,8 @@ something does not work. Feature overview: [README](../README.md).
 2. **First start** – the app asks which system it should apply themes to (Windows or Linux, detected
    automatically). You can change this later in ⚙ Settings → General → System.
 3. **Add a wallpaper** – drag images into the window, click “Choose image …”, or search **wallhaven** from the
-   sidebar (desktop app only).
+   sidebar (desktop app only). No wallpaper at hand? **Try with a sample image** in the Color section loads a
+   built-in evening-sky picture (generated locally, nothing is downloaded).
 4. **Pick a variant** – the **Color** tab shows all nine Material You variants as mini desktops. Click one
    (or press `1`–`9`), switch dark/light with `D`/`H`. Fine-tune hue and chroma or override single colors;
    the readability check warns about low contrast.
