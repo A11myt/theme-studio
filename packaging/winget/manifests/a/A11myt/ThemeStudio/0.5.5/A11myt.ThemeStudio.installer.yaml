@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+# Erzeugt mit scripts/winget-manifest.mjs
+
+PackageIdentifier: A11myt.ThemeStudio
+PackageVersion: 0.5.5
+InstallerType: nullsoft
+Scope: user
+UpgradeBehavior: install
+Dependencies:
+  PackageDependencies:
+    - PackageIdentifier: Microsoft.EdgeWebView2Runtime
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/A11myt/theme-studio/releases/download/v0.5.5/Theme.Studio_0.5.5_x64-setup.exe
+    InstallerSha256: 89E3E28E22464C7BAD21E062129D3311512424308A7F3660BBB172539CF6CE69
+ManifestType: installer
+ManifestVersion: 1.9.0

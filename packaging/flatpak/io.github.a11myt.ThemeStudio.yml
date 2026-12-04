@@ -1,0 +1,42 @@
+# Flatpak-Manifest (ENTWURF, ungetestet – flatpak-builder fehlt auf der claude-box). Anleitung: docs/DISTRIBUTION.md
+# Packt das .deb aus dem GitHub-Release neu (wie in der Tauri-Doku „Flathub“ beschrieben), statt aus dem
+# Quellcode zu bauen. Bei jedem Release: url + sha256 unten anpassen (sha256sum Theme.Studio_<v>_amd64.deb).
+#
+# Bewusst NICHT freigegeben: Zugriff auf Programme außerhalb der Sandbox (flatpak-spawn --host).
+# Dadurch geht „Anwenden“ unter Linux (wallthemes/fontgen) im Flatpak nicht – Entscheidung in TODO-Jason.md, Punkt 4.
+id: io.github.a11myt.ThemeStudio
+runtime: org.gnome.Platform
+# Muss webkit2gtk-4.1 enthalten (Tauri 2). Vor dem Einreichen prüfen: flatpak run --command=ls
+#   org.gnome.Platform//<version> /usr/lib/x86_64-linux-gnu | grep webkit2gtk-4.1
+runtime-version: "48"
+sdk: org.gnome.Sdk
+command: theme-studio
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # wallhaven-Suche, Nerd Fonts (GitHub) und Update-Prüfung – nur auf Nutzerwunsch bzw. beim Start
+  - --share=network
+modules:
+  - name: theme-studio
+    buildsystem: simple
+    sources:
+      - type: file
+        url: https://github.com/A11myt/theme-studio/releases/download/v0.5.5/Theme.Studio_0.5.5_amd64.deb
+        sha256: 69e2ec2f170a45d6692448280ba38d1794f8c4427f89f35d1bc49019de748356
+        only-arches: [x86_64]
+      - type: file
+        path: io.github.a11myt.ThemeStudio.desktop
+      - type: file
+        path: io.github.a11myt.ThemeStudio.metainfo.xml
+    build-commands:
+      - ar -x Theme.Studio_*_amd64.deb
+      - tar -xf data.tar.gz
+      - install -Dm755 usr/bin/theme-studio /app/bin/theme-studio
+      - install -Dm644 usr/share/icons/hicolor/128x128/apps/theme-studio.png
+        /app/share/icons/hicolor/128x128/apps/io.github.a11myt.ThemeStudio.png
+      - install -Dm644 usr/share/icons/hicolor/32x32/apps/theme-studio.png
+        /app/share/icons/hicolor/32x32/apps/io.github.a11myt.ThemeStudio.png
+      - install -Dm644 io.github.a11myt.ThemeStudio.desktop /app/share/applications/io.github.a11myt.ThemeStudio.desktop
+      - install -Dm644 io.github.a11myt.ThemeStudio.metainfo.xml /app/share/metainfo/io.github.a11myt.ThemeStudio.metainfo.xml

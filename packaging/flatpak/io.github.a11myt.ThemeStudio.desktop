@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Theme Studio
+GenericName=Theme Editor
+Comment=Build color themes from your own wallpapers
+Comment[de]=Farbthemen aus eigenen Wallpapern bauen
+Exec=theme-studio
+Icon=io.github.a11myt.ThemeStudio
+Terminal=false
+Categories=Graphics;Settings;DesktopSettings;
+Keywords=theme;wallpaper;color;palette;material;terminal;
+StartupWMClass=theme-studio
