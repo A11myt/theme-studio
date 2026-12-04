@@ -15,7 +15,7 @@
     <p>
       Theme Studio turns a wallpaper into a complete color theme. Compare all nine Material You variants
       side by side on mini desktops, tweak them, preview them in a terminal and in apps, and export them
-      for kitty, Alacritty, foot, Windows Terminal, VS Code and more.
+      as base16, pywal, Xresources, CSS variables, Windows Terminal or komorebi themes.
     </p>
     <ul>
       <li>Drag in your own wallpapers or search wallhaven (only when you ask for it)</li>
