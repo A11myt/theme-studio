@@ -66,7 +66,7 @@ Open points before submitting:
 
 1. **Runtime** – Tauri 2 needs `webkit2gtk-4.1`. Check that the chosen `org.gnome.Platform` version still
    contains it; otherwise WebKitGTK has to be built as an extra module (long build).
-2. **Screenshots** – Flathub wants PNG/JPEG; the repo only has `.webp`. Add PNG copies and update the URLs.
+2. **Screenshots** – done: PNGs in `docs/screenshots/en/` (`pnpm screenshots`), linked in the metainfo. Note: the URLs point to `main`, so they only resolve once this is merged.
 3. **Linux apply** – the sandbox does not allow running `wallthemes`/`fontgen` from the user's `PATH`.
    Allowing it needs `flatpak-spawn --host` plus `--talk-name=org.freedesktop.Flatpak`, which Flathub reviewers
    question. Decide first (`TODO-Jason.md`, point 4); until then the Flatpak is "design and export" on Linux.

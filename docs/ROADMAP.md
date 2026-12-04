@@ -11,7 +11,7 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 | 1 | **winget einreichen** | Vertrieb | Windows-Nutzer installieren per `winget install`; Updates macht die App selbst | Manifeste fertig (`packaging/winget`), wartet auf Jasons OK + Account |
 | 2 | **Release-Notes aus CHANGELOG** in `release.yml` | Pipeline | Doku verspricht es schon | Patch in TODO-Jason Punkt 0 (Token ohne `workflow`-Scope) |
 | 3 | **Linux-Anwenden ohne eigene Skripte** – Entscheidung (a/b/c) | Produkt | „Linux“ steht im Pitch, setzt heute Jasons Dotfiles voraus | wartet auf TODO-Jason Punkt 4 |
-| 4 | **PNG-Screenshots + GIF der Variantenansicht** | Design/Vertrieb | braucht Flathub, Landingpage und README | offen – mit Playwright aus `pnpm e2e` erzeugbar |
+| 4 | **PNG-Screenshots + GIF der Variantenansicht** | Design/Vertrieb | braucht Flathub, Landingpage und README | erledigt: `pnpm screenshots` (PNG + GIF, de/en), in README und Flathub-Metainfo |
 | 5 | **Leere Zustände/Onboarding** feinschleifen (erster Start ohne Bild) | Design/UX | erster Eindruck; Start-Screenshot zeigt viel Fläche ohne Erklärung | erledigt: 3-Schritte-Anleitung + Beispielbild (lokal erzeugt) |
 
 ## Danach

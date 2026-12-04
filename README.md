@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-![Theme Studio – color view](docs/screenshots/color.webp)
+![Theme Studio – all nine variants of one wallpaper](docs/screenshots/en/variants.gif)
 
 Build desktop themes from your own wallpapers. Compare all nine Material You variants side by side on mini
 desktops, tweak them, and apply the result with one click – on **Windows** (accent color, wallpaper, Windows
@@ -10,7 +10,7 @@ Terminal, VS Code, PowerShell prompt, komorebi) and on **Linux**. Everything sta
 
 | Preview with apps | Prompt wizard | Collection |
 |---|---|---|
-| ![Preview](docs/screenshots/preview.webp) | ![Prompt wizard](docs/screenshots/prompt.webp) | ![Collection](docs/screenshots/collection.webp) |
+| ![Preview](docs/screenshots/en/preview.png) | ![Prompt wizard](docs/screenshots/prompt.webp) | ![Collection](docs/screenshots/en/collection.png) |
 
 ## Get it
 
