@@ -13,6 +13,8 @@ you bump the version.
 - Export for Linux terminals: kitty, Alacritty, foot, Ghostty and WezTerm (colors and, if chosen, the mono font),
   meant to be included from your own config. kitty and Alacritty are in the compact selection, the rest under
   "Customize view".
+- Export for the Linux desktop: GTK 3/4 (libadwaita color names, also read by adw-gtk3), Hyprland (variables for
+  every color role plus window borders), Waybar (`@define-color` for every role) and fuzzel.
 
 ### Privacy
 - The interface fonts (IBM Plex Sans/Mono) are now bundled with the app instead of being loaded from Google Fonts

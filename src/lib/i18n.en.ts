@@ -568,4 +568,12 @@ export const EN: Record<string, string> = {
   "nach ~/.config/foot/theme-studio.ini, in foot.ini: include=~/.config/foot/theme-studio.ini": "to ~/.config/foot/theme-studio.ini, in foot.ini: include=~/.config/foot/theme-studio.ini",
   "nach ~/.config/ghostty/theme-studio, in der Ghostty-Konfig: config-file = theme-studio": "to ~/.config/ghostty/theme-studio, in your Ghostty config: config-file = theme-studio",
   "nach ~/.config/wezterm/colors/, dann in wezterm.lua: config.color_scheme = \"{name}\"": "to ~/.config/wezterm/colors/, then in wezterm.lua: config.color_scheme = \"{name}\"",
+  "GTK 3/4 (libadwaita)": "GTK 3/4 (libadwaita)",
+  "Hyprland": "Hyprland",
+  "Waybar": "Waybar",
+  "fuzzel": "fuzzel",
+  "nach ~/.config/gtk-3.0/ und gtk-4.0/ als theme-studio.css, in gtk.css: @import 'theme-studio.css';": "to ~/.config/gtk-3.0/ and gtk-4.0/ as theme-studio.css, in gtk.css: @import 'theme-studio.css';",
+  "nach ~/.config/hypr/theme-studio.conf, in hyprland.conf: source = ~/.config/hypr/theme-studio.conf": "to ~/.config/hypr/theme-studio.conf, in hyprland.conf: source = ~/.config/hypr/theme-studio.conf",
+  "nach ~/.config/waybar/theme-studio.css, oben in style.css: @import \"theme-studio.css\"; – dann @primary usw.": "to ~/.config/waybar/theme-studio.css, at the top of style.css: @import \"theme-studio.css\"; – then use @primary etc.",
+  "nach ~/.config/fuzzel/theme-studio.ini, in fuzzel.ini: include=~/.config/fuzzel/theme-studio.ini": "to ~/.config/fuzzel/theme-studio.ini, in fuzzel.ini: include=~/.config/fuzzel/theme-studio.ini",
 };

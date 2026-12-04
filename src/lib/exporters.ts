@@ -4,6 +4,7 @@ import { ansi } from "./ansi";
 import { t as tr } from "./i18n";
 import { effectiveSource, palette, SCHEMES, type Palette, type ThemeSettings } from "./color";
 import { DEFAULT_FONTS, hasFonts, fontValues, type Fonts } from "./fonts";
+import { fuzzelIni, gtkCss, hyprlandConf, waybarCss } from "./linuxDesktop";
 import { alacrittyToml, footIni, ghosttyConf, kittyConf, weztermToml } from "./linuxTerminals";
 
 export type ExportGroup = "windows" | "linux" | "allgemein";
@@ -147,6 +148,22 @@ export function exportsFor(name: string, t: ThemeSettings, imageName?: string, f
     {
       id: "wezterm", group: "linux", label: "WezTerm", hint: "nach ~/.config/wezterm/colors/, dann in wezterm.lua: config.color_scheme = \"{name}\"", vars: { name },
       filename: `${s}.wezterm.toml`, text: weztermToml(name, c, t),
+    },
+    {
+      id: "gtk", group: "linux", label: "GTK 3/4 (libadwaita)", hint: "nach ~/.config/gtk-3.0/ und gtk-4.0/ als theme-studio.css, in gtk.css: @import 'theme-studio.css';",
+      filename: `${s}.gtk.css`, text: gtkCss(name, c, t),
+    },
+    {
+      id: "hyprland", group: "linux", label: "Hyprland", hint: "nach ~/.config/hypr/theme-studio.conf, in hyprland.conf: source = ~/.config/hypr/theme-studio.conf",
+      filename: `${s}.hyprland.conf`, text: hyprlandConf(name, c, t),
+    },
+    {
+      id: "waybar", group: "linux", label: "Waybar", hint: "nach ~/.config/waybar/theme-studio.css, oben in style.css: @import \"theme-studio.css\"; – dann @primary usw.",
+      filename: `${s}.waybar.css`, text: waybarCss(name, c, t, f),
+    },
+    {
+      id: "fuzzel", group: "linux", label: "fuzzel", hint: "nach ~/.config/fuzzel/theme-studio.ini, in fuzzel.ini: include=~/.config/fuzzel/theme-studio.ini",
+      filename: `${s}.fuzzel.ini`, text: fuzzelIni(name, c, t, f),
     },
     {
       id: "base16", group: "linux", label: "base16 / tinted-theming", hint: "Stylix, Neovim, tinty, VS-Code-Erweiterungen … verstehen dieses Format",

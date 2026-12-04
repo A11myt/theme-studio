@@ -28,7 +28,7 @@ Umschaltbar im Anwenden-Dialog. Nichts Bestehendes fällt weg.
 
 - [x] **1. Terminal-Exporte**: kitty, Alacritty, foot, Ghostty, WezTerm (Farben + Schrift), Gruppe Linux,
       in „Ansicht anpassen“, Tests, englische Texte.
-- [ ] **2. Desktop-Exporte**: GTK 3/4 (`@define-color`, libadwaita-Namen), Hyprland (Rahmenfarben als Variablen),
+- [x] **2. Desktop-Exporte**: GTK 3/4 (`@define-color`, libadwaita-Namen), Hyprland (Rahmenfarben als Variablen),
       Waybar (CSS `@define-color`), fuzzel (`[colors]`). Tests.
 - [ ] **3. Linux-Anwenden-Kern** (`src/lib/linux/apply.ts`, ohne UI): Ziele erkennen (Konfig vorhanden?),
       Theme-Datei nach `~/.config/<app>/theme-studio.*` schreiben, Einbinde-Zeile markiert in die Hauptkonfig
