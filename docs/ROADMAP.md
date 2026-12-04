@@ -1,0 +1,38 @@
+# Roadmap
+
+Ideen und Prioritäten für Theme Studio – Stand 2026-12-04 (Version 0.5.5). Keine Zusagen; Jason entscheidet.
+Ausrichtung laut Dashboard: **Design/UX, Doku und Vertrieb** sollen wachsen, Produktumfang, Qualität und Pipeline
+eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.md`](../TODO-Jason.md).
+
+## Jetzt (nächste 1–2 Releases)
+
+| # | Punkt | Achse | Warum | Status |
+|---|---|---|---|---|
+| 1 | **winget einreichen** | Vertrieb | Windows-Nutzer installieren per `winget install`; Updates macht die App selbst | Manifeste fertig (`packaging/winget`), wartet auf Jasons OK + Account |
+| 2 | **Release-Notes aus CHANGELOG** in `release.yml` | Pipeline | Doku verspricht es schon | Patch in TODO-Jason Punkt 0 (Token ohne `workflow`-Scope) |
+| 3 | **Linux-Anwenden ohne eigene Skripte** – Entscheidung (a/b/c) | Produkt | „Linux“ steht im Pitch, setzt heute Jasons Dotfiles voraus | wartet auf TODO-Jason Punkt 4 |
+| 4 | **PNG-Screenshots + GIF der Variantenansicht** | Design/Vertrieb | braucht Flathub, Landingpage und README | offen – mit Playwright aus `pnpm e2e` erzeugbar |
+| 5 | **Leere Zustände/Onboarding** feinschleifen (erster Start ohne Bild) | Design/UX | erster Eindruck; Start-Screenshot zeigt viel Fläche ohne Erklärung | offen |
+
+## Danach
+
+- **Flathub**: Entwurf in `packaging/flatpak` bauen und testen, Runtime mit webkit2gtk-4.1 klären, dann Antrag
+  (hängt an Punkt 3, weil Linux-Anwenden in der Sandbox eingeschränkt ist). Details: [DISTRIBUTION.md](DISTRIBUTION.md).
+- **AUR-Paket** `theme-studio-bin` (aus dem `.deb`) – kleiner Aufwand, passt zur Dotfiles-Szene.
+- **Landingpage** auf GitHub Pages: ein Satz Positionierung, GIF, Download-Links (winget-Befehl, AppImage, Web).
+- **Code-Signing** für Windows (SmartScreen) – TODO-Jason Punkt 2.
+- **CI**: `pnpm e2e` auf Pull Requests, Screenshots als Artefakt; `cargo test`/`clippy` für `src-tauri` und
+  `color-wasm` (braucht `workflow`-Scope oder Jason).
+
+## Ideen (unpriorisiert)
+
+- Direkte Export-Ziele für verbreitete Linux-Terminals (kitty, Alacritty, foot, Ghostty, WezTerm) – heute nur indirekt
+  über base16/pywal/Xresources.
+- Thema als Link teilen → Vorschaubild (Open Graph) für die Webversion.
+- Barrierefreiheit: Kontrastwarnungen direkt an der Variante, Tastaturkürzel-Übersicht (`?`).
+- Synergie mit **kalas** (Farbbibliothek): Paletten aus Theme Studio als kalas-Bibliothek exportieren und umgekehrt.
+
+## Bewusst nicht
+
+- Konto, Cloud-Sync, Tracking – widerspricht „alles bleibt auf deinem Gerät“.
+- Bezahlschranken vor einer Entscheidung zum Preismodell (TODO-Jason Punkt 1).

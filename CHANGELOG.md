@@ -19,6 +19,8 @@ you bump the version.
 ### Development
 - `pnpm verify` runs build, unit tests and Playwright UI tests in three window widths, with screenshots.
 - `CHANGELOG.md`, a user guide (`docs/USER-GUIDE.md`) and `CONTRIBUTING.md`.
+- Packaging for winget and Flathub prepared (not submitted yet): manifest generator
+  `scripts/winget-manifest.mjs`, AppStream metadata and a Flatpak manifest draft – see `docs/DISTRIBUTION.md`.
 
 ## [0.5.5] – 2026-11-21
 

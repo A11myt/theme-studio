@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream-Metadaten für Flathub (und Software-Center unter Linux). Entwurf – siehe docs/DISTRIBUTION.md.
+     Bei jedem Release oben einen <release> ergänzen (test/packaging.test.ts prüft das gegen CHANGELOG.md). -->
+<component type="desktop-application">
+  <id>io.github.a11myt.ThemeStudio</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Theme Studio</name>
+  <summary>Build color themes from your own wallpapers</summary>
+  <summary xml:lang="de">Farbthemen aus eigenen Wallpapern bauen</summary>
+  <developer id="io.github.a11myt">
+    <name>A11myt</name>
+  </developer>
+  <description>
+    <p>
+      Theme Studio turns a wallpaper into a complete color theme. Compare all nine Material You variants
+      side by side on mini desktops, tweak them, preview them in a terminal and in apps, and export them
+      as base16, pywal, Xresources, CSS variables, Windows Terminal or komorebi themes.
+    </p>
+    <ul>
+      <li>Drag in your own wallpapers or search wallhaven (only when you ask for it)</li>
+      <li>Nine Material You variants, light and dark, with contrast hints</li>
+      <li>Fonts, prompt wizard and terminal preview</li>
+      <li>Save themes to a local collection and share them as a link</li>
+    </ul>
+    <p>
+      Everything stays on your device – no account, no tracking.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.a11myt.ThemeStudio.desktop</launchable>
+  <url type="homepage">https://github.com/A11myt/theme-studio</url>
+  <url type="bugtracker">https://github.com/A11myt/theme-studio/issues</url>
+  <url type="vcs-browser">https://github.com/A11myt/theme-studio</url>
+  <!-- Flathub verlangt PNG/JPEG: vor dem Einreichen PNG-Fassungen der Screenshots ins Repo legen und hier verlinken -->
+  <screenshots>
+    <screenshot type="default">
+      <caption>Color view with all Material You variants</caption>
+      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/color.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Preview with apps</caption>
+      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/preview.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Collection</caption>
+      <image>https://raw.githubusercontent.com/A11myt/theme-studio/main/docs/screenshots/collection.webp</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1">
+    <!-- wallhaven-Suche ist auf jugendfreie Bilder (SFW) beschränkt -->
+  </content_rating>
+  <requires>
+    <display_length compare="ge">900</display_length>
+  </requires>
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </recommends>
+  <releases>
+    <release version="0.5.5" date="2026-11-21">
+      <description><p>Compact logo; the header no longer clips on smaller windows.</p></description>
+    </release>
+    <release version="0.5.4" date="2026-11-21"/>
+    <release version="0.5.3" date="2026-11-21"/>
+  </releases>
+</component>

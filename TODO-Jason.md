@@ -96,15 +96,20 @@ Sobald entschieden, kann Claude den Signier-Schritt in `release.yml` einbauen.
 
 Beides braucht Accounts bzw. einen Pull Request in fremde Repos unter deinem Namen.
 
-- [ ] **winget**: Manifest per `wingetcreate new <Installer-URL>` erzeugen und als PR an
-      `microsoft/winget-pkgs` schicken (Paket-ID z. B. `A11myt.ThemeStudio`). Danach könnte ein CI-Schritt
-      neue Versionen automatisch einreichen (`wingetcreate update … --submit`, braucht ein GitHub-Token mit
-      Rechten auf deinen Fork) – Claude kann das vorbereiten, wenn du es willst.
-- [ ] **Flathub**: braucht eine App-ID (z. B. `io.github.a11myt.ThemeStudio`), AppStream-Metadaten mit
-      Screenshots und einen Antrag bei Flathub. Achtung: „Anwenden unter Linux“ ruft `wallthemes`/`fontgen`
-      im Benutzer-`PATH` auf – in der Flatpak-Sandbox geht das nur mit `flatpak-spawn --host` und
-      `--talk-name=org.freedesktop.Flatpak`, was Flathub-Reviewer kritisch sehen. Erst entscheiden, ob
-      Linux-Anwenden im Flatpak überhaupt gehen soll (siehe 4.).
+**Vorbereitet (dieser PR):** Manifeste und Anleitung liegen im Repo – siehe `docs/DISTRIBUTION.md`.
+Eingereicht ist nichts; dafür brauchst du deinen Account.
+
+- [ ] **Paket-IDs bestätigen**: winget `A11myt.ThemeStudio`, Flathub `io.github.a11myt.ThemeStudio`
+      (stehen so in `packaging/` – bei Änderung sag Claude Bescheid, die Tests prüfen die ID überall).
+- [ ] **winget**: Manifeste für 0.5.5 liegen fertig unter `packaging/winget/manifests/a/A11myt/ThemeStudio/0.5.5/`
+      (gegen das offizielle Schema geprüft, SHA256 vom echten Release-Installer). Auf Windows
+      `winget validate --manifest …` und `winget install --manifest …` testen, dann per `wingetcreate submit <ordner>`
+      als PR an `microsoft/winget-pkgs`. Danach könnte ein CI-Schritt neue Versionen automatisch einreichen
+      (`wingetcreate update … --submit`, braucht ein GitHub-Token mit Rechten auf deinen Fork).
+- [ ] **Flathub**: Entwurf in `packaging/flatpak/` (metainfo, .desktop, Manifest, packt das .deb neu) ist **ungebaut** –
+      auf einem Rechner mit `flatpak-builder` einmal bauen und starten (Befehle in `docs/DISTRIBUTION.md`).
+      Offen vor dem Antrag: Runtime mit webkit2gtk-4.1, PNG-Screenshots, Linux-Anwenden in der Sandbox
+      (`flatpak-spawn --host` sehen Flathub-Reviewer kritisch → erst Punkt 4 entscheiden), evtl. Bau aus Quellcode.
 - [ ] Alternativ/zusätzlich: AUR-Paket (`theme-studio-bin`) – braucht einen AUR-Account.
 
 ## 4. Produktentscheidung: Linux-Anwenden

@@ -72,6 +72,8 @@ test/                    vitest unit tests (colors match matugen, exporters, pro
 ## Releases (maintainer)
 
 1. Bump the version in `package.json` **and** `src-tauri/tauri.conf.json`.
-2. Rename `## [Unreleased]` in `CHANGELOG.md` to `## [x.y.z] – YYYY-MM-DD`.
+2. Rename `## [Unreleased]` in `CHANGELOG.md` to `## [x.y.z] – YYYY-MM-DD` and add the same version as a
+   `<release>` to `packaging/flatpak/io.github.a11myt.ThemeStudio.metainfo.xml` (`pnpm test` checks both).
 3. `git tag vx.y.z && git push --tags` – `release.yml` builds, signs and publishes; the release notes come from
    the changelog section (`scripts/changelog.mjs`).
+4. Optional, once winget/Flathub are live: new manifests per [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md#per-release).

@@ -83,7 +83,8 @@ Structure: `src/useStudio.ts` (state + actions), `src/panes/` (one file per view
 `git tag v0.2.0 && git push --tags` builds Windows (installer + portable exe) and Linux (AppImage, .deb),
 signs the updates and publishes a release with `latest.json`, which the installed app checks on start.
 The release notes come from the version's section in [CHANGELOG.md](CHANGELOG.md). More for contributors:
-[CONTRIBUTING.md](CONTRIBUTING.md) (verify, architecture, release steps).
+[CONTRIBUTING.md](CONTRIBUTING.md) (verify, architecture, release steps). winget and Flathub packaging
+(prepared, not yet submitted): [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 ## Credits
 
