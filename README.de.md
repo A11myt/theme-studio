@@ -22,6 +22,8 @@ Terminal, VS Code, PowerShell-Prompt, komorebi) und unter **Linux**. Alles bleib
 
 Die Oberfläche gibt es auf **Deutsch und Englisch** (folgt der Systemsprache, umschaltbar unter ⚙ Einstellungen).
 Beim ersten Start fragt die App, für welches System sie Themes anwenden soll (automatisch erkannt, später änderbar).
+Schritt für Schritt: **[Handbuch (englisch)](docs/USER-GUIDE.md)** (Schnellstart, Windows, Linux-Setup, Probleme) ·
+[Changelog](CHANGELOG.md)
 
 ## Funktionen
 
@@ -41,7 +43,8 @@ Beim ersten Start fragt die App, für welches System sie Themes anwenden soll (a
 - **Im Hintergrund** (Windows): Symbol im Infobereich – gespeicherte Themes mit einem Klick anwenden,
   **automatisch einfärben**, sobald sich das Windows-Wallpaper ändert, auf Wunsch mit Windows starten (installierte Version)
 - **Mehr Programme**: Obsidian (CSS-Snippet je Vault) und Firefox (userChrome.css) werden mit eingefärbt
-- **Anwenden unter Linux** über deine eigenen Skripte `wallthemes` + `fontgen`
+- **Anwenden unter Linux** über deine eigenen Skripte `wallthemes` + `fontgen` – was sie bekommen und ein
+  minimales matugen-Beispiel: [Handbuch](docs/USER-GUIDE.md#apply-on-linux-wallthemes--fontgen)
 - **Vorschauen** von VS Code, Firefox, Obsidian und Discord; 16 ANSI-Farben passend zum Theme
 - **Exporte**: Theme-Datei (wieder einlesbar), VS-Code-Erweiterung (`.vsix`), Windows-Terminal-Schema,
   komorebi-Theme, oh-my-posh- und powerlevel10k-Prompt, base16-YAML, pywal `colors.json`, Xresources,
@@ -49,6 +52,13 @@ Beim ersten Start fragt die App, für welches System sie Themes anwenden soll (a
 - **Sammlung** mit Favoriten, Suche und Sortierung; **Themes als Link teilen**; Rückgängig/Wiederholen; Zufall
 - **Barrierefrei**: komplett per Tastatur, Fokus in Dialogen, beschriftete Bedienelemente, WCAG-Kontraste,
   Einzeltasten-Kürzel abschaltbar
+
+## Datenschutz
+
+Kein Konto, keine Telemetrie. Bilder, Themes und Sammlung bleiben auf deinem Gerät; geteilte Links tragen das Theme
+hinter dem `#`, der nie an einen Server geht. Ins Internet geht die App nur für die **wallhaven-Suche**
+(wallhaven.cc), **Nerd Fonts** (GitHub) und die **Update-Prüfung** beim Start (GitHub Releases). Schriften und
+Skripte sind eingebaut – die Webversion lädt nichts von fremden Servern.
 
 ## Entwickeln
 
@@ -72,6 +82,8 @@ Aufbau: `src/useStudio.ts` (Zustand + Aktionen), `src/panes/` (eine Datei je Ber
 
 `git tag v0.2.0 && git push --tags` baut Windows (Setup + portable exe) und Linux (AppImage, .deb), signiert die
 Updates und veröffentlicht ein Release mit `latest.json`, das die installierte App beim Start prüft.
+Die Release-Notes kommen aus dem Abschnitt der Version in [CHANGELOG.md](CHANGELOG.md). Mehr für Mitwirkende:
+[CONTRIBUTING.md](CONTRIBUTING.md) (Prüfen, Architektur, Release-Schritte).
 
 ## Danksagung
 

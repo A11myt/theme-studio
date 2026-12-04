@@ -22,6 +22,8 @@ Terminal, VS Code, PowerShell prompt, komorebi) and on **Linux**. Everything sta
 
 The interface is available in **English and German** (follows your system language; switch in ⚙ Settings).
 On first start the app asks which system it should apply themes to (detected automatically, changeable later).
+Step by step: **[User guide](docs/USER-GUIDE.md)** (quick start, Windows, Linux setup, troubleshooting) ·
+[Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -41,7 +43,8 @@ On first start the app asks which system it should apply themes to (detected aut
 - **Runs in the background** (Windows): icon in the notification area – apply saved themes with one click,
   **recolor automatically** whenever the Windows wallpaper changes, optionally start with Windows (installed version)
 - **More apps**: Obsidian (CSS snippet per vault) and Firefox (userChrome.css) are colored too
-- **Apply on Linux** via your own `wallthemes` + `fontgen` scripts
+- **Apply on Linux** via your own `wallthemes` + `fontgen` scripts – what they receive and a minimal matugen
+  example: [user guide](docs/USER-GUIDE.md#apply-on-linux-wallthemes--fontgen)
 - **Previews** of VS Code, Firefox, Obsidian and Discord; 16 ANSI colors harmonized to your theme
 - **Exports**: theme file (re-importable), VS Code extension (`.vsix`), Windows Terminal scheme, komorebi theme,
   oh-my-posh and powerlevel10k prompt, base16 YAML, pywal `colors.json`, Xresources, CSS variables, and your own
@@ -49,6 +52,13 @@ On first start the app asks which system it should apply themes to (detected aut
 - **Collection** with favorites, search and sorting; **share themes as links**; undo/redo; random theme
 - **Accessible**: full keyboard support, focus handling in dialogs, labelled controls, WCAG contrasts,
   single-key shortcuts can be turned off
+
+## Privacy
+
+No account, no telemetry. Images, themes and your collection stay on your device; share links carry the theme
+after the `#`, which is never sent to a server. The app only goes online for the **wallhaven search**
+(wallhaven.cc), **Nerd Fonts** (GitHub) and the **update check** on start (GitHub Releases). Fonts and scripts are
+bundled – the web version loads nothing from third-party servers. Details: [user guide](docs/USER-GUIDE.md#privacy-and-offline-use).
 
 ## Develop
 
@@ -72,6 +82,8 @@ Structure: `src/useStudio.ts` (state + actions), `src/panes/` (one file per view
 
 `git tag v0.2.0 && git push --tags` builds Windows (installer + portable exe) and Linux (AppImage, .deb),
 signs the updates and publishes a release with `latest.json`, which the installed app checks on start.
+The release notes come from the version's section in [CHANGELOG.md](CHANGELOG.md). More for contributors:
+[CONTRIBUTING.md](CONTRIBUTING.md) (verify, architecture, release steps).
 
 ## Credits
 
