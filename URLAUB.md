@@ -30,7 +30,7 @@ Umschaltbar im Anwenden-Dialog. Nichts Bestehendes fällt weg.
       in „Ansicht anpassen“, Tests, englische Texte.
 - [x] **2. Desktop-Exporte**: GTK 3/4 (`@define-color`, libadwaita-Namen), Hyprland (Rahmenfarben als Variablen),
       Waybar (CSS `@define-color`), fuzzel (`[colors]`). Tests.
-- [ ] **3. Linux-Anwenden-Kern** (`src/lib/linux/apply.ts`, ohne UI): Ziele erkennen (Konfig vorhanden?),
+- [x] **3. Linux-Anwenden-Kern** (`src/lib/linux/apply.ts`, ohne UI): Ziele erkennen (Konfig vorhanden?),
       Theme-Datei nach `~/.config/<app>/theme-studio.*` schreiben, Einbinde-Zeile markiert in die Hauptkonfig
       setzen (idempotent), Sicherung/Rückgängig über die vorhandene Bridge, Protokoll. Vitest mit Attrappen-FS.
 - [ ] **4. Anwenden-Dialog unter Linux**: Weg wählen (eigene Skripte / eingebaut), Erkennung je Ziel
