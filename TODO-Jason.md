@@ -120,6 +120,9 @@ Linux-Anwenden setzt eigene Skripte `wallthemes` + `fontgen` voraus (Schnittstel
 - [ ] Entscheiden: (a) so lassen und nur dokumentieren, (b) Beispielskripte im Repo mitliefern und in der App
       anbieten, sie nach `~/.local/bin` zu legen, oder (c) eingebautes Anwenden für verbreitete Ziele
       (GTK/gsettings, kitty/alacritty/foot, Hyprland/swww) ohne Fremdskripte
+- [ ] **Stand (Urlaubs-PR `claude/urlaub-20261204`)**: Claude hat (c) als *zusätzlichen* Weg „Eingebaut“ umgesetzt
+      (kitty, Alacritty, foot, Ghostty, GTK 3/4, Hyprland, Waybar, fuzzel; ohne Wallpaper). Deine Skripte bleiben
+      Standard, wenn `wallthemes` da ist. Bitte bestätigen oder anders entscheiden – Fragen dazu in `URLAUB.md`.
 
 ## 5. Rechtliches (zum Prüfen, keine Rechtsberatung)
 

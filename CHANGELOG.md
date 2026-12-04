@@ -15,6 +15,14 @@ you bump the version.
   "Customize view".
 - Export for the Linux desktop: GTK 3/4 (libadwaita color names, also read by adw-gtk3), Hyprland (variables for
   every color role plus window borders), Waybar (`@define-color` for every role) and fuzzel.
+- Apply on Linux without your own scripts ("Built-in"): the desktop app detects kitty, Alacritty, foot, Ghostty,
+  GTK 3/4, Hyprland, Waybar and fuzzel, writes `theme-studio.*` next to their config and adds one marked include
+  line. Every change is backed up; "Undo" and "Reset to default" remove it again. If `wallthemes` is installed,
+  your scripts stay the default – switch at the top of the Apply dialog. The built-in way does not set the
+  wallpaper yet.
+
+### Fixed
+- Apply dialogs: the Cancel/Close button was clipped, and on narrow windows the footer pushed the dialog sideways.
 
 ### Privacy
 - The interface fonts (IBM Plex Sans/Mono) are now bundled with the app instead of being loaded from Google Fonts

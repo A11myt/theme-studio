@@ -33,7 +33,7 @@ Umschaltbar im Anwenden-Dialog. Nichts Bestehendes fällt weg.
 - [x] **3. Linux-Anwenden-Kern** (`src/lib/linux/apply.ts`, ohne UI): Ziele erkennen (Konfig vorhanden?),
       Theme-Datei nach `~/.config/<app>/theme-studio.*` schreiben, Einbinde-Zeile markiert in die Hauptkonfig
       setzen (idempotent), Sicherung/Rückgängig über die vorhandene Bridge, Protokoll. Vitest mit Attrappen-FS.
-- [ ] **4. Anwenden-Dialog unter Linux**: Weg wählen (eigene Skripte / eingebaut), Erkennung je Ziel
+- [x] **4. Anwenden-Dialog unter Linux**: Weg wählen (eigene Skripte / eingebaut), Erkennung je Ziel
       (gefunden / fehlt + Hinweis), Ziele abwählbar, Ergebnis + Rückgängig. Web bleibt ohne Anwenden.
 - [ ] **5. Doku, Screenshots, E2E**: Handbuch (Linux-Abschnitt), README de/en, CHANGELOG, ROADMAP,
       DISTRIBUTION (Flatpak-Rechte), E2E prüft die neuen Exporte, Screenshots durchsehen.
@@ -56,6 +56,24 @@ Umschaltbar im Anwenden-Dialog. Nichts Bestehendes fällt weg.
 
 ## Stand
 
-- **Lauf 1 (2026-12-04)**: Plan geschrieben. Meilenstein 1 erledigt: Exporte für kitty, Alacritty, foot, Ghostty,
-  WezTerm (gemeinsamer Baustein `src/lib/linuxTerminals.ts`, nutzt dieselben 16 ANSI-Farben wie Windows Terminal).
-  Nächster Schritt: Meilenstein 2 (Desktop-Exporte).
+- **Lauf 1 (2026-12-04)**: Plan geschrieben, Meilensteine 1–4 erledigt.
+  - M1 Terminal-Exporte (`src/lib/linuxTerminals.ts`, gleiche 16 ANSI-Farben wie Windows Terminal; kitty +
+    Alacritty in der kompakten Auswahl, der Rest unter „Ansicht anpassen“).
+  - M2 Desktop-Exporte (`src/lib/linuxDesktop.ts`: GTK 3/4, Hyprland, Waybar, fuzzel).
+  - M3 Kern `src/lib/linux/apply.ts` (+ `test/linux.test.ts`, Attrappen-`~/.config`): Einbinde-Zeile je nach
+    Format oben (foot/fuzzel `include=` gehört in [main], CSS-`@import` vor alle Regeln) oder unten (kitty,
+    Ghostty, Hyprland → Theme gewinnt); Alacritty unter `[general]`, eigenes `import` wird nicht angefasst (Hinweis).
+  - M4 `src/components/LinuxApply.tsx`: Weg „Eingebaut / Eigene Skripte“ (Standard: Skripte, wenn
+    `wallthemes` in ~/.local/bin, /usr/local/bin oder /usr/bin liegt; Wahl gemerkt), Erkennung, Auswahl
+    (abgewählte bleiben abgewählt), Ergebnis je Ziel, Rückgängig, Zurücksetzen. Prompt (p10k + Shells) wie beim
+    Skript-Weg. Neuer E2E-Test `e2e/linux-apply.spec.ts` stellt `__TAURI_INTERNALS__` mit Attrappen-FS nach und
+    klickt den Dialog durch (alle drei Breiten).
+  - Nebenbei: „Abbrechen/Schließen“ im Anwenden-Dialog war abgeschnitten (Klasse `icon`), Fußleiste bricht schmal
+    jetzt um – betrifft auch den Windows-Dialog.
+- **Nächster Lauf**: Meilenstein 5 (Handbuch-Abschnitt „Apply on Linux“ neu schreiben, README de/en,
+  ROADMAP Punkt 3, DISTRIBUTION/Flatpak: `--filesystem=xdg-config/kitty` usw. statt `flatpak-spawn`,
+  Screenshots für Doku). Danach optional: Wallpaper unter Linux (braucht Rust → Frage 2).
+- **Stolpersteine**: kein `cargo` auf der Box → Rust unverändert gelassen. `XDG_CONFIG_HOME` wird nicht
+  beachtet (immer `~/.config`), weil `win_env` es nicht liefert – bräuchte eine Rust-Änderung. Die Prompt-Shells
+  (`applyLinuxShells`) legen eine eigene Sicherung an; „Rückgängig“ im Dialog nimmt nur die Programm-Dateien
+  und p10k zurück.

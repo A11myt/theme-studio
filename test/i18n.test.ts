@@ -13,6 +13,7 @@ import { ROLES } from "../src/components/FontPanel";
 import { STEPS } from "../src/components/PromptWizard";
 import { DEFAULT_PROMPT } from "../src/lib/prompt";
 import { LABELS } from "../src/lib/windows/apply";
+import { LINUX_TARGETS } from "../src/lib/linux/apply";
 
 function allKeys(): string[] {
   const keys = new Set<string>(sourceKeys("src"));
@@ -29,6 +30,7 @@ function allKeys(): string[] {
   }
   for (const h of ["Grau", "Pink", "Rot", "Orange", "Gelb", "Grün", "Türkis", "Blau", "Violett"]) keys.add(h);
   for (const l of Object.values(LABELS)) keys.add(l);
+  for (const x of LINUX_TARGETS) { keys.add(x.label); keys.add(x.reload); }
   for (const tab of ["Sammlung", "Farbe", "Schrift", "Terminal", "Vorschau", "Export"]) keys.add(tab);
   return [...keys].filter((k) => /[A-Za-zÄÖÜäöüß]/.test(k)).sort();
 }
