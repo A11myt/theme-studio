@@ -85,7 +85,7 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
                 ) : (
                   <span className="tc-name" onDoubleClick={() => setRenaming(th.id)}>
                     <b>{th.name}</b>
-                    <small>{SCHEMES[th.settings.scheme].label} · {th.settings.mode === "dark" ? t("dunkel") : t("hell")} · {f.mono}</small>
+                    <small>{[SCHEMES[th.settings.scheme].label, th.settings.mode === "dark" ? t("dunkel") : t("hell"), f.mono].filter(Boolean).join(" · ")}</small>
                   </span>
                 )}
                 <span className="strip">{[c.primary, c.secondary, c.tertiary, c.surface].map((x, i) => <i key={i} style={{ background: x }} />)}</span>
