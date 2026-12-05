@@ -27,6 +27,8 @@ you bump the version.
   (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
 
 ### Fixed
+- Windows mini desktop: the workspace pill shows plain numbers ("1 2 3") with the active one highlighted instead
+  of "1 ▣▣" symbol glyphs with an underline, which looked busy at small sizes.
 - Narrow windows (phones, ~390 px): the desktop preview in Color › Live preview scales down instead of being cut off
   on the right, and Preview › Desktop shows both desktops in full, one below the other (it was squeezed into a thin
   strip). The end-to-end test now fails if a desktop preview is clipped.
