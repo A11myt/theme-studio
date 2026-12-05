@@ -210,7 +210,33 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
   await page.getByRole("tab", { name: /Sammlung/ }).click();
   await expect(page.locator(".main")).toContainText("sample");
+  // kurze Seite: die Kopfleiste darf nicht auf die Fensterhöhe gestreckt werden (Grid verteilte früher den Rest)
+  const topHeight = (await page.locator("header.top").boundingBox())!.height;
+  expect.soft(topHeight, "Kopfleiste gestreckt").toBeLessThanOrEqual(140);
+  if (test.info().project.use.viewport!.width <= 900) {
+    // Bibliothek unter dem Inhalt: Vorschaubilder klein in Spalten, nicht ein Bild in halber Seitenbreite
+    const thumb = (await page.locator(".library .thumb").first().boundingBox())!;
+    expect.soft(thumb.width, "Vorschaubild in der Bibliothek zu breit").toBeLessThanOrEqual(220);
+  }
   await shot(page, "09-sammlung");
+  void errors;
+});
+
+test("Tastenkürzel-Übersicht öffnet mit ? und über ⋯ Mehr", async ({ page, errors }) => {
+  await page.locator("body").press("?");
+  const dialog = page.getByRole("dialog", { name: "Tastenkürzel" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Variante wählen");
+  await expect(dialog.locator("kbd", { hasText: "Strg" }).first()).toBeVisible();
+  await shot(page, "12-tastenkuerzel");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // gleiche Übersicht über das ⋯-Menü (dort auch erreichbar, wenn Einzeltasten aus sind)
+  await page.locator("header").getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
+  await page.getByRole("menuitem", { name: "Tastenkürzel" }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Schließen" }).click();
+  await expect(dialog).toBeHidden();
   void errors;
 });
 

@@ -1,5 +1,18 @@
 // Englische Texte – Schlüssel ist der deutsche Text im Code (siehe i18n.ts). Prüfung: test/i18n.test.ts
 export const EN: Record<string, string> = {
+  "Strg": "Ctrl",
+  "Immer": "Always",
+  "Theme in der Sammlung speichern": "Save theme to the collection",
+  "Bereich wechseln (Farbe … Sammlung)": "Switch section (Color … Collection)",
+  "Einzeltasten": "Single keys",
+  "Variante wählen (im Bereich Farbe)": "Pick a variant (in the Color section)",
+  "Dunkler Modus": "Dark mode",
+  "Heller Modus": "Light mode",
+  "Bild-Bibliothek ein-/ausblenden": "Show/hide the image library",
+  "Diese Übersicht": "This overview",
+  "Tastenkürzel": "Keyboard shortcuts",
+  "Einzeltasten-Kürzel sind in den Einstellungen ausgeschaltet.": "Single-key shortcuts are turned off in the settings.",
+  "Außer {ctrl}+S greifen Kürzel nicht, solange du in einem Textfeld tippst oder ein Dialog offen ist.": "Except {ctrl}+S, shortcuts don't fire while you type in a text field or a dialog is open.",
   "Autostart & Dienste": "Startup & services",
   "Autostart, Infobereich und Hintergrunddienste lassen sich in der Windows-Desktop-App verwalten.": "Manage startup, notification area and background services in the Windows desktop app.",
   "Dienststatus nicht verfügbar.": "Service status unavailable.",

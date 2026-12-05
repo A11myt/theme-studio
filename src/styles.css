@@ -1006,3 +1006,31 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
     .vorschau-pane .big .desk { aspect-ratio: 4 / 3; font-size: clamp(.62rem, 3.4cqw, .8rem); }
   }
 }
+/* Bild-Bibliothek unter dem Inhalt (≤ 900 px): Vorschaubilder in mehreren Spalten statt einem halbbreiten Bild,
+   auf Tablet-Breite Ablegefläche und wallhaven-Knopf nebeneinander statt zwei volle Zeilen */
+@media (max-width: 900px) {
+  .thumbs { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+}
+@media (min-width: 561px) and (max-width: 900px) {
+  .library section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; align-items: stretch; }
+  .library section > :not(.drop):not(.wide) { grid-column: 1 / -1; }
+  .library section > .wide { height: auto; min-height: var(--h); margin-top: 0; }
+  .library section:not(:has(> .wide)) > .drop { grid-column: 1 / -1; }
+}
+/* Ist die Seite kürzer als das Fenster (z. B. Sammlung mit einem Theme), füllt die letzte Zeile (Bibliothek) den Rest –
+   vorher verteilte das Grid den Platz auf alle Zeilen und streckte die Kopfleiste */
+@media (max-width: 900px) {
+  .app, .app.lib-closed { grid-template-rows: auto auto 1fr; }
+}
+/* Tastenkürzel-Übersicht („?“) */
+.sheet.shortcuts { width: min(520px, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+.shortcuts-body { overflow: auto; padding: 6px 18px 16px; }
+.shortcuts-body h3 { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 6px; }
+.shortcuts-body dl { margin: 0; display: grid; }
+.shortcuts-body dl > div { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.shortcuts-body dl > div:last-child { border-bottom: 0; }
+.shortcuts-body dt { white-space: nowrap; color: var(--muted); }
+.shortcuts-body dt kbd { margin: 0 2px; font-size: .78rem; padding: 1px 6px; }
+.shortcuts-body dd { margin: 0; }
+.shortcuts-body dl.off { opacity: .5; }
+.shortcuts-body .hint { color: var(--muted); font-size: .82rem; margin: 12px 0 0; }
