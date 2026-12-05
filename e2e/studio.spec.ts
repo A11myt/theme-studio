@@ -240,6 +240,42 @@ test("Tastenkürzel-Übersicht öffnet mit ? und über ⋯ Mehr", async ({ page,
   void errors;
 });
 
+test("Tastenkürzel auf dem Mac: ⌘ statt Strg, Option+Zahl wechselt den Bereich", async ({ page, errors }) => {
+  // Mac-Browser vortäuschen (Plattform wird beim Laden gelesen) und neu laden
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "platform", { get: () => "MacIntel" });
+    Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => ({ platform: "macOS" }) });
+  });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Rückgängig" })).toHaveAttribute("title", "Rückgängig (⌘Z)");
+  await expect(page.getByRole("button", { name: "Wiederholen" })).toHaveAttribute("title", "Wiederholen (⇧⌘Z)");
+  await expect(page.getByRole("tab", { name: /Schrift/ })).toHaveAttribute("title", "Schrift (⌥2)");
+  // Option+2 liefert auf dem Mac „™“ als key – maßgeblich ist die physische Taste (code Digit2)
+  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "™", code: "Digit2", altKey: true, bubbles: true })));
+  await expect(page.getByRole("tab", { name: /Schrift/ })).toHaveAttribute("aria-selected", "true");
+  await page.locator("body").press("?");
+  const dialog = page.getByRole("dialog", { name: "Tastenkürzel" });
+  await expect(dialog.locator("kbd", { hasText: "⌘" }).first()).toBeVisible();
+  await expect(dialog.locator("kbd", { hasText: "Strg" })).toHaveCount(0);
+  await expect(dialog).toContainText("Außer ⌘S greifen");
+  void errors;
+});
+
+test("Ohne Einzeltasten zeigen Knöpfe und Menü keine Einzeltasten-Kürzel", async ({ page, errors }) => {
+  await page.evaluate(() => localStorage.setItem("theme-studio-single-keys", "0"));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Rückgängig" })).toHaveAttribute("title", "Rückgängig (Strg+Z)");
+  await expect(page.getByRole("button", { name: "Bildbibliothek" })).toHaveAttribute("title", "Bildbibliothek");
+  // Variantenleiste (breit sichtbar): Titel ohne „(1)“, keine 1–9-Taste im Kopf
+  const chips = page.getByRole("radiogroup", { name: "Varianten" }).getByRole("radio");
+  if (await chips.count()) await expect(chips.first()).not.toHaveAttribute("title", /\(1\)$/);
+  await expect(page.locator(".field-head kbd", { hasText: "1–9" })).toHaveCount(0);
+  await page.locator("header").getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
+  await expect(page.getByRole("menu").locator("kbd")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  void errors;
+});
+
 test("Einstellungen zeigen den Datenschutz-Hinweis, die Seite lädt nichts von fremden Servern", async ({ page, errors }) => {
   // neu laden und dabei alle Anfragen mitschneiden – Schriften usw. müssen aus der App selbst kommen
   const foreign: string[] = [];

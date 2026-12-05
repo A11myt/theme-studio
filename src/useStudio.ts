@@ -335,14 +335,18 @@ export function useStudio() {
     if (typing || document.querySelector(".overlay")) return;
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
-    if (e.altKey && /^[1-6]$/.test(e.key)) { e.preventDefault(); setTab(TAB_IDS[Number(e.key) - 1]); return; }
+    // e.code statt e.key: Option+1 liefert auf dem Mac „¡“, die physische Taste bleibt Digit1
+    const altDigit = /^Digit([1-6])$/.exec(e.code)?.[1] ?? (/^[1-6]$/.test(e.key) ? e.key : undefined);
+    // (ohne Strg: AltGr ist Strg+Alt, z. B. AltGr+2 = ²)
+    if (e.altKey && !mod && altDigit) { e.preventDefault(); setTab(TAB_IDS[Number(altDigit) - 1]); return; }
     if (mod || e.altKey || !singleKeys) return;
     const schemes = Object.keys(SCHEMES) as SchemeName[];
+    const letter = e.key.length === 1 ? e.key.toLowerCase() : "";  // Feststelltaste an: „D“ statt „d“
     if (/^[1-9]$/.test(e.key) && tab === "farbe") update({ scheme: schemes[Number(e.key) - 1] });
-    else if (e.key === "d") update({ mode: "dark" });
-    else if (e.key === "h") update({ mode: "light" });
-    else if (e.key === "z") surprise();
-    else if (e.key === "b") setLibOpen(!libOpen);
+    else if (letter === "d") update({ mode: "dark" });
+    else if (letter === "h") update({ mode: "light" });
+    else if (letter === "z") surprise();
+    else if (letter === "b") setLibOpen(!libOpen);
     else if (e.key === "?") setShowKeys(true);
   };
   useEffect(() => {

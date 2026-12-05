@@ -20,6 +20,7 @@ import { VorschauPane } from "./panes/VorschauPane";
 import { ExportPane } from "./panes/ExportPane";
 import { useStudio } from "./useStudio";
 import { t, useLang } from "./lib/i18n";
+import { hint, shortcuts } from "./lib/keys";
 import { useBackground } from "./lib/background";
 
 const areaIcons = { farbe: Palette, schrift: Type, terminal: SquareTerminal, vorschau: Monitor, export: Download, sammlung: Archive };
@@ -28,6 +29,7 @@ export function App() {
   const lang = useLang();          // Sprachwechsel → alles neu zeichnen
   const s = useStudio();
   const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, libOpen, setLibOpen, systemChoice, setSystemChoice, detected, system } = s;
+  const keys = shortcuts();
 
   useBackground({ themes, lang, windows: system === "windows", fonts, prompt, flash });
   useEffect(() => {
@@ -54,7 +56,7 @@ export function App() {
             const Icon = areaIcons[id];
             return <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls="bereich"
               className={id === "sammlung" ? "tab-lib" : ""}
-              tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} title={`${t(label)} (Alt+${i + 1})`}>
+              tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} title={hint(t(label), keys.tab(i + 1))}>
               <Icon className="area-icon" size={18} aria-hidden="true" />
               {t(label)}
               {id === "sammlung" && themes.length > 0 && <span className="count" aria-label={t("{n} gespeichert", { n: themes.length })}>{themes.length}</span>}</button>
@@ -62,11 +64,11 @@ export function App() {
         </nav>
         <span className="grow" />
         <div className="tools">
-          <button type="button" className="ghost tool library-trigger" aria-pressed={libOpen} aria-label={t('Bildbibliothek')} title={`${t('Bildbibliothek')}${singleKeys ? ' (B)' : ''}`} onClick={() => setLibOpen(!libOpen)}><Images size={17} aria-hidden="true" /><span className="btn-label">{t("Bibliothek")}</span></button>
-          <button type="button" className="ghost icon" onClick={undo} disabled={!canUndo} title={t("Rückgängig (Strg+Z)")} aria-label={t("Rückgängig")}><Undo2 size={16} aria-hidden="true" /></button>
-          <button type="button" className="ghost icon" onClick={redo} disabled={!canRedo} title={t("Wiederholen (Strg+Y)")} aria-label={t("Wiederholen")}><Redo2 size={16} aria-hidden="true" /></button>
+          <button type="button" className="ghost tool library-trigger" aria-pressed={libOpen} aria-label={t('Bildbibliothek')} title={hint(t("Bildbibliothek"), singleKeys ? "B" : undefined)} onClick={() => setLibOpen(!libOpen)}><Images size={17} aria-hidden="true" /><span className="btn-label">{t("Bibliothek")}</span></button>
+          <button type="button" className="ghost icon" onClick={undo} disabled={!canUndo} title={hint(t("Rückgängig"), keys.undo)} aria-label={t("Rückgängig")}><Undo2 size={16} aria-hidden="true" /></button>
+          <button type="button" className="ghost icon" onClick={redo} disabled={!canRedo} title={hint(t("Wiederholen"), keys.redo)} aria-label={t("Wiederholen")}><Redo2 size={16} aria-hidden="true" /></button>
           <MoreMenu text={t("Mehr")} items={[
-            { label: t("Zufälliges Theme"), hint: "Z", onSelect: surprise },
+            { label: t("Zufälliges Theme"), hint: singleKeys ? "Z" : undefined, onSelect: surprise },
             { label: t("Theme-Datei importieren …"), onSelect: () => importInput.current?.click() },
             { label: t("Link zu diesem Theme kopieren"), onSelect: () => void shareTheme(themeName, settings, fonts) },
             { label: t("Tastenkürzel"), hint: singleKeys ? "?" : undefined, onSelect: () => setShowKeys(true) },
@@ -78,7 +80,7 @@ export function App() {
         <span className="top-sep" aria-hidden="true" />
         <div className="project-actions"><span className="theme-swatch" style={{ background: pal.primary }} aria-hidden="true" />
         <input className="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Name des Themes")} aria-label={t("Name des Themes")} />
-        <button type="button" className={isTauri ? "ghost" : "primary"} onClick={saveTheme} title={t("Im Studio speichern (Strg+S)")}>{t("Speichern")}</button>
+        <button type="button" className={isTauri ? "ghost" : "primary"} onClick={saveTheme} title={hint(t("Im Studio speichern"), keys.save)}>{t("Speichern")}</button>
         {isTauri && <button type="button" className="primary" onClick={() => setShowApply(true)} title={t("Auf diesem Rechner anwenden ({sys})", { sys: system === "windows" ? "Windows" : "Linux" })}>{t("Anwenden")}</button>}
         </div>
       </header>

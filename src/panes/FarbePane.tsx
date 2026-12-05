@@ -9,9 +9,10 @@ import { hasWallhaven } from "../lib/platform";
 import { nearestWallhavenColor } from "../lib/wallhaven";
 import type { Studio } from "../useStudio";
 import { t } from "../lib/i18n";
+import { hint } from "../lib/keys";
 
 export function FarbePane({ s }: { s: Studio }) {
-  const { settings, setWallhaven, image, update, tune, effSource, overrideCount, bg, addImages, pal, busy } = s;
+  const { settings, setWallhaven, image, update, tune, effSource, overrideCount, bg, addImages, pal, busy, singleKeys } = s;
   const fileInput = useRef<HTMLInputElement>(null);
   const schemes = Object.keys(SCHEMES) as SchemeName[];
 
@@ -41,9 +42,9 @@ export function FarbePane({ s }: { s: Studio }) {
         <h3>{t("Variante")}</h3>
         <span className="field-hint">{SCHEMES[settings.scheme].label} – {t(SCHEMES[settings.scheme].hint)}</span>
         <span className="grow" />
-        <kbd>1–9</kbd>
+        {singleKeys && <kbd>1–9</kbd>}
       </div>
-      <div className="vstrip" role="radiogroup" aria-label={t("Varianten – anklicken oder Taste 1–9")}>
+      <div className="vstrip" role="radiogroup" aria-label={singleKeys ? t("Varianten – anklicken oder Taste 1–9") : t("Varianten")}>
         {schemes.map((k, i) => {
           const c = palette({ ...settings, scheme: k });
           const on = settings.scheme === k;
@@ -55,7 +56,7 @@ export function FarbePane({ s }: { s: Studio }) {
                 e.preventDefault(); const next = (n + schemes.length) % schemes.length;
                 update({ scheme: schemes[next] }); e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
               }}
-              title={`${SCHEMES[k].label} – ${t(SCHEMES[k].hint)} (${i + 1})`}>
+              title={hint(`${SCHEMES[k].label} – ${t(SCHEMES[k].hint)}`, singleKeys ? String(i + 1) : undefined)}>
               <span className="vchip-swatch" style={{ background: c.surface }}>
                 {[c.primary, c.secondary, c.tertiary].map((x, j) => <i key={j} style={{ background: x }} />)}
               </span>

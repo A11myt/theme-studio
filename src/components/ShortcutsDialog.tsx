@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useDialog } from "../lib/useDialog";
 import { t } from "../lib/i18n";
+import { comboKeys, comboText, isMac, shortcuts } from "../lib/keys";
 
 interface Props { singleKeys: boolean; onClose: () => void }
 
@@ -17,13 +18,13 @@ export function ShortcutsDialog({ singleKeys, onClose }: Props) {
     return () => window.removeEventListener("keydown", esc);
   }, []);
 
-  const ctrl = t("Strg");
+  const k = shortcuts();
   const groups: [string, [string[], string][]][] = [
     [t("Immer"), [
-      [[ctrl, "S"], t("Theme in der Sammlung speichern")],
-      [[ctrl, "Z"], t("Rückgängig")],
-      [[ctrl, "Y"], t("Wiederholen")],
-      [["Alt", "1–6"], t("Bereich wechseln (Farbe … Sammlung)")],
+      [comboKeys(k.save), t("Theme in der Sammlung speichern")],
+      [comboKeys(k.undo), t("Rückgängig")],
+      [comboKeys(k.redo), t("Wiederholen")],
+      [comboKeys(k.tab("1–6")), t("Bereich wechseln (Farbe … Sammlung)")],
     ]],
     [t("Einzeltasten"), [
       [["1–9"], t("Variante wählen (im Bereich Farbe)")],
@@ -52,14 +53,14 @@ export function ShortcutsDialog({ singleKeys, onClose }: Props) {
               <dl className={title === t("Einzeltasten") && !singleKeys ? "off" : ""}>
                 {rows.map(([keys, what]) => (
                   <div key={what}>
-                    <dt>{keys.map((k, i) => <span key={k}>{i > 0 && "+"}<kbd>{k}</kbd></span>)}</dt>
+                    <dt>{keys.map((k, i) => <span key={k}>{i > 0 && !isMac && "+"}<kbd>{k}</kbd></span>)}</dt>
                     <dd>{what}</dd>
                   </div>
                 ))}
               </dl>
             </section>
           ))}
-          <p className="hint">{t("Außer {ctrl}+S greifen Kürzel nicht, solange du in einem Textfeld tippst oder ein Dialog offen ist.", { ctrl })}</p>
+          <p className="hint">{t("Außer {ctrl} greifen Kürzel nicht, solange du in einem Textfeld tippst oder ein Dialog offen ist.", { ctrl: comboText(k.save) })}</p>
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { DEFAULT_FONTS } from "../lib/fonts";
 import type { StoredTheme } from "../lib/store";
 import { Desktop, type Os } from "./Desktop";
 import { MoreMenu } from "./MoreMenu";
+import { comboText, shortcuts } from "../lib/keys";
 import { t } from "../lib/i18n";
 
 interface Props {
@@ -42,7 +43,7 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
     return (
       <section className="card empty-state">
         <h2>{t("Noch keine Themes gespeichert")}</h2>
-        <p className="empty">{t("Bau dir im Bereich Farbe ein Theme und drück oben „Speichern“ (Strg+S) – dann taucht es hier auf.")}</p>
+        <p className="empty">{t("Bau dir im Bereich Farbe ein Theme und drück oben „Speichern“ ({keys}) – dann taucht es hier auf.", { keys: comboText(shortcuts().save) })}</p>
       </section>
     );
   }
