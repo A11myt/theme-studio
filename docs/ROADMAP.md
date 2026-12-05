@@ -10,14 +10,14 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 |---|---|---|---|---|
 | 1 | **winget einreichen** | Vertrieb | Windows-Nutzer installieren per `winget install`; Updates macht die App selbst | Manifeste fertig (`packaging/winget`), wartet auf Jasons OK + Account |
 | 2 | **Release-Notes aus CHANGELOG** in `release.yml` | Pipeline | Doku verspricht es schon | Patch in TODO-Jason Punkt 0 (Token ohne `workflow`-Scope) |
-| 3 | **Linux-Anwenden ohne eigene Skripte** – Entscheidung (a/b/c) | Produkt | „Linux“ steht im Pitch, setzt heute Jasons Dotfiles voraus | wartet auf TODO-Jason Punkt 4 |
+| 3 | **Linux-Anwenden ohne eigene Skripte** – Entscheidung (a/b/c) | Produkt | „Linux“ steht im Pitch, setzte bisher Jasons Dotfiles voraus | umgesetzt als (c) „Eingebaut“ im Urlaubs-PR #7 (9 Ziele, ohne Wallpaper/Neuladen); wartet auf Jasons Bestätigung (TODO-Jason Punkt 4) und einen Test auf echtem Linux |
 | 4 | **PNG-Screenshots + GIF der Variantenansicht** | Design/Vertrieb | braucht Flathub, Landingpage und README | erledigt: `pnpm screenshots` (PNG + GIF, de/en), in README und Flathub-Metainfo |
 | 5 | **Leere Zustände/Onboarding** feinschleifen (erster Start ohne Bild) | Design/UX | erster Eindruck; Start-Screenshot zeigt viel Fläche ohne Erklärung | erledigt: 3-Schritte-Anleitung + Beispielbild (lokal erzeugt) |
 
 ## Danach
 
 - **Flathub**: Entwurf in `packaging/flatpak` bauen und testen, Runtime mit webkit2gtk-4.1 klären, dann Antrag
-  (hängt an Punkt 3, weil Linux-Anwenden in der Sandbox eingeschränkt ist). Details: [DISTRIBUTION.md](DISTRIBUTION.md).
+  (der eingebaute Linux-Weg braucht nur `--filesystem=xdg-config/<programm>`-Rechte, keine Fremdskripte). Details: [DISTRIBUTION.md](DISTRIBUTION.md).
 - **AUR-Paket** `theme-studio-bin` (aus dem `.deb`) – kleiner Aufwand, passt zur Dotfiles-Szene.
 - **Landingpage** auf GitHub Pages: ein Satz Positionierung, GIF, Download-Links (winget-Befehl, AppImage, Web).
 - **Code-Signing** für Windows (SmartScreen) – TODO-Jason Punkt 2.
@@ -26,8 +26,9 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 
 ## Ideen (unpriorisiert)
 
-- Direkte Export-Ziele für verbreitete Linux-Terminals (kitty, Alacritty, foot, Ghostty, WezTerm) – heute nur indirekt
-  über base16/pywal/Xresources.
+- Linux eingebaut, nächste Schritte: Wallpaper setzen (swww/hyprpaper/gsettings) und Programme neu laden
+  (kitty `SIGUSR1`, `hyprctl reload`, Waybar `SIGUSR2`) – braucht Rust; `XDG_CONFIG_HOME` beachten; weitere Ziele
+  (mako, dunst, rofi, Qt/Kvantum, btop).
 - Thema als Link teilen → Vorschaubild (Open Graph) für die Webversion.
 - Barrierefreiheit: Kontrastwarnungen direkt an der Variante, Tastaturkürzel-Übersicht (`?`).
 - Synergie mit **kalas** (Farbbibliothek): Paletten aus Theme Studio als kalas-Bibliothek exportieren und umgekehrt.

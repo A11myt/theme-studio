@@ -108,8 +108,9 @@ Eingereicht ist nichts; dafür brauchst du deinen Account.
       (`wingetcreate update … --submit`, braucht ein GitHub-Token mit Rechten auf deinen Fork).
 - [ ] **Flathub**: Entwurf in `packaging/flatpak/` (metainfo, .desktop, Manifest, packt das .deb neu) ist **ungebaut** –
       auf einem Rechner mit `flatpak-builder` einmal bauen und starten (Befehle in `docs/DISTRIBUTION.md`).
-      Offen vor dem Antrag: Runtime mit webkit2gtk-4.1, Linux-Anwenden in der Sandbox
-      (`flatpak-spawn --host` sehen Flathub-Reviewer kritisch → erst Punkt 4 entscheiden), evtl. Bau aus Quellcode.
+      Offen vor dem Antrag: Runtime mit webkit2gtk-4.1, evtl. Bau aus Quellcode. Linux-Anwenden in der Sandbox:
+      der eingebaute Weg (Urlaubs-PR #7) braucht nur `--filesystem=xdg-config/<programm>` (steht schon im Manifest),
+      kein `flatpak-spawn`; beim Testbau prüfen, ob Erkennung und Rückgängig damit gehen.
 - [ ] Alternativ/zusätzlich: AUR-Paket (`theme-studio-bin`) – braucht einen AUR-Account.
 
 ## 4. Produktentscheidung: Linux-Anwenden

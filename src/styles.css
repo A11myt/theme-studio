@@ -697,6 +697,9 @@ body { overflow: hidden; }
 
 /* Export: links Anwenden/VS Code/Vorlagen, rechts die Dateiliste (scrollt in ihrer Karte) */
 .export-pane { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+/* „Ansicht anpassen“ offen: eigene Zeile (scrollt selbst), die Dateien behalten den Rest */
+.export-pane.with-vis { grid-template-rows: auto auto minmax(0, 1fr); }
+@media (min-width: 1101px) { .export-pane.with-vis > .visibility-card { max-height: 45vh; overflow: auto; } }
 .export-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; min-height: 0; }
 .export-col { display: flex; flex-direction: column; gap: 20px; min-height: 0; overflow: auto; }
 .files-card { display: flex; flex-direction: column; min-height: 0; }

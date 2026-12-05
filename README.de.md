@@ -43,11 +43,14 @@ Schritt für Schritt: **[Handbuch (englisch)](docs/USER-GUIDE.md)** (Schnellstar
 - **Im Hintergrund** (Windows): Symbol im Infobereich – gespeicherte Themes mit einem Klick anwenden,
   **automatisch einfärben**, sobald sich das Windows-Wallpaper ändert, auf Wunsch mit Windows starten (installierte Version)
 - **Mehr Programme**: Obsidian (CSS-Snippet je Vault) und Firefox (userChrome.css) werden mit eingefärbt
-- **Anwenden unter Linux** über deine eigenen Skripte `wallthemes` + `fontgen` – was sie bekommen und ein
-  minimales matugen-Beispiel: [Handbuch](docs/USER-GUIDE.md#apply-on-linux-wallthemes--fontgen)
+- **Anwenden unter Linux** ohne Zusatzprogramme: kitty, Alacritty, foot, Ghostty, GTK 3/4, Hyprland, Waybar und
+  fuzzel bekommen eine `theme-studio.*`-Datei und eine markierte Einbinde-Zeile, mit Sicherung, Rückgängig und
+  Zurücksetzen ([Handbuch](docs/USER-GUIDE.md#built-in-no-scripts-needed)). Oder weiter über deine eigenen
+  Skripte `wallthemes` + `fontgen` ([Schnittstelle + matugen-Beispiel](docs/USER-GUIDE.md#own-scripts-wallthemes--fontgen))
 - **Vorschauen** von VS Code, Firefox, Obsidian und Discord; 16 ANSI-Farben passend zum Theme
 - **Exporte**: Theme-Datei (wieder einlesbar), VS-Code-Erweiterung (`.vsix`), Windows-Terminal-Schema,
-  komorebi-Theme, oh-my-posh- und powerlevel10k-Prompt, base16-YAML, pywal `colors.json`, Xresources,
+  komorebi-Theme, oh-my-posh- und powerlevel10k-Prompt, kitty, Alacritty, foot, Ghostty, WezTerm, GTK 3/4,
+  Hyprland, Waybar, fuzzel, base16-YAML, pywal `colors.json`, Xresources,
   CSS-Variablen und eigene Vorlagen (`{{colors.<rolle>.<variante>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Sammlung** mit Favoriten, Suche und Sortierung; **Themes als Link teilen**; Rückgängig/Wiederholen; Zufall
 - **Barrierefrei**: komplett per Tastatur, Fokus in Dialogen, beschriftete Bedienelemente, WCAG-Kontraste,

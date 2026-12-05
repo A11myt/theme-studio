@@ -35,7 +35,7 @@ Umschaltbar im Anwenden-Dialog. Nichts Bestehendes fällt weg.
       setzen (idempotent), Sicherung/Rückgängig über die vorhandene Bridge, Protokoll. Vitest mit Attrappen-FS.
 - [x] **4. Anwenden-Dialog unter Linux**: Weg wählen (eigene Skripte / eingebaut), Erkennung je Ziel
       (gefunden / fehlt + Hinweis), Ziele abwählbar, Ergebnis + Rückgängig. Web bleibt ohne Anwenden.
-- [ ] **5. Doku, Screenshots, E2E**: Handbuch (Linux-Abschnitt), README de/en, CHANGELOG, ROADMAP,
+- [x] **5. Doku, Screenshots, E2E**: Handbuch (Linux-Abschnitt), README de/en, CHANGELOG, ROADMAP,
       DISTRIBUTION (Flatpak-Rechte), E2E prüft die neuen Exporte, Screenshots durchsehen.
 
 ## Risiken
@@ -70,7 +70,20 @@ Umschaltbar im Anwenden-Dialog. Nichts Bestehendes fällt weg.
     klickt den Dialog durch (alle drei Breiten).
   - Nebenbei: „Abbrechen/Schließen“ im Anwenden-Dialog war abgeschnitten (Klasse `icon`), Fußleiste bricht schmal
     jetzt um – betrifft auch den Windows-Dialog.
-- **Nächster Lauf**: Meilenstein 5 (Handbuch-Abschnitt „Apply on Linux“ neu schreiben, README de/en,
+- **Lauf 2 (2026-12-05)**: Meilenstein 5 erledigt – Vorhaben damit komplett.
+  - Verify für den frisch gemergten `origin/main` grün (vor allen Änderungen).
+  - Handbuch: „Apply on Linux“ neu gegliedert (Built-in mit Tabelle Datei/Einbindung/Wirkung, Markierung,
+    Reihenfolge, Alacritty-Sonderfall, Waybar/Hyprland-Variablen, Schriften, Sicherung, Grenzen; „Own scripts“
+    unverändert darunter), zwei neue Problemlösungen. README de/en (Funktionen + Exportliste), CHANGELOG,
+    ROADMAP (Punkt 3 + Ideen), DISTRIBUTION Punkt 3, TODO-Jason Punkt 3.
+  - Flatpak-Manifest: `--filesystem=xdg-config/<programm>` für die 9 Ziele (kein `home`, kein `flatpak-spawn`;
+    Prompt-Einbindung in ~/.zshrc bleibt im Flatpak bewusst aus).
+  - E2E: GTK/Hyprland/Waybar/fuzzel über „Ansicht anpassen“ einschalten, GTK-Download auf `@define-color` prüfen
+    (Screenshot `08c-export-linux-desktop`). Dabei echten Layout-Fehler gefunden und behoben: „Ansicht anpassen“
+    wurde breit (> 1100 px) auf eine Zeile Höhe gequetscht und von den Export-Karten überdeckt.
+- **Danach (optional, außerhalb dieses Vorhabens)**: Wallpaper + Neuladen in Rust (Frage 2), Test auf echtem
+  Linux (kitty/foot/Hyprland …), `XDG_CONFIG_HOME`.
+- **Alt – Nächster Lauf nach Lauf 1**: Meilenstein 5 (Handbuch-Abschnitt „Apply on Linux“ neu schreiben, README de/en,
   ROADMAP Punkt 3, DISTRIBUTION/Flatpak: `--filesystem=xdg-config/kitty` usw. statt `flatpak-spawn`,
   Screenshots für Doku). Danach optional: Wallpaper unter Linux (braucht Rust → Frage 2).
 - **Stolpersteine**: kein `cargo` auf der Box → Rust unverändert gelassen. `XDG_CONFIG_HOME` wird nicht

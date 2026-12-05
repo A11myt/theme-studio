@@ -24,7 +24,7 @@ export function ExportPane({ s }: { s: Studio }) {
   const count = listed.length + Number(showP10k) + Number(showOmp) + (showTemplates ? templates.length : 0);
   const hasPanels = visible('vscode') || visible('apply') || visible('templates');
   return (
-    <div className="pane export-pane">
+    <div className={`pane export-pane${showVis ? " with-vis" : ""}`}>
         <section className="card summary">
           <span className="sum-strip">{[pal.primary, pal.secondary, pal.tertiary, pal.surface_container_high, pal.surface].map((x, i) => <i key={i} style={{ background: x }} />)}</span>
           <span className="sum-text"><b>{themeName}</b><small>{SCHEMES[settings.scheme].label} · {settings.mode === "dark" ? t("dunkel") : t("hell")} · {effSource}{overrideCount ? t(" · {n} überschrieben", { n: overrideCount }) : ""}{fonts.mono ? ` · ${fonts.mono}` : ""}</small></span>

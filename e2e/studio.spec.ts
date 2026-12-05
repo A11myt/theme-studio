@@ -1,6 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import fs from "node:fs";
 
 // Kernabläufe der Web-Version (ohne Tauri): laden, Bild wählen, Farbthema, Vorschau, Export.
 // Jeder Test sammelt Konsolenfehler und scheitert, wenn welche auftreten.
@@ -139,6 +140,26 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   await kitty.getByRole("button", { name: "Speichern" }).click();
   expect((await kittyDl).suggestedFilename()).toMatch(/\.kitty\.conf$/);
   await shot(page, "08b-export-linux");
+
+  // Linux-Desktop-Formate (GTK, Hyprland, Waybar, fuzzel) sind über „Ansicht anpassen“ zuschaltbar
+  await page.getByRole("button", { name: "Ansicht anpassen" }).click();
+  const vis = page.locator(".visibility-card");
+  for (const label of ["GTK 3/4", "Hyprland", "Waybar", "fuzzel"]) {
+    const box = vis.getByRole("checkbox", { name: label, exact: true });
+    if (!(await box.isChecked())) await box.check();
+  }
+  await page.getByRole("button", { name: "Ansicht anpassen" }).click();
+  for (const label of ["Hyprland", "Waybar", "fuzzel"]) {
+    await expect(files.filter({ has: page.locator("b", { hasText: new RegExp(`^${label}$`) }) })).toBeVisible();
+  }
+  const gtk = files.filter({ has: page.locator("b", { hasText: /^GTK 3\/4/ }) });
+  const gtkDl = page.waitForEvent("download");
+  await gtk.getByRole("button", { name: "Speichern" }).click();
+  const gtkFile = await gtkDl;
+  expect(gtkFile.suggestedFilename()).toMatch(/\.gtk\.css$/);
+  const css = fs.readFileSync((await gtkFile.path())!, "utf8");
+  expect(css).toMatch(/@define-color accent_bg_color #[0-9a-f]{6};/i);
+  await shot(page, "08c-export-linux-desktop");
   void errors;
 });
 

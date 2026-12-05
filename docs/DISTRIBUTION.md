@@ -67,9 +67,18 @@ Open points before submitting:
 1. **Runtime** – Tauri 2 needs `webkit2gtk-4.1`. Check that the chosen `org.gnome.Platform` version still
    contains it; otherwise WebKitGTK has to be built as an extra module (long build).
 2. **Screenshots** – done: PNGs in `docs/screenshots/en/` (`pnpm screenshots`), linked in the metainfo. Note: the URLs point to `main`, so they only resolve once this is merged.
-3. **Linux apply** – the sandbox does not allow running `wallthemes`/`fontgen` from the user's `PATH`.
-   Allowing it needs `flatpak-spawn --host` plus `--talk-name=org.freedesktop.Flatpak`, which Flathub reviewers
-   question. Decide first (`TODO-Jason.md`, point 4); until then the Flatpak is "design and export" on Linux.
+3. **Linux apply** – the built-in way (see the [user guide](USER-GUIDE.md#built-in-no-scripts-needed)) only writes
+   into the config folders of the supported programs. The manifest grants exactly those
+   (`--filesystem=xdg-config/kitty`, `…/alacritty`, `…/foot`, `…/ghostty`, `…/gtk-3.0`, `…/gtk-4.0`, `…/hypr`,
+   `…/waybar`, `…/fuzzel`); backups go to the app's own data folder (`~/.var/app/…`). Not available in the
+   Flatpak, on purpose:
+   - **own scripts** (`wallthemes`/`fontgen`) – would need `flatpak-spawn --host` plus
+     `--talk-name=org.freedesktop.Flatpak`, which Flathub reviewers question. In the sandbox `wallthemes` is not
+     found, so the dialog starts with "Built-in".
+   - **prompt hooks** in `~/.zshrc`/`~/.bashrc`/fish – would need `--filesystem=home`. The prompt can still be
+     exported.
+   Still to check on a real Flatpak build: that the found/not-found detection and Undo work through these
+   permissions (`TODO-Jason.md`, point 3).
 4. **Source build** – Flathub accepts repackaged binaries for some apps but prefers builds from source. A source
    build needs offline sources for Cargo and pnpm (`flatpak-builder-tools`) and is a bigger step.
 5. **Verified app ID** – `io.github.a11myt.*` is verified on Flathub through the GitHub account.

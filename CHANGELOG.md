@@ -21,8 +21,15 @@ you bump the version.
   your scripts stay the default – switch at the top of the Apply dialog. The built-in way does not set the
   wallpaper yet.
 
+- User guide: new section "Apply on Linux → Built-in" (which file goes where, when it takes effect, Undo/Reset,
+  troubleshooting); README lists the Linux exports and both apply ways.
+- Flatpak draft: grants write access only to the config folders of the supported programs
+  (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
+
 ### Fixed
 - Apply dialogs: the Cancel/Close button was clipped, and on narrow windows the footer pushed the dialog sideways.
+- Export → "Customize view" on wide windows: the options were squeezed to a sliver and covered by the export
+  cards. They now get their own row and scroll inside it.
 
 ### Privacy
 - The interface fonts (IBM Plex Sans/Mono) are now bundled with the app instead of being loaded from Google Fonts
