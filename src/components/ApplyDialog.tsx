@@ -1,5 +1,5 @@
 // Theme auf diesem Rechner anwenden: zeigt vorher, was passiert, danach das Protokoll der Programme.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useDialog } from "../lib/useDialog";
 import { effectiveSource, SCHEMES, type ThemeSettings } from "../lib/color";
@@ -17,9 +17,10 @@ interface Props {
   image?: StoredImage;
   wallpaperDir: string;
   onClose: () => void;
+  top?: ReactNode;      // Wahl des Wegs (LinuxApply)
 }
 
-export function ApplyDialog({ settings, fonts, prompt, image, wallpaperDir, onClose }: Props) {
+export function ApplyDialog({ settings, fonts, prompt, image, wallpaperDir, onClose, top }: Props) {
   const sheetRef = useRef<HTMLDivElement>(null);
   useDialog(sheetRef);
   const [state, setState] = useState<"ready" | "running" | "done" | "error">("ready");
@@ -68,6 +69,7 @@ export function ApplyDialog({ settings, fonts, prompt, image, wallpaperDir, onCl
           <button type="button" className="ghost icon" onClick={onClose} disabled={state === "running"} aria-label={t("Schließen")}><X size={16} aria-hidden="true" /></button>
         </div>
         <div className="pad form">
+          {top}
           <ul className="apply-list">
             <li><b>{t("Wallpaper")}</b>{image ? image.name : t("bleibt (aktuelles Wallpaper wird neu eingefärbt)")}</li>
             <li><b>{t("Farben")}</b><span><i className="sw inline" style={{ background: src }} /> {src} · {SCHEMES[settings.scheme].label} · {settings.mode === "dark" ? t("dunkel") : t("hell")}
@@ -84,7 +86,7 @@ export function ApplyDialog({ settings, fonts, prompt, image, wallpaperDir, onCl
         <div className="wh-foot">
           <small className="empty">{state === "running" ? t("läuft … (Hooks brauchen ein paar Sekunden)") : state === "done" ? t("Fertig.") : state === "error" ? t("Es gab Fehler – siehe oben.") : ""}</small>
           <span className="grow" />
-          <button type="button" className="ghost icon" onClick={onClose} disabled={state === "running"}>{state === "done" ? t("Schließen") : t("Abbrechen")}</button>
+          <button type="button" className="ghost" onClick={onClose} disabled={state === "running"}>{state === "done" ? t("Schließen") : t("Abbrechen")}</button>
           {state !== "done" && <button type="button" className="primary" onClick={run} disabled={state === "running"}>
             {state === "running" ? t("Wird angewendet …") : state === "error" ? t("Nochmal") : t("Anwenden")}</button>}
         </div>

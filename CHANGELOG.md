@@ -10,6 +10,26 @@ you bump the version.
 ### Added
 - First start without a wallpaper: a short three-step guide in the Color section and a "Try with a sample image"
   button. The sample wallpaper (an evening sky) is generated locally in the app – no download.
+- Export for Linux terminals: kitty, Alacritty, foot, Ghostty and WezTerm (colors and, if chosen, the mono font),
+  meant to be included from your own config. kitty and Alacritty are in the compact selection, the rest under
+  "Customize view".
+- Export for the Linux desktop: GTK 3/4 (libadwaita color names, also read by adw-gtk3), Hyprland (variables for
+  every color role plus window borders), Waybar (`@define-color` for every role) and fuzzel.
+- Apply on Linux without your own scripts ("Built-in"): the desktop app detects kitty, Alacritty, foot, Ghostty,
+  GTK 3/4, Hyprland, Waybar and fuzzel, writes `theme-studio.*` next to their config and adds one marked include
+  line. Every change is backed up; "Undo" and "Reset to default" remove it again. If `wallthemes` is installed,
+  your scripts stay the default – switch at the top of the Apply dialog. The built-in way does not set the
+  wallpaper yet.
+
+- User guide: new section "Apply on Linux → Built-in" (which file goes where, when it takes effect, Undo/Reset,
+  troubleshooting); README lists the Linux exports and both apply ways.
+- Flatpak draft: grants write access only to the config folders of the supported programs
+  (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
+
+### Fixed
+- Apply dialogs: the Cancel/Close button was clipped, and on narrow windows the footer pushed the dialog sideways.
+- Export → "Customize view" on wide windows: the options were squeezed to a sliver and covered by the export
+  cards. They now get their own row and scroll inside it.
 
 ### Privacy
 - The interface fonts (IBM Plex Sans/Mono) are now bundled with the app instead of being loaded from Google Fonts

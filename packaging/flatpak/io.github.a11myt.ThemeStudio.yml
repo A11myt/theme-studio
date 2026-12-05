@@ -18,6 +18,17 @@ finish-args:
   - --device=dri
   # wallhaven-Suche, Nerd Fonts (GitHub) und Update-Prüfung – nur auf Nutzerwunsch bzw. beim Start
   - --share=network
+  # Linux-Anwenden „Eingebaut“: nur die Konfig-Ordner der unterstützten Programme (keine Fremdskripte,
+  # kein flatpak-spawn). Prompt-Einbindung in ~/.zshrc/~/.bashrc ist bewusst NICHT freigegeben.
+  - --filesystem=xdg-config/kitty
+  - --filesystem=xdg-config/alacritty
+  - --filesystem=xdg-config/foot
+  - --filesystem=xdg-config/ghostty
+  - --filesystem=xdg-config/gtk-3.0
+  - --filesystem=xdg-config/gtk-4.0
+  - --filesystem=xdg-config/hypr
+  - --filesystem=xdg-config/waybar
+  - --filesystem=xdg-config/fuzzel
 modules:
   - name: theme-studio
     buildsystem: simple

@@ -1,6 +1,6 @@
 import { useEffect, type CSSProperties } from "react";
 import { Archive, Download, Images, Monitor, Palette, Redo2, Settings, SquareTerminal, Type, Undo2 } from "lucide-react";
-import { ApplyDialog } from "./components/ApplyDialog";
+import { LinuxApply } from "./components/LinuxApply";
 import { WindowsApply } from "./components/WindowsApply";
 import { Library } from "./components/Library";
 import { PromptWizard } from "./components/PromptWizard";
@@ -101,7 +101,7 @@ export function App() {
         onDone={(o) => { setPrompt(o); flash(t("Prompt übernommen")); }} />}
       {showApply && (system === "windows"
         ? <WindowsApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />
-        : <ApplyDialog settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />)}
+        : <LinuxApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />)}
       {showSettings && <SettingsDialog value={app} singleKeys={singleKeys} onSingleKeys={setSingleKeys}
         system={systemChoice ?? "auto"} detected={detected} onSystem={setSystemChoice} onClose={() => setShowSettings(false)}
         onSave={(s) => { setApp(s); storeSettings(s); flash(t("Einstellungen gespeichert")); }} />}

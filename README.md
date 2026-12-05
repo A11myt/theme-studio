@@ -43,11 +43,14 @@ Step by step: **[User guide](docs/USER-GUIDE.md)** (quick start, Windows, Linux 
 - **Runs in the background** (Windows): icon in the notification area – apply saved themes with one click,
   **recolor automatically** whenever the Windows wallpaper changes, optionally start with Windows (installed version)
 - **More apps**: Obsidian (CSS snippet per vault) and Firefox (userChrome.css) are colored too
-- **Apply on Linux** via your own `wallthemes` + `fontgen` scripts – what they receive and a minimal matugen
-  example: [user guide](docs/USER-GUIDE.md#apply-on-linux-wallthemes--fontgen)
+- **Apply on Linux** without extra tools: kitty, Alacritty, foot, Ghostty, GTK 3/4, Hyprland, Waybar and fuzzel
+  get a `theme-studio.*` file plus one marked include line, with backup, Undo and Reset
+  ([user guide](docs/USER-GUIDE.md#built-in-no-scripts-needed)). Or keep using your own `wallthemes` + `fontgen`
+  scripts ([interface + matugen example](docs/USER-GUIDE.md#own-scripts-wallthemes--fontgen))
 - **Previews** of VS Code, Firefox, Obsidian and Discord; 16 ANSI colors harmonized to your theme
 - **Exports**: theme file (re-importable), VS Code extension (`.vsix`), Windows Terminal scheme, komorebi theme,
-  oh-my-posh and powerlevel10k prompt, base16 YAML, pywal `colors.json`, Xresources, CSS variables, and your own
+  oh-my-posh and powerlevel10k prompt, kitty, Alacritty, foot, Ghostty, WezTerm, GTK 3/4, Hyprland, Waybar,
+  fuzzel, base16 YAML, pywal `colors.json`, Xresources, CSS variables, and your own
   templates (`{{colors.<role>.<variant>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Collection** with favorites, search and sorting; **share themes as links**; undo/redo; random theme
 - **Accessible**: full keyboard support, focus handling in dialogs, labelled controls, WCAG contrasts,

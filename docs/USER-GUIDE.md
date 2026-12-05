@@ -5,7 +5,9 @@ something does not work. Feature overview: [README](../README.md).
 
 - [Quick start](#quick-start)
 - [Apply on Windows](#apply-on-windows)
-- [Apply on Linux (wallthemes + fontgen)](#apply-on-linux-wallthemes--fontgen)
+- [Apply on Linux](#apply-on-linux)
+  - [Built-in (no scripts needed)](#built-in-no-scripts-needed)
+  - [Own scripts (wallthemes + fontgen)](#own-scripts-wallthemes--fontgen)
 - [Exports without applying](#exports-without-applying)
 - [Privacy and offline use](#privacy-and-offline-use)
 - [Troubleshooting](#troubleshooting)
@@ -47,10 +49,54 @@ Backups live in `%APPDATA%\theme-studio\backups\`.
 In ⚙ Settings → *Autostart & services* the app can run in the notification area, recolor automatically when the
 wallpaper changes, and start with Windows (installed version only).
 
-## Apply on Linux (wallthemes + fontgen)
+## Apply on Linux
 
-Linux desktops differ too much for one built-in way (Hyprland, Sway, GNOME, KDE, Quickshell …). Theme Studio
-therefore calls two small programs that **you** provide and that know your setup:
+There are two ways, chosen at the top of the Apply dialog (the choice is remembered):
+
+- **Built-in** – Theme Studio writes theme files for common programs itself. Nothing to install.
+- **Own scripts** – Theme Studio calls `wallthemes` and `fontgen`, which you provide. This is the default when
+  `wallthemes` is found in `~/.local/bin`, `/usr/local/bin` or `/usr/bin`.
+
+### Built-in (no scripts needed)
+
+The dialog lists every supported program and whether its config was found. Uncheck what you do not want; your
+choice is kept for the next time.
+
+| Program | Theme file | Hooked into | Takes effect |
+|---|---|---|---|
+| kitty | `~/.config/kitty/theme-studio.conf` | `kitty.conf` (end): `include theme-studio.conf` | reload with Ctrl+Shift+F5 |
+| Alacritty | `~/.config/alacritty/theme-studio.toml` | `alacritty.toml`, `[general]`: `import = [...]` | immediately |
+| foot | `~/.config/foot/theme-studio.ini` | `foot.ini` (top): `include=...` | new windows |
+| Ghostty | `~/.config/ghostty/theme-studio` | `config.ghostty` or `config` (end): `config-file = ...` | reload with Ctrl+Shift+, |
+| GTK 3 | `~/.config/gtk-3.0/theme-studio.css` | `gtk.css` (top, created if missing): `@import` | newly started apps |
+| GTK 4 / libadwaita | `~/.config/gtk-4.0/theme-studio.css` | `gtk.css` (top, created if missing): `@import` | newly started apps |
+| Hyprland | `~/.config/hypr/theme-studio.conf` | `hyprland.conf` (end): `source = ...` | immediately |
+| Waybar | `~/.config/waybar/theme-studio.css` | `style.css` (top): `@import` | restart Waybar |
+| fuzzel | `~/.config/fuzzel/theme-studio.ini` | `fuzzel.ini` (top): `include=...` | next time it opens |
+
+- A program counts as found when its main config exists (GTK: when the `gtk-3.0`/`gtk-4.0` folder exists).
+- The include line sits in a block between `# >>> theme-studio …` and `# <<< theme-studio` (CSS: the same as
+  `/* … */` comments). Applying again only rewrites the theme file; the block is never added twice. Everything outside
+  the block stays untouched.
+- Theme lines go **after** your own settings where the format allows (kitty, Ghostty, Hyprland), so the theme wins.
+  foot, fuzzel and CSS need includes at the top – there your own later settings win.
+- Alacritty: if your `alacritty.toml` already has its own `import = [...]`, Theme Studio does not edit it and
+  tells you which line to add yourself.
+- **Waybar** only gets color definitions (`@define-color primary …`, one per color role). Use them in your
+  `style.css`, e.g. `background: @surface; color: @on_surface;`.
+- **Hyprland** gets variables for every color role (`$primary`, `$surface` …) and sets the active/inactive window
+  border colors.
+- **Fonts**: with *Apply fonts too* the terminals get the mono font, Waybar and fuzzel the UI font.
+- **Prompt**: the prompt from the wizard is applied the same way as with scripts (see below).
+- Every changed file is backed up first (`~/.local/share/theme-studio/backups/`). **Undo** restores the last
+  apply; **Reset to default** removes the theme files and include blocks again.
+- **Not yet built-in**: setting the wallpaper and reloading programs automatically (e.g. kitty, Waybar).
+  The result list says per program what to do. `XDG_CONFIG_HOME` is not read yet – files always go to `~/.config`.
+
+### Own scripts (wallthemes + fontgen)
+
+Linux desktops differ a lot (Hyprland, Sway, GNOME, KDE, Quickshell …). If you already have a setup, Theme Studio
+can call two small programs that **you** provide and that know your setup:
 
 | Program | Called as | Job |
 |---|---|---|
@@ -65,7 +111,7 @@ therefore calls two small programs that **you** provide and that know your setup
 - The prompt from the wizard is written to `~/.config/theme-studio/` and hooked into your shells
   (zsh via powerlevel10k or oh-my-posh; bash/fish via oh-my-posh).
 
-### Minimal `wallthemes` with matugen
+#### Minimal `wallthemes` with matugen
 
 If you do not have your own script yet, this is a starting point. It uses
 [matugen](https://github.com/InioX/matugen) – which produces exactly the colors Theme Studio shows – and your
@@ -99,7 +145,8 @@ your configs (e.g. GTK `font-name`, terminal config, editor settings). The **Exp
 ## Exports without applying
 
 The **Export** tab writes files you can use anywhere: theme file (re-importable), VS Code extension (`.vsix`),
-Windows Terminal scheme, komorebi theme, oh-my-posh / powerlevel10k prompt, base16 YAML, pywal `colors.json`,
+Windows Terminal scheme, komorebi theme, oh-my-posh / powerlevel10k prompt, Linux terminals (kitty, Alacritty,
+foot, Ghostty, WezTerm), GTK 3/4, Hyprland, Waybar, fuzzel, base16 YAML, pywal `colors.json`,
 Xresources, CSS variables, and your own templates with placeholders such as
 `{{colors.primary.default.hex}}`, `{{fonts.mono}}` and `{{mode}}`. Choose which formats are visible via
 **Customize view**. The desktop app saves into the export folder (⚙ Settings), the browser into Downloads.
@@ -125,8 +172,12 @@ hosted on GitHub Pages; it loads no fonts or scripts from other servers.
 - **“Apply” is missing** – you are in the web version; applying needs the desktop app.
 - **Linux: `✗ … (installiert?)` in the log** – `wallthemes` or `fontgen` was not found. Put them in
   `~/.local/bin` or `PATH` (see above), or uncheck the font step.
+- **Linux (built-in): a program shows as “not found”** – its main config file does not exist yet. Create it
+  (an empty file is enough, e.g. `touch ~/.config/kitty/kitty.conf`) and open the dialog again.
+- **Linux (built-in): colors do not change** – see the *Takes effect* column above; most programs need a reload
+  or a restart. Waybar only defines colors – your `style.css` has to use them.
 - **Windows: a program shows as missing** – the apply dialog lists install hints; the rest is still applied.
-- **Something looks wrong after applying (Windows)** – press **Undo** in the apply dialog, or
+- **Something looks wrong after applying (Windows, Linux built-in)** – press **Undo** in the apply dialog, or
   **Reset to default** to remove all changes.
 - **Need help** – open a [GitHub issue](https://github.com/A11myt/theme-studio/issues) with the apply log.
   On Windows the apply dialog has **Copy diagnostics** (user name redacted).

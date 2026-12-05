@@ -50,3 +50,91 @@ describe("Vorlagen (matugen/fontgen-Platzhalter)", () => {
     expect(out).toBe(`#feb0d3 feb0d3 ${palette({ ...t, mode: "light" }).surface} 254 Hack Nerd Font Mono 12 dark {{colors.gibtsnicht.default.hex}}`);
   });
 });
+
+describe("Linux-Terminals", () => {
+  const pal = palette(t);
+  const hex = /#[0-9a-f]{6}/g;
+  it("kitty: 16 Farben, Hinter-/Vordergrund, Schrift", () => {
+    const k = byId("kitty").text;
+    for (let i = 0; i < 16; i++) expect(k).toMatch(new RegExp(`^color${i} #[0-9a-f]{6}$`, "m"));
+    expect(k).toContain(`background ${pal.background}`);
+    expect(k).toContain(`foreground ${pal.on_surface}`);
+    expect(k).toContain("font_family Hack Nerd Font Mono\nfont_size 9");
+  });
+  it("Alacritty: gültige Tabellen, normal/bright je 8 Farben", () => {
+    const a = byId("alacritty").text;
+    for (const sec of ["[colors.primary]", "[colors.cursor]", "[colors.selection]", "[colors.normal]", "[colors.bright]", "[font]"]) expect(a).toContain(sec);
+    const normal = a.split("[colors.normal]")[1].split("[colors.bright]")[0];
+    expect(normal.match(hex)).toHaveLength(8);
+    expect(a).toContain('normal = { family = "Hack Nerd Font Mono" }');
+  });
+  it("foot: Farben ohne #, regular0–7 und bright0–7", () => {
+    const ft = byId("foot").text;
+    const colors = ft.split("[colors]")[1];
+    expect(colors).not.toContain("#");
+    for (let i = 0; i < 8; i++) { expect(ft).toMatch(new RegExp(`^regular${i}=[0-9a-f]{6}$`, "m")); expect(ft).toMatch(new RegExp(`^bright${i}=[0-9a-f]{6}$`, "m")); }
+    expect(ft).toContain("font=Hack Nerd Font Mono:size=9");
+  });
+  it("Ghostty: palette 0–15", () => {
+    const g = byId("ghostty").text;
+    for (let i = 0; i < 16; i++) expect(g).toMatch(new RegExp(`^palette = ${i}=#[0-9a-f]{6}$`, "m"));
+    expect(g).toContain('font-family = "Hack Nerd Font Mono"');
+  });
+  it("WezTerm: ansi/brights mit je 8 Farben, Name in den Metadaten", () => {
+    const w = byId("wezterm").text;
+    expect(w.match(/^ansi = \[(.*)\]$/m)![1].match(hex)).toHaveLength(8);
+    expect(w.match(/^brights = \[(.*)\]$/m)![1].match(hex)).toHaveLength(8);
+    expect(w).toContain('name = "Zug Abend"');
+  });
+  it("gleiche ANSI-Farben wie Windows Terminal", () => {
+    const wt = JSON.parse(byId("terminal").text);
+    expect(byId("kitty").text).toContain(`color1 ${wt.red}`);
+    expect(byId("ghostty").text).toContain(`palette = 12=${wt.brightBlue}`);
+  });
+  it("ohne gewählte Schrift keine Schriftzeilen", () => {
+    const none = exportsFor("x", t);
+    const get = (id: string) => none.find((x) => x.id === id)!.text;
+    expect(get("kitty")).not.toContain("font_family");
+    expect(get("alacritty")).not.toContain("[font]");
+    expect(get("foot")).not.toContain("[main]");
+    expect(get("ghostty")).not.toContain("font-family");
+  });
+  it("Name mit Zeilenumbruch bricht den Kommentar nicht", () => {
+    const k = exportsFor("a\nb", t).find((x) => x.id === "kitty")!.text;
+    expect(k.split("\n")[0]).toBe("# a b – Theme Studio (tonal-spot, dark)");
+  });
+});
+
+describe("Linux-Desktop", () => {
+  const pal = palette(t);
+  it("GTK: libadwaita-Farbnamen mit Theme-Farben", () => {
+    const g = byId("gtk").text;
+    expect(g).toContain(`@define-color accent_bg_color ${pal.primary};`);
+    expect(g).toContain(`@define-color window_bg_color ${pal.surface};`);
+    for (const k of ["accent_fg_color", "view_bg_color", "headerbar_bg_color", "card_bg_color", "popover_bg_color", "destructive_bg_color"]) expect(g).toContain(`@define-color ${k} `);
+    // jede Zeile außerhalb des Kommentars ist eine gültige Definition
+    for (const l of g.split("\n").filter((x) => x && !x.startsWith("/*") && !x.startsWith(" *"))) expect(l).toMatch(/^@define-color [a-z_]+ (#[0-9a-f]{6}|rgba\([\d., ]+\));$/);
+  });
+  it("Hyprland: Variablen für alle Rollen und Rahmenfarben", () => {
+    const h = byId("hyprland").text;
+    expect(h).toContain(`$primary = rgb(${pal.primary.slice(1)})`);
+    expect(h).toContain(`$surface_container_high = rgb(${pal.surface_container_high.slice(1)})`);
+    expect(h).toMatch(/col\.active_border = \$primary \$tertiary 45deg/);
+    expect(h.split("{").length).toBe(h.split("}").length);
+  });
+  it("Waybar: @define-color für alle Rollen, Schrift für die Leiste", () => {
+    const w = byId("waybar").text;
+    expect(w.match(/^@define-color /gm)).toHaveLength(Object.keys(pal).length);
+    expect(w).toContain(`@define-color on_surface ${pal.on_surface};`);
+    expect(w).toContain('font-family: "Hack Nerd Font Propo";');
+    expect(exportsFor("x", t).find((x) => x.id === "waybar")!.text).not.toContain("font-family");
+  });
+  it("fuzzel: RRGGBBAA ohne #", () => {
+    const z = byId("fuzzel").text.split("[colors]")[1];
+    for (const l of z.trim().split("\n")) expect(l).toMatch(/^[a-z-]+=[0-9a-f]{8}$/);
+  });
+  it("Kommentar-Ende im Namen bricht das CSS nicht", () => {
+    const g = exportsFor("a */ b", t).find((x) => x.id === "gtk")!.text;
+    expect(g.indexOf("*/")).toBe(g.lastIndexOf("*/"));
+  });
+});

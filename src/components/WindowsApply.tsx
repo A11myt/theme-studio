@@ -196,7 +196,7 @@ export function WindowsApply({ name, settings, fonts, prompt, image, wallpaperDi
             title={t("Alle Änderungen von Theme Studio entfernen – Windows wie vorher")}>{t("Auf Standard zurücksetzen")}</button>
           {session && state !== "running" && <button type="button" className="ghost" onClick={undo}>{t("Rückgängig")}</button>}
           <span className="grow" />
-          <button type="button" className="ghost icon" onClick={onClose} disabled={state === "running"}>{state === "done" ? t("Schließen") : t("Abbrechen")}</button>
+          <button type="button" className="ghost" onClick={onClose} disabled={state === "running"}>{state === "done" ? t("Schließen") : t("Abbrechen")}</button>
           {state !== "done" && <button type="button" className="primary" onClick={run} disabled={state !== "ready" || !chosen.size}>
             {state === "running" ? t("Wird angewendet …") : t("Anwenden")}</button>}
           {state === "done" && <button type="button" className="primary" onClick={() => { setResults([]); setState("ready"); }}>{t("Nochmal")}</button>}
