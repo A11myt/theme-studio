@@ -146,7 +146,19 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
     await views.getByRole("tab", { name: view }).click();
     await expect(views.getByRole("tab", { name: view })).toHaveAttribute("aria-selected", "true");
     await shot(page, file);
+    if (view === "Desktop") {
+      // Hell und dunkel nebeneinander: zwei große Desktops, beide ganz sichtbar
+      const both = page.getByRole("checkbox", { name: "Hell und dunkel nebeneinander" });
+      await both.check();
+      await expect(page.locator(".vorschau-pane .desk-large")).toHaveCount(2);
+      await shot(page, "05b-vorschau-hell-dunkel");
+      await both.uncheck();
+    }
   }
+  // Ansicht-Tabs bleiben auch schmal in einer Zeile
+  const tabHeights = await views.getByRole("tab").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect(new Set(tabHeights).size, "Ansicht-Tabs gleich hoch (kein Umbruch)").toBe(1);
+  expect(tabHeights[0], "Ansicht-Tab einzeilig").toBeLessThan(40);
 
   await page.getByRole("tab", { name: /Export/ }).click();
   await expect(page.locator(".export-pane .summary")).toContainText("sample");
