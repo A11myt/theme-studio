@@ -210,6 +210,14 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
   await page.getByRole("tab", { name: /Sammlung/ }).click();
   await expect(page.locator(".main")).toContainText("sample");
+  // kurze Seite: die Kopfleiste darf nicht auf die Fensterhöhe gestreckt werden (Grid verteilte früher den Rest)
+  const topHeight = (await page.locator("header.top").boundingBox())!.height;
+  expect.soft(topHeight, "Kopfleiste gestreckt").toBeLessThanOrEqual(140);
+  if (test.info().project.use.viewport!.width <= 900) {
+    // Bibliothek unter dem Inhalt: Vorschaubilder klein in Spalten, nicht ein Bild in halber Seitenbreite
+    const thumb = (await page.locator(".library .thumb").first().boundingBox())!;
+    expect.soft(thumb.width, "Vorschaubild in der Bibliothek zu breit").toBeLessThanOrEqual(220);
+  }
   await shot(page, "09-sammlung");
   void errors;
 });

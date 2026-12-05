@@ -27,6 +27,9 @@ you bump the version.
   (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
 
 ### Fixed
+- Tablet and phone width: the image library below the content shows thumbnails in several columns (instead of one
+  image at half the page width), the drop zone and the wallhaven button sit side by side on tablets, and short pages
+  (e.g. a collection with one theme) no longer stretch the header bar – the library fills the remaining space.
 - Windows mini desktop: the workspace pill shows plain numbers ("1 2 3") with the active one highlighted instead
   of "1 ▣▣" symbol glyphs with an underline, which looked busy at small sizes.
 - Narrow windows (phones, ~390 px): the desktop preview in Color › Live preview scales down instead of being cut off
