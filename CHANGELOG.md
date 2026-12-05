@@ -30,6 +30,9 @@ you bump the version.
 - Narrow windows (phones, ~390 px): the desktop preview in Color › Live preview scales down instead of being cut off
   on the right, and Preview › Desktop shows both desktops in full, one below the other (it was squeezed into a thin
   strip). The end-to-end test now fails if a desktop preview is clipped.
+- Phones: the Preview view tabs stay on one line ("Palette & readability" is shortened to "Palette"), and the mini
+  desktops in Preview › Desktop and Color › Live preview are a bit taller (4:3) with a readable minimum text size
+  (~10 px instead of ~7 px).
 - Apply dialogs: the Cancel/Close button was clipped, and on narrow windows the footer pushed the dialog sideways.
 - Export → "Customize view" on wide windows: the options were squeezed to a sliver and covered by the export
   cards. They now get their own row and scroll inside it.

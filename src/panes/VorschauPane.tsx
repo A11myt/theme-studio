@@ -22,9 +22,11 @@ export function VorschauPane({ s }: { s: Studio }) {
         <section className="card detail" id="vorschau" aria-labelledby="step-vorschau-title">
           <StepHead step="vorschau" hint={t("Alles zusammen prüfen: Desktop, Programme und Lesbarkeit. Farben lassen sich hier einzeln anpassen.")} />
           <div className="detail-head">
-            <div className="seg" role="tablist" aria-label={t("Ansicht")}>
-              {([["desktop", t("Desktop")], ["apps", t("Programme")], ["palette", t("Palette & Lesbarkeit")]] as [View, string][]).map(([v, l]) => (
-                <button key={v} type="button" role="tab" aria-selected={view === v} aria-pressed={view === v} onClick={() => setView(v)}>{l}</button>
+            <div className="seg view-tabs" role="tablist" aria-label={t("Ansicht")}>
+              {([["desktop", t("Desktop")], ["apps", t("Programme")], ["palette", t("Palette & Lesbarkeit"), t("Palette")]] as [View, string, string?][]).map(([v, l, short]) => (
+                <button key={v} type="button" role="tab" aria-selected={view === v} aria-pressed={view === v} onClick={() => setView(v)} aria-label={short ? l : undefined}>
+                  {short ? <><span className="lbl-full">{l}</span><span className="lbl-short" aria-hidden="true">{short}</span></> : l}
+                </button>
               ))}
             </div>
             <p className="stage-title"><b>{SCHEMES[settings.scheme].label}</b><span>{settings.mode === "dark" ? t("dunkel") : t("hell")}</span></p>

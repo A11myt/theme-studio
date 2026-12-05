@@ -777,7 +777,7 @@ svg { flex: none; }
 .stage-view .desk .lines i { height: .45em; }
 /* Schmale Bühne (Handy): der Desktop skaliert weiter herunter, statt rechts abgeschnitten zu werden */
 @container (max-width: 560px) {
-  .stage-view .desk { font-size: clamp(.45rem, 2.5cqw, .72rem); }
+  .stage-view .desk { aspect-ratio: 4 / 3; width: min(100cqw, 133cqh); font-size: clamp(.6rem, 3.3cqw, .72rem); }
   .stage-view .desk-specimen strong { font-size: 2.6em; }
   .stage-view .desk .pill.opt { display: none; }
 }
@@ -988,4 +988,20 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
   .apps-view > *, .apps-view .app-previews > * { min-width: 0; }
   .collection .detail-head { flex-wrap: wrap; }
   .collection .name { width: auto; flex: 1 1 160px; min-width: 0; }
+}
+
+/* Vorschau-Ansichten auf dem Handy: Tabs in einer Zeile über die volle Breite, „Palette & Lesbarkeit“ kurz als „Palette“ */
+.view-tabs .lbl-short { display: none; }
+.view-tabs button { white-space: nowrap; }
+@media (max-width: 560px) {
+  .vorschau-pane .view-tabs { display: flex; flex: 1 1 100%; }
+  .vorschau-pane .view-tabs button { flex: 1; min-width: 0; height: 32px; padding-inline: 8px; }
+  .view-tabs .lbl-full { display: none; }
+  .view-tabs .lbl-short { display: inline; }
+}
+/* Mini-Desktop in Vorschau › Desktop auf dem Handy: etwas höher (4:3) und mit lesbarer Mindestschrift (~10 px statt ~7 px) */
+@media (max-width: 900px) {
+  @container (max-width: 560px) {
+    .vorschau-pane .big .desk { aspect-ratio: 4 / 3; font-size: clamp(.62rem, 3.4cqw, .8rem); }
+  }
 }
