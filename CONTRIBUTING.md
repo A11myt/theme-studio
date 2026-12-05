@@ -17,7 +17,7 @@ pnpm app          # desktop app (Tauri 2, needs Rust; on Linux webkit2gtk-4.1, l
 pnpm verify       # = pnpm build (tsc + vite) && pnpm test (vitest) && pnpm e2e (Playwright)
 ```
 
-- `pnpm e2e` serves the **built** app (`vite preview`) and checks it in three widths (1440, 1280, 390 px).
+- `pnpm e2e` serves the **built** app (`vite preview`) and checks it in four widths (1440, 1280, 768, 390 px).
   It fails on any console error and on horizontal overflow. Screenshots land in `e2e/screenshots/<width>/` –
   look at them after UI changes. First run: `npx playwright install chromium`.
 - Rust parts (desktop app): `cd src-tauri && cargo test`.

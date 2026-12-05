@@ -65,7 +65,8 @@ function WindowsBar() {
     <div className="bar">
       <span className="pill">10:24</span>
       <span className="pill opt">03.11.</span>
-      <span className="pill ws"><b className="on">1 ▣▣</b><b>2 ▣</b></span>
+      {/* komorebi-Leiste: nur Nummern, aktive Arbeitsfläche hervorgehoben – Symbol-Glyphen (▣) wirkten klein unruhig */}
+      <span className="pill ws"><b className="on">1</b><b>2</b><b>3</b></span>
       <span className="grow" />
       <span className="pill opt">CPU 12%</span>
       <span className="pill">88%</span>

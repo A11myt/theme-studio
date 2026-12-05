@@ -113,7 +113,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .desk .pill.ws b.on { background: var(--p); color: var(--op); }
 .desk-windows .pill { border-radius: 6px; }
 .desk-windows .pill.ws b { border-radius: 4px; }
-.desk-windows .pill.ws b.on { background: transparent; color: var(--p); box-shadow: inset 0 -2px var(--p); }
+.desk-windows .pill.ws b { min-width: 1.5em; text-align: center; padding: 1px 4px; }
+.desk-windows .pill.ws b.on { background: color-mix(in srgb, var(--p) 22%, transparent); color: var(--p); font-weight: 600; }
 .desk .bar { min-width: 0; overflow: hidden; }
 .desk .tiles { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4px; min-height: 0; min-width: 0; }
 .desk-large .tiles { gap: 6px; }
