@@ -30,7 +30,7 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
   (kitty `SIGUSR1`, `hyprctl reload`, Waybar `SIGUSR2`) – braucht Rust; `XDG_CONFIG_HOME` beachten; weitere Ziele
   (mako, dunst, rofi, Qt/Kvantum, btop).
 - Thema als Link teilen → Vorschaubild (Open Graph) für die Webversion.
-- Barrierefreiheit: Kontrastwarnungen direkt an der Variante (Tastaturkürzel-Übersicht `?` ist erledigt).
+- Barrierefreiheit: Kontrastwarnungen direkt an der Variante (Tastaturkürzel-Übersicht `?` und Mac-Tasten ⌘/⌥ sind erledigt).
 - Synergie mit **kalas** (Farbbibliothek): Paletten aus Theme Studio als kalas-Bibliothek exportieren und umgekehrt.
 
 ## Bewusst nicht
