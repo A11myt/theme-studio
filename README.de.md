@@ -54,7 +54,7 @@ Schritt für Schritt: **[Handbuch (englisch)](docs/USER-GUIDE.md)** (Schnellstar
   CSS-Variablen und eigene Vorlagen (`{{colors.<rolle>.<variante>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Sammlung** mit Favoriten, Suche und Sortierung; **Themes als Link teilen**; Rückgängig/Wiederholen; Zufall
 - **Barrierefrei**: komplett per Tastatur, Fokus in Dialogen, beschriftete Bedienelemente, WCAG-Kontraste,
-  Einzeltasten-Kürzel abschaltbar
+  Kürzel-Übersicht mit `?`, Einzeltasten-Kürzel abschaltbar
 
 ## Datenschutz
 

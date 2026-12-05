@@ -222,6 +222,24 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   void errors;
 });
 
+test("Tastenkürzel-Übersicht öffnet mit ? und über ⋯ Mehr", async ({ page, errors }) => {
+  await page.locator("body").press("?");
+  const dialog = page.getByRole("dialog", { name: "Tastenkürzel" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Variante wählen");
+  await expect(dialog.locator("kbd", { hasText: "Strg" }).first()).toBeVisible();
+  await shot(page, "12-tastenkuerzel");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // gleiche Übersicht über das ⋯-Menü (dort auch erreichbar, wenn Einzeltasten aus sind)
+  await page.locator("header").getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
+  await page.getByRole("menuitem", { name: "Tastenkürzel" }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Schließen" }).click();
+  await expect(dialog).toBeHidden();
+  void errors;
+});
+
 test("Einstellungen zeigen den Datenschutz-Hinweis, die Seite lädt nichts von fremden Servern", async ({ page, errors }) => {
   // neu laden und dabei alle Anfragen mitschneiden – Schriften usw. müssen aus der App selbst kommen
   const foreign: string[] = [];

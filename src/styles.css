@@ -1022,3 +1022,15 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
 @media (max-width: 900px) {
   .app, .app.lib-closed { grid-template-rows: auto auto 1fr; }
 }
+/* Tastenkürzel-Übersicht („?“) */
+.sheet.shortcuts { width: min(520px, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+.shortcuts-body { overflow: auto; padding: 6px 18px 16px; }
+.shortcuts-body h3 { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 6px; }
+.shortcuts-body dl { margin: 0; display: grid; }
+.shortcuts-body dl > div { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.shortcuts-body dl > div:last-child { border-bottom: 0; }
+.shortcuts-body dt { white-space: nowrap; color: var(--muted); }
+.shortcuts-body dt kbd { margin: 0 2px; font-size: .78rem; padding: 1px 6px; }
+.shortcuts-body dd { margin: 0; }
+.shortcuts-body dl.off { opacity: .5; }
+.shortcuts-body .hint { color: var(--muted); font-size: .82rem; margin: 12px 0 0; }

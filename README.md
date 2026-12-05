@@ -54,7 +54,7 @@ Step by step: **[User guide](docs/USER-GUIDE.md)** (quick start, Windows, Linux 
   templates (`{{colors.<role>.<variant>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Collection** with favorites, search and sorting; **share themes as links**; undo/redo; random theme
 - **Accessible**: full keyboard support, focus handling in dialogs, labelled controls, WCAG contrasts,
-  single-key shortcuts can be turned off
+  shortcut overview with `?`, single-key shortcuts can be turned off
 
 ## Privacy
 

@@ -41,6 +41,7 @@ export function useStudio() {
   const [fonts, setFonts] = useState<Fonts>(DEFAULT_FONTS);
   const [app, setApp] = useState<AppSettings>({ wallpaperDir: "", exportDir: "", askOnSave: false });
   const [showSettings, setShowSettings] = useState<boolean | "exports">(false);
+  const [showKeys, setShowKeys] = useState(false);
   const [fontsKey, setFontsKey] = useState(0);
   const [bothModes, setBothModes] = useState(false);
   // Prompt (Assistent): gilt für den Rechner, nicht pro Theme – gemerkt im Browser-Speicher der App
@@ -324,7 +325,8 @@ export function useStudio() {
   const files = exportsFor(themeName, settings, image?.name, fonts);
   const vsSettings = JSON.stringify(vscodeSettings(themeName, fonts), null, 2);
 
-  // Tastenkürzel (nicht beim Tippen): Strg+Z/Strg+Y, Strg+S speichern, 1–9 Variante, D/H Modus, Z Zufall
+  // Tastenkürzel (nicht beim Tippen): Strg+Z/Strg+Y, Strg+S speichern, 1–9 Variante, D/H Modus, Z Zufall, ? Übersicht
+  // (Liste für Nutzer: components/ShortcutsDialog.tsx – bei Änderungen mitpflegen)
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e: KeyboardEvent) => {
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
@@ -341,6 +343,7 @@ export function useStudio() {
     else if (e.key === "h") update({ mode: "light" });
     else if (e.key === "z") surprise();
     else if (e.key === "b") setLibOpen(!libOpen);
+    else if (e.key === "?") setShowKeys(true);
   };
   useEffect(() => {
     const h = (e: KeyboardEvent) => keys.current(e);
@@ -376,6 +379,7 @@ export function useStudio() {
     app,
     setApp,
     showSettings,
+    showKeys, setShowKeys,
     setShowSettings,
     fontsKey,
     setFontsKey,

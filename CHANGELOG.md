@@ -8,6 +8,8 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Keyboard shortcut overview: press `?` (or ⋯ More → Keyboard shortcuts) to see every shortcut; single-key
+  shortcuts are shown dimmed when they are turned off in the settings.
 - First start without a wallpaper: a short three-step guide in the Color section and a "Try with a sample image"
   button. The sample wallpaper (an evening sky) is generated locally in the app – no download.
 - Export for Linux terminals: kitty, Alacritty, foot, Ghostty and WezTerm (colors and, if chosen, the mono font),

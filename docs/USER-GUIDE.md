@@ -32,7 +32,8 @@ something does not work. Feature overview: [README](../README.md).
 7. **Apply** (desktop app) – the **Apply** button in the header. See below for what happens on each system.
 
 Keyboard: everything is reachable with Tab/arrow keys. Single-key shortcuts (`1`–`9`, `D`, `H`, `Z` random,
-`B` sidebar) can be turned off in Settings if you use voice input or a screen reader.
+`B` sidebar) can be turned off in Settings if you use voice input or a screen reader. Press `?` (or ⋯ More →
+Keyboard shortcuts) for an overview of all shortcuts.
 
 ## Apply on Windows
 
