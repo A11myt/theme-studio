@@ -12,7 +12,7 @@ pnpm verify        # = pnpm build (tsc + vite) && pnpm test (vitest) && pnpm e2e
 ```
 
 `pnpm e2e` startet selbst `vite preview` auf Port 4173 (baut **nicht** – nach Code-Änderungen erst `pnpm build`)
-und prüft die Web-Version in Chromium in drei Breiten: `desktop-1440`, `laptop-1280`, `narrow-390`.
+und prüft die Web-Version in Chromium in vier Breiten: `desktop-1440`, `laptop-1280`, `tablet-768` (Touch, aber Desktop-Scrollbalken), `narrow-390`.
 
 - Tests: `e2e/studio.spec.ts` – App lädt ohne Konsolenfehler, Beispielbild (`test/fixtures/sample.png`) laden,
   Farbthema/Varianten, Schrift/Terminal/Vorschau/Export, Download, Speichern in die Sammlung.
