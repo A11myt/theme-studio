@@ -28,6 +28,35 @@ async function shot(page: Page, name: string) {
   const width = test.info().project.use.viewport!.width;
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect.soft(scrollWidth, `${name}: Seite breiter als das Fenster (horizontales Scrollen)`).toBeLessThanOrEqual(width);
+  expect.soft(await clippedDesks(page), `${name}: Desktop-Vorschau abgeschnitten`).toEqual([]);
+}
+
+/**
+ * Große Mini-Desktops (Live-Vorschau, Vorschau › Desktop) müssen ganz zu sehen sein: nicht von einem
+ * Elternelement mit overflow abgeschnitten, und Leiste/Fenster ragen nicht über den Desktop hinaus.
+ */
+async function clippedDesks(page: Page) {
+  return page.locator(".desk-large").evaluateAll((desks) => {
+    const problems: string[] = [];
+    const tol = 1;
+    for (const desk of desks as HTMLElement[]) {
+      const r = desk.getBoundingClientRect();
+      if (!r.width || !r.height) continue;                       // versteckte Ansicht
+      const label = desk.getAttribute("aria-label") ?? "desk";
+      for (let el = desk.parentElement; el && el !== document.body; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+        const p = el.getBoundingClientRect();
+        if (r.left < p.left - tol || r.right > p.right + tol || r.top < p.top - tol || r.bottom > p.bottom + tol)
+          problems.push(`${label}: von .${el.className.split(" ")[0]} abgeschnitten (${Math.round(r.width)}×${Math.round(r.height)} in ${Math.round(p.width)}×${Math.round(p.height)})`);
+      }
+      for (const part of desk.querySelectorAll<HTMLElement>(".bar > .pill, .tiles > .win")) {
+        const q = part.getBoundingClientRect();
+        if (q.width && q.right > r.right + tol) problems.push(`${label}: „${part.textContent?.trim().slice(0, 20)}“ ragt ${Math.round(q.right - r.right)} px rechts heraus`);
+      }
+    }
+    return problems;
+  });
 }
 
 /** Beispielbild laden – über „Bild wählen …“ (breit) bzw. die Bildbibliothek (schmal, dort standardmäßig offen). */

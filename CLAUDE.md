@@ -17,6 +17,8 @@ und prüft die Web-Version in Chromium in drei Breiten: `desktop-1440`, `laptop-
 - Tests: `e2e/studio.spec.ts` – App lädt ohne Konsolenfehler, Beispielbild (`test/fixtures/sample.png`) laden,
   Farbthema/Varianten, Schrift/Terminal/Vorschau/Export, Download, Speichern in die Sammlung.
   Jeder Konsolenfehler und jedes horizontale Überlaufen (Seite breiter als das Fenster) lässt den Test scheitern.
+  Ebenso eine abgeschnittene große Desktop-Vorschau (`.desk-large` von einem Elternelement geclippt oder Leiste/
+  Fenster ragen rechts heraus) – siehe `clippedDesks()` in `e2e/studio.spec.ts`.
 - Tauri-Teile („Anwenden“, Nerd Fonts, Shell-Erkennung) sind in der Web-Version per `isTauri` aus – der Test
   prüft nur, dass sie dort nicht erscheinen. Desktop-App selbst wird nicht getestet.
 - **Screenshots ansehen:** `e2e/screenshots/<breite>/NN-<ansicht>.png` (nicht im Repo). Nach UI-Änderungen

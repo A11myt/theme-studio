@@ -27,6 +27,9 @@ you bump the version.
   (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
 
 ### Fixed
+- Narrow windows (phones, ~390 px): the desktop preview in Color › Live preview scales down instead of being cut off
+  on the right, and Preview › Desktop shows both desktops in full, one below the other (it was squeezed into a thin
+  strip). The end-to-end test now fails if a desktop preview is clipped.
 - Apply dialogs: the Cancel/Close button was clipped, and on narrow windows the footer pushed the dialog sideways.
 - Export → "Customize view" on wide windows: the options were squeezed to a sliver and covered by the export
   cards. They now get their own row and scroll inside it.
