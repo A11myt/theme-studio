@@ -8,6 +8,10 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- German user guide (`docs/USER-GUIDE.de.md`); README.de and the German landing page link to it.
+- Export: below the file list the app now names the formats hidden by the compact selection ("11 more formats
+  hidden: foot, Ghostty, WezTerm …") and shows them with one click – rofi, mako, dunst & co. no longer need a
+  detour through Customize view.
 - Landing page for the web version at `/theme-studio/about/` (English/German, follows the browser language):
   one-line pitch, the variants GIF, features, download links and a social preview image. Only web builds
   include it – the desktop app stays without the extra images.

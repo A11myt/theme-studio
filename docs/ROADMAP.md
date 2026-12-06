@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideen und Prioritäten für Theme Studio – Stand 2026-12-04 (Version 0.5.5). Keine Zusagen; Jason entscheidet.
+Ideen und Prioritäten für Theme Studio – Stand 2026-12-06 (Version 0.5.5). Keine Zusagen; Jason entscheidet.
 Ausrichtung laut Dashboard: **Design/UX, Doku und Vertrieb** sollen wachsen, Produktumfang, Qualität und Pipeline
 eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.md`](../TODO-Jason.md).
 
@@ -13,6 +13,8 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 | 3 | **Linux-Anwenden ohne eigene Skripte** – Entscheidung (a/b/c) | Produkt | „Linux“ steht im Pitch, setzte bisher Jasons Dotfiles voraus | umgesetzt als (c) „Eingebaut“ im Urlaubs-PR #7 (9 Ziele, ohne Wallpaper/Neuladen); wartet auf Jasons Bestätigung (TODO-Jason Punkt 4) und einen Test auf echtem Linux |
 | 4 | **PNG-Screenshots + GIF der Variantenansicht** | Design/Vertrieb | braucht Flathub, Landingpage und README | erledigt: `pnpm screenshots` (PNG + GIF, de/en), in README und Flathub-Metainfo |
 | 5 | **Leere Zustände/Onboarding** feinschleifen (erster Start ohne Bild) | Design/UX | erster Eindruck; Start-Screenshot zeigt viel Fläche ohne Erklärung | erledigt: 3-Schritte-Anleitung + Beispielbild (lokal erzeugt) |
+| 6 | **Handbuch auf Deutsch** | Doku | README und Landingpage gibt es zweisprachig, das Handbuch war nur englisch | erledigt (2026-12-06): `docs/USER-GUIDE.de.md`, verlinkt aus README.de und der deutschen Landingpage |
+| 7 | **Ausgeblendete Export-Formate auffindbar** | Design/UX | 16 Formate (u. a. rofi, mako, dunst, btop) waren nur über „Ansicht anpassen“ zu finden | erledigt (2026-12-06): Hinweis unter der Dateiliste + „Einblenden“ |
 
 ## Danach
 

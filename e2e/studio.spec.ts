@@ -195,7 +195,18 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   const kittyDl = page.waitForEvent("download");
   await kitty.getByRole("button", { name: "Speichern" }).click();
   expect((await kittyDl).suggestedFilename()).toMatch(/\.kitty\.conf$/);
+  // Ausgeblendete Formate sind unter der Liste genannt und mit einem Klick da
+  const more = page.locator(".files-card .more-formats");
+  await expect(more).toContainText(/weitere Formate ausgeblendet: .*foot/);
   await shot(page, "08b-export-linux");
+  await more.getByRole("button", { name: "Einblenden" }).click();
+  await expect(more).toHaveCount(0);
+  await expect(files.filter({ has: page.locator("b", { hasText: /^foot$/ }) })).toBeVisible();
+  // „Kompakte Auswahl“ stellt den Ausgangszustand wieder her
+  await page.getByRole("button", { name: "Ansicht anpassen" }).click();
+  await page.locator(".visibility-card").getByRole("button", { name: "Kompakte Auswahl" }).click();
+  await page.getByRole("button", { name: "Ansicht anpassen" }).click();
+  await expect(more).toBeVisible();
 
   // Linux-Desktop-Formate (GTK, Hyprland, Waybar, fuzzel, rofi, mako, dunst, btop) sind über „Ansicht anpassen“ zuschaltbar
   await page.getByRole("button", { name: "Ansicht anpassen" }).click();

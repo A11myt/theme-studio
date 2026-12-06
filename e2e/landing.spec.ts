@@ -27,11 +27,13 @@ test("Landingpage: zweisprachig, Bilder geladen, führt zur App", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Desktop-Themes aus deinen eigenen Wallpapern");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page.locator("#hero")).toHaveAttribute("src", "de/variants.gif");
+  await expect(page.getByRole("link", { name: "Handbuch" })).toHaveAttribute("href", /USER-GUIDE\.de\.md$/);
   await check(page, "20-landing-de");
 
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Desktop themes from your own wallpapers");
   await expect(page.locator("#hero")).toHaveAttribute("src", "en/variants.gif");
+  await expect(page.getByRole("link", { name: "User guide" })).toHaveAttribute("href", /USER-GUIDE\.md$/);
   await check(page, "21-landing-en");
 
   // Wahl bleibt nach Neuladen erhalten

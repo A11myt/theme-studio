@@ -1036,3 +1036,9 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
 .shortcuts-body dd { margin: 0; }
 .shortcuts-body dl.off { opacity: .5; }
 .shortcuts-body .hint { color: var(--muted); font-size: .82rem; margin: 12px 0 0; }
+
+/* Export: Hinweis auf ausgeblendete Formate unter der Dateiliste */
+.files li.more-formats { display: flex; align-items: center; gap: 10px; padding: 12px 0 4px; border-bottom: 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.files li.more-formats span { flex: 1; min-width: 0; text-wrap: pretty; }
+.files li.more-formats button { flex: none; }
+@media(max-width: 660px) { .export-pane .files li.more-formats { flex-wrap: nowrap; } .export-pane .files li.more-formats > span { flex-basis: auto; } }

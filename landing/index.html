@@ -125,7 +125,7 @@
       <div class="wrap">
         <span data-t="foot">Free and open source (MIT). No account, no tracking.</span>
         <a href="https://github.com/A11myt/theme-studio">GitHub</a>
-        <a href="https://github.com/A11myt/theme-studio/blob/main/docs/USER-GUIDE.md" data-t="guide">User guide</a>
+        <a id="guide" href="https://github.com/A11myt/theme-studio/blob/main/docs/USER-GUIDE.md" data-t="guide">User guide</a>
         <a href="https://github.com/A11myt/theme-studio/blob/main/CHANGELOG.md" data-t="changes">Changelog</a>
       </div>
     </footer>
@@ -173,6 +173,7 @@
         document.querySelectorAll("[data-aria]").forEach((el) => el.setAttribute("aria-label", dict[el.dataset.aria]));
         for (const [id, file] of [["hero", "variants.gif"], ["g1", "preview.png"], ["g2", "collection.png"]])
           document.getElementById(id).src = `${lang}/${file}`;
+        document.getElementById("guide").href = `https://github.com/A11myt/theme-studio/blob/main/docs/USER-GUIDE${lang === "de" ? ".de" : ""}.md`;
         const btn = document.getElementById("lang");
         btn.textContent = lang === "de" ? "EN" : "DE";
         btn.setAttribute("aria-label", lang === "de" ? "English" : "Deutsch");
