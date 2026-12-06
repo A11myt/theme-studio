@@ -1,0 +1,192 @@
+<!doctype html>
+<!-- Landingpage für GitHub Pages (→ /theme-studio/about/). Wird von vite.config.ts (Plugin „landing“) nur in
+     Web-Builds mitkopiert, nicht in die Desktop-App. Bilder: docs/screenshots/<sprache>/ (pnpm screenshots).
+     Texte: Englisch im HTML, Deutsch im Wörterbuch unten (folgt der Browsersprache, umschaltbar). -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Theme Studio – desktop themes from your own wallpapers</title>
+    <meta name="description" content="Build Material You color themes from your own wallpapers, compare nine variants on mini desktops and apply them to Windows and Linux with one click. Free, open source, no account." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Theme Studio" />
+    <meta property="og:description" content="Desktop themes from your own wallpapers – nine variants side by side, one click to apply on Windows and Linux." />
+    <meta property="og:url" content="https://a11myt.github.io/theme-studio/about/" />
+    <meta property="og:image" content="https://a11myt.github.io/theme-studio/about/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #111216; --panel: #1a1b21; --panel-2: #22232b; --fg: #e7e7ee; --muted: #9a9cab; --line: #2c2e38;
+        --accent: #b4a6ff; --on-accent: #1d1442;
+        --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: light) {
+        :root { --bg: #f3f3f6; --panel: #fff; --panel-2: #f0f0f4; --fg: #1b1c22; --muted: #5f6170; --line: #dcdce4;
+          --accent: #5b4bc4; --on-accent: #fff; color-scheme: light; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans); }
+      a { color: var(--accent); }
+      a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      code { font-family: var(--mono); font-size: .9em; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+      header.top { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+      header.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--fg); text-decoration: none; }
+      header.top .brand img { width: 28px; height: 28px; }
+      header.top .grow { flex: 1; }
+      .lang { background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; color: var(--fg); font: inherit; font-size: .85rem; cursor: pointer; }
+      .lang:hover { border-color: var(--accent); }
+      .hero { padding: 36px 0 20px; text-align: center; }
+      .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); line-height: 1.15; margin: 0 auto 14px; max-width: 18em; text-wrap: balance; }
+      .hero p.lead { color: var(--muted); font-size: 1.1rem; max-width: 40em; margin: 0 auto 26px; text-wrap: pretty; }
+      .cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .btn { display: inline-block; text-decoration: none; border-radius: 9px; padding: 10px 18px; font-weight: 600; }
+      .btn.primary { background: var(--accent); color: var(--on-accent); }
+      .btn.ghost { border: 1px solid var(--line); color: var(--fg); }
+      .btn.ghost:hover { border-color: var(--accent); }
+      .shot { max-width: 960px; margin: 34px auto 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+      .shot img { display: block; width: 100%; height: auto; }
+      .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; padding: 44px 0 10px; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+      .card h2 { font-size: 1.05rem; margin: 0 0 6px; }
+      .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+      .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; padding: 30px 0; }
+      .gallery figure { margin: 0; }
+      .gallery img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+      .gallery figcaption { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+      .get { padding: 20px 0 40px; }
+      .get h2 { font-size: 1.4rem; margin: 0 0 12px; }
+      .get ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+      .get li { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+      .get li strong { display: inline-block; min-width: 6.5em; }
+      @media (max-width: 600px) { .get li strong { display: block; } }
+      footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; padding: 18px 0 30px; }
+      footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="./"><img src="../icon.svg" alt="" width="28" height="28" />Theme Studio</a>
+        <span class="grow"></span>
+        <button class="lang" type="button" id="lang" aria-label="Deutsch">DE</button>
+      </header>
+
+      <main>
+        <section class="hero">
+          <h1 data-t="h1">Desktop themes from your own wallpapers</h1>
+          <p class="lead" data-t="lead">Drop in a wallpaper, compare all nine Material You variants side by side on mini desktops,
+            fine-tune the colors and apply the result with one click – on Windows and Linux. No account, everything stays on your machine.</p>
+          <div class="cta">
+            <a class="btn primary" href="../" data-t="try">Try it in the browser</a>
+            <a class="btn ghost" href="https://github.com/A11myt/theme-studio/releases/latest" data-t="download">Download for Windows &amp; Linux</a>
+          </div>
+          <div class="shot">
+            <img id="hero" src="en/variants.gif" width="960" height="776" data-alt="heroAlt"
+              alt="Theme Studio cycling through the nine color variants of one wallpaper" />
+          </div>
+        </section>
+
+        <section class="features" aria-label="Features" data-aria="featuresLabel">
+          <div class="card"><h2 data-t="f1">Nine variants at once</h2>
+            <p data-t="f1t">Tonal spot, vibrant, expressive and more – each as a live mini desktop, so you pick by eye, not by hex codes.</p></div>
+          <div class="card"><h2 data-t="f2">One click to apply</h2>
+            <p data-t="f2t">Windows: wallpaper, accent color, Windows Terminal, VS Code, PowerShell prompt, komorebi. Linux: kitty, foot, Ghostty, GTK, Hyprland, Waybar and more. With undo.</p></div>
+          <div class="card"><h2 data-t="f3">Export for 20+ programs</h2>
+            <p data-t="f3t">VS Code extension, terminals, prompts, rofi, mako, dunst, btop, base16, pywal, CSS variables – or your own templates.</p></div>
+          <div class="card"><h2 data-t="f4">Readable by default</h2>
+            <p data-t="f4t">WCAG contrast check for every role, a warning right at the contrast slider, full keyboard support.</p></div>
+        </section>
+
+        <section class="gallery" aria-label="Screenshots">
+          <figure><img id="g1" src="en/preview.png" width="1440" height="900" loading="lazy" alt="" />
+            <figcaption data-t="c1">Check the theme on mini desktops – light and dark side by side, plus app previews.</figcaption></figure>
+          <figure><img id="g2" src="en/collection.png" width="1440" height="900" loading="lazy" alt="" />
+            <figcaption data-t="c2">Keep favorites in your collection and share themes as links.</figcaption></figure>
+        </section>
+
+        <section class="get" id="get">
+          <h2 data-t="getH">Get it</h2>
+          <ul>
+            <li><strong>Windows</strong> <span data-t="win">Installer (updates itself) or portable .exe from the</span>
+              <a href="https://github.com/A11myt/theme-studio/releases/latest" data-t="releases">latest release</a></li>
+            <li><strong>Linux</strong> <span data-t="linux">AppImage (updates itself) or .deb from the</span>
+              <a href="https://github.com/A11myt/theme-studio/releases/latest" data-t="releases">latest release</a></li>
+            <li><strong data-t="browser">Browser</strong> <span data-t="web">Design and export without installing:</span>
+              <a href="../" data-t="open">open the web version</a></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+    <footer>
+      <div class="wrap">
+        <span data-t="foot">Free and open source (MIT). No account, no tracking.</span>
+        <a href="https://github.com/A11myt/theme-studio">GitHub</a>
+        <a href="https://github.com/A11myt/theme-studio/blob/main/docs/USER-GUIDE.md" data-t="guide">User guide</a>
+        <a href="https://github.com/A11myt/theme-studio/blob/main/CHANGELOG.md" data-t="changes">Changelog</a>
+      </div>
+    </footer>
+
+    <script>
+      // Deutsch als Wörterbuch; Englisch steht im HTML. Wahl merkt sich die Seite (localStorage).
+      const de = {
+        h1: "Desktop-Themes aus deinen eigenen Wallpapern",
+        lead: "Wallpaper reinziehen, alle neun Material-You-Varianten nebeneinander auf Mini-Desktops vergleichen, Farben feinjustieren und mit einem Klick anwenden – unter Windows und Linux. Kein Konto, alles bleibt auf deinem Gerät.",
+        try: "Im Browser ausprobieren",
+        download: "Für Windows & Linux laden",
+        heroAlt: "Theme Studio zeigt nacheinander die neun Farbvarianten eines Wallpapers",
+        featuresLabel: "Funktionen",
+        f1: "Neun Varianten auf einen Blick",
+        f1t: "Tonal Spot, Vibrant, Expressive und mehr – jede als lebendiger Mini-Desktop. Du wählst mit dem Auge, nicht nach Hex-Codes.",
+        f2: "Mit einem Klick anwenden",
+        f2t: "Windows: Wallpaper, Akzentfarbe, Windows Terminal, VS Code, PowerShell-Prompt, komorebi. Linux: kitty, foot, Ghostty, GTK, Hyprland, Waybar und mehr. Mit Rückgängig.",
+        f3: "Export für über 20 Programme",
+        f3t: "VS-Code-Erweiterung, Terminals, Prompts, rofi, mako, dunst, btop, base16, pywal, CSS-Variablen – oder eigene Vorlagen.",
+        f4: "Von Haus aus lesbar",
+        f4t: "WCAG-Kontrastprüfung für jede Rolle, Warnung direkt am Kontrast-Regler, komplett per Tastatur bedienbar.",
+        c1: "Das Theme auf Mini-Desktops prüfen – hell und dunkel nebeneinander, dazu Programm-Vorschauen.",
+        c2: "Favoriten in der Sammlung behalten und Themes als Link teilen.",
+        getH: "Herunterladen",
+        win: "Installer (aktualisiert sich selbst) oder portable .exe aus dem",
+        linux: "AppImage (aktualisiert sich selbst) oder .deb aus dem",
+        releases: "neuesten Release",
+        browser: "Browser",
+        web: "Gestalten und exportieren ohne Installation:",
+        open: "Web-Version öffnen",
+        foot: "Kostenlos und Open Source (MIT). Kein Konto, kein Tracking.",
+        guide: "Handbuch",
+        changes: "Änderungen",
+      };
+      const en = {};
+      document.querySelectorAll("[data-t]").forEach((el) => { en[el.dataset.t] = el.textContent.trim().replace(/\s+/g, " "); });
+      document.querySelectorAll("[data-alt]").forEach((el) => { en[el.dataset.alt] = el.alt; });
+      document.querySelectorAll("[data-aria]").forEach((el) => { en[el.dataset.aria] = el.getAttribute("aria-label"); });
+
+      function setLang(lang) {
+        const dict = lang === "de" ? de : en;
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = dict[el.dataset.t]; });
+        document.querySelectorAll("[data-alt]").forEach((el) => { el.alt = dict[el.dataset.alt]; });
+        document.querySelectorAll("[data-aria]").forEach((el) => el.setAttribute("aria-label", dict[el.dataset.aria]));
+        for (const [id, file] of [["hero", "variants.gif"], ["g1", "preview.png"], ["g2", "collection.png"]])
+          document.getElementById(id).src = `${lang}/${file}`;
+        const btn = document.getElementById("lang");
+        btn.textContent = lang === "de" ? "EN" : "DE";
+        btn.setAttribute("aria-label", lang === "de" ? "English" : "Deutsch");
+        document.title = lang === "de" ? "Theme Studio – Desktop-Themes aus deinen Wallpapern" : "Theme Studio – desktop themes from your own wallpapers";
+      }
+      let stored = null;
+      try { stored = localStorage.getItem("landing-lang"); } catch {}
+      let current = stored ?? (navigator.language.toLowerCase().startsWith("de") ? "de" : "en");
+      if (current === "de") setLang("de");
+      document.getElementById("lang").addEventListener("click", () => {
+        current = current === "de" ? "en" : "de";
+        setLang(current);
+        try { localStorage.setItem("landing-lang", current); } catch {}
+      });
+    </script>
+  </body>
+</html>
