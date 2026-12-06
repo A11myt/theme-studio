@@ -50,7 +50,7 @@ Step by step: **[User guide](docs/USER-GUIDE.md)** (quick start, Windows, Linux 
 - **Previews** of VS Code, Firefox, Obsidian and Discord; 16 ANSI colors harmonized to your theme
 - **Exports**: theme file (re-importable), VS Code extension (`.vsix`), Windows Terminal scheme, komorebi theme,
   oh-my-posh and powerlevel10k prompt, kitty, Alacritty, foot, Ghostty, WezTerm, GTK 3/4, Hyprland, Waybar,
-  fuzzel, base16 YAML, pywal `colors.json`, Xresources, CSS variables, and your own
+  fuzzel, rofi, mako, dunst, btop, base16 YAML, pywal `colors.json`, Xresources, CSS variables, and your own
   templates (`{{colors.<role>.<variant>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Collection** with favorites, search and sorting; **share themes as links**; undo/redo; random theme
 - **Accessible**: full keyboard support, focus handling in dialogs, labelled controls, WCAG contrasts,

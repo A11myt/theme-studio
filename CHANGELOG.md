@@ -8,6 +8,9 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Four more Linux exports under Customize view: **rofi** (complete `.rasi` theme), **mako** and **dunst**
+  (notifications, critical ones in the error colors) and **btop** (color theme incl. gradients). Each file
+  says where it goes; mako, dunst and rofi also take the UI font.
 - Low contrast warns right at the slider: below about −0.5, comments and lines drop under 3 : 1 and the Color
   section now says so ("hard to read · Comments / lines (2.4 : 1)") instead of only in Preview › Readability.
 - AUR packaging draft (`packaging/aur/`, `theme-studio-bin`) that repackages the release `.deb`, plus

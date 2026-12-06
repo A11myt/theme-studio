@@ -197,15 +197,15 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   expect((await kittyDl).suggestedFilename()).toMatch(/\.kitty\.conf$/);
   await shot(page, "08b-export-linux");
 
-  // Linux-Desktop-Formate (GTK, Hyprland, Waybar, fuzzel) sind über „Ansicht anpassen“ zuschaltbar
+  // Linux-Desktop-Formate (GTK, Hyprland, Waybar, fuzzel, rofi, mako, dunst, btop) sind über „Ansicht anpassen“ zuschaltbar
   await page.getByRole("button", { name: "Ansicht anpassen" }).click();
   const vis = page.locator(".visibility-card");
-  for (const label of ["GTK 3/4", "Hyprland", "Waybar", "fuzzel"]) {
+  for (const label of ["GTK 3/4", "Hyprland", "Waybar", "fuzzel", "rofi", "mako", "dunst", "btop"]) {
     const box = vis.getByRole("checkbox", { name: label, exact: true });
     if (!(await box.isChecked())) await box.check();
   }
   await page.getByRole("button", { name: "Ansicht anpassen" }).click();
-  for (const label of ["Hyprland", "Waybar", "fuzzel"]) {
+  for (const label of ["Hyprland", "Waybar", "fuzzel", "rofi", "mako", "dunst", "btop"]) {
     await expect(files.filter({ has: page.locator("b", { hasText: new RegExp(`^${label}$`) }) })).toBeVisible();
   }
   const gtk = files.filter({ has: page.locator("b", { hasText: /^GTK 3\/4/ }) });
