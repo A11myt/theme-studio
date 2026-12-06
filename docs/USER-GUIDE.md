@@ -1,5 +1,7 @@
 # Theme Studio – User guide
 
+*Deutsche Fassung: [USER-GUIDE.de.md](USER-GUIDE.de.md)*
+
 This guide covers the first theme in five minutes, applying it on Windows and Linux, and what to do when
 something does not work. Feature overview: [README](../README.md).
 
@@ -150,8 +152,9 @@ The **Export** tab writes files you can use anywhere: theme file (re-importable)
 Windows Terminal scheme, komorebi theme, oh-my-posh / powerlevel10k prompt, Linux terminals (kitty, Alacritty,
 foot, Ghostty, WezTerm), GTK 3/4, Hyprland, Waybar, fuzzel, rofi, mako, dunst, btop, base16 YAML,
 pywal `colors.json`, Xresources, CSS variables, and your own templates with placeholders such as
-`{{colors.primary.default.hex}}`, `{{fonts.mono}}` and `{{mode}}`. Choose which formats are visible via
-**Customize view**. The desktop app saves into the export folder (⚙ Settings), the browser into Downloads.
+`{{colors.primary.default.hex}}`, `{{fonts.mono}}` and `{{mode}}`. A compact selection is visible by default;
+below the file list the app names the hidden formats – **Show** reveals them in one click, **Customize view**
+chooses in detail. The desktop app saves into the export folder (⚙ Settings), the browser into Downloads.
 
 ## Privacy and offline use
 

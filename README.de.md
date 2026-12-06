@@ -23,7 +23,7 @@ Terminal, VS Code, PowerShell-Prompt, komorebi) und unter **Linux**. Alles bleib
 
 Die Oberfläche gibt es auf **Deutsch und Englisch** (folgt der Systemsprache, umschaltbar unter ⚙ Einstellungen).
 Beim ersten Start fragt die App, für welches System sie Themes anwenden soll (automatisch erkannt, später änderbar).
-Schritt für Schritt: **[Handbuch (englisch)](docs/USER-GUIDE.md)** (Schnellstart, Windows, Linux-Setup, Probleme) ·
+Schritt für Schritt: **[Handbuch](docs/USER-GUIDE.de.md)** (Schnellstart, Windows, Linux-Setup, Probleme) ·
 [Changelog](CHANGELOG.md)
 
 ## Funktionen
@@ -46,8 +46,8 @@ Schritt für Schritt: **[Handbuch (englisch)](docs/USER-GUIDE.md)** (Schnellstar
 - **Mehr Programme**: Obsidian (CSS-Snippet je Vault) und Firefox (userChrome.css) werden mit eingefärbt
 - **Anwenden unter Linux** ohne Zusatzprogramme: kitty, Alacritty, foot, Ghostty, GTK 3/4, Hyprland, Waybar und
   fuzzel bekommen eine `theme-studio.*`-Datei und eine markierte Einbinde-Zeile, mit Sicherung, Rückgängig und
-  Zurücksetzen ([Handbuch](docs/USER-GUIDE.md#built-in-no-scripts-needed)). Oder weiter über deine eigenen
-  Skripte `wallthemes` + `fontgen` ([Schnittstelle + matugen-Beispiel](docs/USER-GUIDE.md#own-scripts-wallthemes--fontgen))
+  Zurücksetzen ([Handbuch](docs/USER-GUIDE.de.md#eingebaut-ohne-eigene-skripte)). Oder weiter über deine eigenen
+  Skripte `wallthemes` + `fontgen` ([Schnittstelle + matugen-Beispiel](docs/USER-GUIDE.de.md#eigene-skripte-wallthemes--fontgen))
 - **Vorschauen** von VS Code, Firefox, Obsidian und Discord; 16 ANSI-Farben passend zum Theme
 - **Exporte**: Theme-Datei (wieder einlesbar), VS-Code-Erweiterung (`.vsix`), Windows-Terminal-Schema,
   komorebi-Theme, oh-my-posh- und powerlevel10k-Prompt, kitty, Alacritty, foot, Ghostty, WezTerm, GTK 3/4,
