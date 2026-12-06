@@ -1,4 +1,4 @@
-# Distribution: winget and Flathub
+# Distribution: winget, Flathub and AUR
 
 Theme Studio ships through GitHub Releases today. This page describes how to get it into **winget** (Windows) and
 **Flathub** (Linux). Everything in `packaging/` is prepared and checked by `pnpm test`, but **nothing has been
@@ -83,9 +83,30 @@ Open points before submitting:
    build needs offline sources for Cargo and pnpm (`flatpak-builder-tools`) and is a bigger step.
 5. **Verified app ID** – `io.github.a11myt.*` is verified on Flathub through the GitHub account.
 
+## AUR (Arch Linux)
+
+`packaging/aur/` contains `PKGBUILD` and `.SRCINFO` for **`theme-studio-bin`**. The package repackages the release
+`.deb` (binary, icons, `.desktop` file) and installs `LICENSE`. Dependencies: `webkit2gtk-4.1`, `gtk3` – the
+`.deb`'s `libappindicator3-1` is left out because the tray icon only exists on Windows. In-app updates are
+Windows-only anyway, so Arch users update through their AUR helper.
+
+```bash
+# generate for a release (SHA256 from the downloaded .deb or passed directly)
+gh release download v0.5.5 -p 'Theme.Studio_0.5.5_amd64.deb'
+node scripts/aur-pkgbuild.mjs 0.5.5 --file Theme.Studio_0.5.5_amd64.deb
+
+# test on Arch
+cd packaging/aur && makepkg -si && namcap PKGBUILD theme-studio-bin-*.pkg.tar.zst
+```
+
+Submitting needs an AUR account with an SSH key: clone `ssh://aur@aur.archlinux.org/theme-studio-bin.git`, copy
+both files in, commit, push (`TODO-Jason.md`, point 3). `pnpm test` checks that the checked-in files match the
+generator, the newest `CHANGELOG.md` version and the `.deb` checksum in the Flatpak manifest.
+
 ## Per release
 
 1. Add a `<release version="x.y.z" date="YYYY-MM-DD">` at the top of `<releases>` in the metainfo file
    (`pnpm test` fails until it matches the newest version in `CHANGELOG.md`).
 2. After the GitHub release exists: update URL and `sha256` of the `.deb` in the Flatpak manifest, and run
-   `node scripts/winget-manifest.mjs <v> --file <setup.exe>` for winget.
+   `node scripts/winget-manifest.mjs <v> --file <setup.exe>` for winget and
+   `node scripts/aur-pkgbuild.mjs <v> --file <.deb>` for the AUR.
