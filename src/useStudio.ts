@@ -217,6 +217,7 @@ export function useStudio() {
       setSettings(t.settings);
       if (t.fonts) setFonts(t.fonts);
       setName(t.name);
+      if (tab === "sammlung") setTab("farbe");   // aus der Sammlung heraus: zeigen, was geöffnet wurde
       flash(tr("„{name}“ importiert", { name: t.name }));
     } catch (e) {
       flash(tr("Import fehlgeschlagen: {e}", { e: errText(e) }), 5000);

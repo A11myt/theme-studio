@@ -236,6 +236,10 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
   await page.getByRole("tab", { name: /Sammlung/ }).click();
   await expect(page.locator(".main")).toContainText("sample");
+  // wenige Themes: Tipp-Karte füllt die leere Fläche, „Neues Theme bauen“ führt zum Bereich Farbe
+  const tip = page.locator(".collection-tip");
+  await expect(tip).toContainText("Link kopieren");
+  await expect(tip.getByRole("button", { name: "Theme-Datei importieren …" })).toBeVisible();
   // kurze Seite: die Kopfleiste darf nicht auf die Fensterhöhe gestreckt werden (Grid verteilte früher den Rest)
   const topHeight = (await page.locator("header.top").boundingBox())!.height;
   expect.soft(topHeight, "Kopfleiste gestreckt").toBeLessThanOrEqual(140);
@@ -245,6 +249,8 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
     expect.soft(thumb.width, "Vorschaubild in der Bibliothek zu breit").toBeLessThanOrEqual(220);
   }
   await shot(page, "09-sammlung");
+  await tip.getByRole("button", { name: "Neues Theme bauen" }).click();
+  await expect(page.getByRole("tab", { name: /Farbe/ })).toHaveAttribute("aria-selected", "true");
   void errors;
 });
 

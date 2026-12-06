@@ -8,6 +8,9 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Collection: with only 1–3 saved themes a tip card fills the empty space – how to share a theme by link,
+  paste a received link and reopen theme files, plus buttons for importing a file and building a new theme.
+  Importing a theme file from the Collection now switches to Color so you see what was opened.
 - German user guide (`docs/USER-GUIDE.de.md`); README.de and the German landing page link to it.
 - Export: below the file list the app now names the formats hidden by the compact selection ("11 more formats
   hidden: foot, Ghostty, WezTerm …") and shows them with one click – rofi, mako, dunst & co. no longer need a

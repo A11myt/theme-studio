@@ -339,6 +339,9 @@ kbd { font: 500 .7rem var(--mono); border: 1px solid var(--line); border-radius:
 .tc-actions button { font-size: .78rem; padding: 3px 8px; }
 .danger { border-color: #a33 !important; color: #ff9a9a; }
 .empty-state { text-align: center; padding: 40px; }
+.collection-tip { border-style: dashed; background: transparent; padding: 14px 16px; align-content: start; color: var(--muted); font-size: .85rem; }
+.collection-tip h3 { margin: 0; font-size: .95rem; color: var(--fg); }
+.collection-tip ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; overflow-wrap: break-word; }
 
 .update-banner { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; }
 .app-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
