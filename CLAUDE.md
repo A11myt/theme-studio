@@ -19,6 +19,8 @@ und prüft die Web-Version in Chromium in vier Breiten: `desktop-1440`, `laptop-
   Jeder Konsolenfehler und jedes horizontale Überlaufen (Seite breiter als das Fenster) lässt den Test scheitern.
   Ebenso eine abgeschnittene große Desktop-Vorschau (`.desk-large` von einem Elternelement geclippt oder Leiste/
   Fenster ragen rechts heraus) – siehe `clippedDesks()` in `e2e/studio.spec.ts`.
+- `e2e/landing.spec.ts` prüft die Landingpage `/about/` (`landing/index.html`, per Plugin in `vite.config.ts` nur im
+  Web-Build; bei gesetztem `TAURI_ENV_PLATFORM` fehlt sie): Sprache de/en, alle Bilder geladen, kein Überlaufen.
 - Tauri-Teile („Anwenden“, Nerd Fonts, Shell-Erkennung) sind in der Web-Version per `isTauri` aus – der Test
   prüft nur, dass sie dort nicht erscheinen. Desktop-App selbst wird nicht getestet.
 - **Screenshots ansehen:** `e2e/screenshots/<breite>/NN-<ansicht>.png` (nicht im Repo). Nach UI-Änderungen
