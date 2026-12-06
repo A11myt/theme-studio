@@ -17,7 +17,10 @@ export function ExportPane({ s }: { s: Studio }) {
   const hidden = onlyOs === "windows" ? "linux" : onlyOs === "linux" ? "windows" : undefined;   // das andere System ausblenden
   const visible = (id: string) => !(app.hiddenExports ?? compactHidden).includes(id);
   const filter = group === hidden ? 'alle' : group;
-  const listed = files.filter(f => visible(f.id) && f.group !== hidden && (filter === 'alle' || filter === f.group));
+  const inFilter = (f: { group: string }) => f.group !== hidden && (filter === 'alle' || filter === f.group);
+  const listed = files.filter(f => visible(f.id) && inFilter(f));
+  const more = files.filter(f => !visible(f.id) && inFilter(f));   // ausgeblendete Formate dieser Auswahl – sonst findet man rofi & Co. nie
+  const showMore = () => { const ids = new Set(more.map(f => f.id)); const next = { ...app, hiddenExports: (app.hiddenExports ?? compactHidden).filter(id => !ids.has(id)) }; s.setApp(next); storeSettings(next); };
   const showP10k = visible('prompts') && prompt.enabled && hidden !== 'linux' && (filter === 'alle' || filter === 'linux');
   const showOmp = visible('prompts') && prompt.enabled && filter !== 'linux';
   const showTemplates = visible('templates') && (filter === 'alle' || filter === 'linux');
@@ -131,6 +134,10 @@ export function ExportPane({ s }: { s: Studio }) {
                 </li>
               );
             })}
+            {more.length > 0 && <li className="more-formats">
+              <span>{t(more.length === 1 ? '1 weiteres Format ausgeblendet: {names}' : '{n} weitere Formate ausgeblendet: {names}', { n: more.length, names: more.slice(0, 5).map(f => t(f.label)).join(', ') + (more.length > 5 ? ' …' : '') })}</span>
+              <button type="button" className="ghost" onClick={showMore}>{t('Einblenden')}</button>
+            </li>}
           </ul>
         </section>
 
