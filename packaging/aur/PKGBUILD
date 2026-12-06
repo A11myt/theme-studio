@@ -1,0 +1,24 @@
+# Erzeugt mit scripts/aur-pkgbuild.mjs – nicht von Hand ändern, sondern neu erzeugen.
+# Maintainer: A11myt <https://github.com/A11myt>
+pkgname=theme-studio-bin
+_pkgname=theme-studio
+pkgver=0.5.5
+pkgrel=1
+pkgdesc='Build Material You color themes from your own wallpapers and apply them to Windows and Linux'
+arch=('x86_64')
+url='https://github.com/A11myt/theme-studio'
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver.deb::https://github.com/A11myt/theme-studio/releases/download/v$pkgver/Theme.Studio_${pkgver}_amd64.deb"
+        "LICENSE-$pkgver::https://raw.githubusercontent.com/A11myt/theme-studio/v$pkgver/LICENSE")
+sha256sums=('69e2ec2f170a45d6692448280ba38d1794f8c4427f89f35d1bc49019de748356'
+            '7ada0e2afd0205e918fa7de0dd871876f71c921488d2464c06f1c69c968a0ac7')
+
+package() {
+  bsdtar -xf data.tar.gz -C "$pkgdir"
+  # In-App-Updates gibt es nur unter Windows – neue Versionen kommen hier über das AUR.
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
