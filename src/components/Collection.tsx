@@ -19,11 +19,16 @@ interface Props {
   onDelete: (id: string) => void;
   onShare: (t: StoredTheme) => void;
   onApply?: (t: StoredTheme) => Promise<void>;   // direkt anwenden (Desktop-App unter Windows)
+  onImport?: () => void;                           // Theme-Datei importieren (Dateiauswahl öffnen)
+  onNew?: () => void;                              // zum Bereich Farbe, neues Theme bauen
 }
+
+/** Bis zu so vielen Themes füllt eine Tipp-Karte die sonst leere Fläche. */
+export const TIP_MAX_THEMES = 3;
 
 type Sort = "neu" | "name" | "farbe";
 
-export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, onDelete, onShare, onApply }: Props) {
+export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, onDelete, onShare, onApply, onImport, onNew }: Props) {
   const [applying, setApplying] = useState<string>();
   const [q, setQ] = useState("");
   const [favOnly, setFavOnly] = useState(false);
@@ -115,6 +120,20 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
             </li>
           );
         })}
+        {themes.length <= TIP_MAX_THEMES && shown.length === themes.length && (
+          <li className="theme-card collection-tip" aria-label={t("Tipps zur Sammlung")}>
+            <h3>{t("Mehr Themes in die Sammlung")}</h3>
+            <ul>
+              <li>{t("Teilen: über ⋯ an einer Karte „Link kopieren“ – wer den Link öffnet, sieht dein Theme sofort.")}</li>
+              <li>{t("Geteilten Link bekommen? Einfach einfügen ({keys}) – das Theme öffnet sich, mit „Speichern“ landet es hier.", { keys: comboText({ mod: true, key: "V" }) })}</li>
+              <li>{t("Theme-Dateien (.json) aus dem Export lassen sich genauso wieder öffnen.")}</li>
+            </ul>
+            <div className="tc-actions">
+              {onImport && <button type="button" className="ghost" onClick={onImport}>{t("Theme-Datei importieren …")}</button>}
+              {onNew && <button type="button" className="ghost" onClick={onNew}>{t("Neues Theme bauen")}</button>}
+            </div>
+          </li>
+        )}
       </ul>
     </section>
   );
