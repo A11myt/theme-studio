@@ -22,7 +22,8 @@ pnpm verify       # = pnpm build (tsc + vite) && pnpm test (vitest) && pnpm e2e 
   look at them after UI changes. First run: `npx playwright install chromium`.
 - Rust parts (desktop app): `cd src-tauri && cargo test`.
 - README/store images: `pnpm build && pnpm screenshots` (English) and `pnpm screenshots -- --lang de` write
-  `docs/screenshots/<lang>/{color,preview,export,collection}.png` and `variants.gif`, always with the locally
+  `docs/screenshots/<lang>/{color,preview,export,collection}.png` and `variants.gif` (the landing page
+  `landing/index.html` reuses `variants.gif`, `preview.png` and `collection.png`; web builds copy it to `dist/about/`), always with the locally
   generated sample wallpaper. Regenerate them after visible UI changes; the GIF needs ImageMagick (`convert`).
 - Add a line to `CHANGELOG.md` under `## [Unreleased]` for anything users notice.
 - Visible text goes through `t("…")`. **The German text is the key**; add the English translation to

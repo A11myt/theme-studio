@@ -19,7 +19,9 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 - **Flathub**: Entwurf in `packaging/flatpak` bauen und testen, Runtime mit webkit2gtk-4.1 klären, dann Antrag
   (der eingebaute Linux-Weg braucht nur `--filesystem=xdg-config/<programm>`-Rechte, keine Fremdskripte). Details: [DISTRIBUTION.md](DISTRIBUTION.md).
 - **AUR-Paket** `theme-studio-bin` (aus dem `.deb`) – Entwurf liegt in `packaging/aur/` (Generator + Tests), wartet auf einen `makepkg`-Test auf Arch und Jasons AUR-Account.
-- **Landingpage** auf GitHub Pages: ein Satz Positionierung, GIF, Download-Links (winget-Befehl, AppImage, Web).
+- **Landingpage** auf GitHub Pages: erledigt (2026-12-06) – `landing/index.html` → `/theme-studio/about/`, de/en, Varianten-GIF,
+  Download-Links, Open-Graph-Bild. Offen: winget-/AUR-Befehl ergänzen, sobald eingereicht; ggf. Startseite `/` auf die
+  Landingpage legen und die App nach `/app/` (Produktentscheidung, TODO-Jason).
 - **Code-Signing** für Windows (SmartScreen) – TODO-Jason Punkt 2.
 - **CI**: `pnpm e2e` auf Pull Requests, Screenshots als Artefakt; `cargo test`/`clippy` für `src-tauri` und
   `color-wasm` (braucht `workflow`-Scope oder Jason).

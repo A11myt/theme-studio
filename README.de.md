@@ -17,6 +17,7 @@ Terminal, VS Code, PowerShell-Prompt, komorebi) und unter **Linux**. Alles bleib
 - **Windows**: Setup (aktualisiert sich selbst) oder `…-portable.exe` (einfach starten) unter
   [Releases](https://github.com/A11myt/theme-studio/releases)
 - **Linux**: AppImage oder `.deb` unter Releases, oder selbst bauen (siehe unten)
+- **Übersichtsseite**: https://a11myt.github.io/theme-studio/about/ (Quelle: `landing/index.html`)
 - **Im Browser** (ohne Installation): https://a11myt.github.io/theme-studio/ – Gestalten und Exportieren gehen
   dort; Anwenden, Nerd Fonts und wallhaven-Suche brauchen die Desktop-App
 

@@ -8,6 +8,9 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Landing page for the web version at `/theme-studio/about/` (English/German, follows the browser language):
+  one-line pitch, the variants GIF, features, download links and a social preview image. Only web builds
+  include it – the desktop app stays without the extra images.
 - Four more Linux exports under Customize view: **rofi** (complete `.rasi` theme), **mako** and **dunst**
   (notifications, critical ones in the error colors) and **btop** (color theme incl. gradients). Each file
   says where it goes; mako, dunst and rofi also take the UI font.

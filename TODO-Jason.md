@@ -134,3 +134,15 @@ Linux-Anwenden setzt eigene Skripte `wallthemes` + `fontgen` voraus (Schnittstel
 - [ ] Webversion auf GitHub Pages: braucht sie ein Impressum/eine Datenschutzerklärung? (GitHub sieht IP-Adressen.)
       Google Fonts wird seit diesem PR nicht mehr geladen – das war in der EU der heikelste Punkt.
 - [ ] wallhaven-Nutzung: API-Bedingungen von wallhaven.cc einmal lesen (Bilder werden nur auf Nutzerwunsch geladen).
+- [ ] Die neue Landingpage `/theme-studio/about/` gilt als öffentliche Webseite – gleiche Impressums-Frage wie oben.
+
+## 6. Landingpage und Instagram (Entwurf, nichts veröffentlicht)
+
+Die Landingpage geht mit dem nächsten Merge auf `main` automatisch live (Pages-Workflow baut `dist/` inkl.
+`dist/about/`). Wenn du das noch nicht willst: PR erst später mergen.
+
+- [ ] Texte auf `landing/index.html` durchsehen (Positionierung „Desktop-Themes aus deinen eigenen Wallpapern“)
+- [ ] Entscheiden: soll `https://a11myt.github.io/theme-studio/` selbst die Landingpage zeigen (App dann unter
+      `/app/`)? Das bricht bestehende geteilte Theme-Links, darum bisher nur `/about/`.
+- [ ] Instagram: ob/welcher Account – Plan als Entwurf in `docs/marketing/instagram-2-wochen.md`; die mit 🎥
+      markierten Aufnahmen echter Desktops kann nur jemand mit Windows/Hyprland machen.
