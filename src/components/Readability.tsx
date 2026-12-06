@@ -1,14 +1,10 @@
 // Lesbarkeit (WCAG-Kontrast) der wichtigsten Farbpaare – Ampel wie bei Realtime Colors.
 import type { Palette } from "../lib/color";
-import { grade, GRADE_LABEL, PAIRS, ratio } from "../lib/contrast";
+import { GRADE_LABEL, readability } from "../lib/contrast";
 import { t } from "../lib/i18n";
 
 export function Readability({ c }: { c: Palette }) {
-  const rows = PAIRS.map(([fg, bg, label]) => {
-    const f = (c as Record<string, string>)[fg], b = (c as Record<string, string>)[bg];
-    const r = ratio(f, b);
-    return { label, f, b, r, g: grade(r) };
-  });
+  const rows = readability(c as unknown as Record<string, string>);
   const bad = rows.filter((x) => x.g === "fail").length;
   return (
     <div className="readability">

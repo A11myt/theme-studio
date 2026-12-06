@@ -41,3 +41,12 @@ export const PARTNER: Record<string, string> = {
   surface_variant: "on_surface_variant", inverse_surface: "inverse_on_surface", inverse_primary: "inverse_surface",
   on_surface: "surface", on_surface_variant: "surface", outline: "surface", outline_variant: "surface",
 };
+
+export type ReadabilityRow = { label: string; f: string; b: string; r: number; g: Grade };
+/** Kontrast der wichtigen Paare (PAIRS) für eine Palette. */
+export function readability(c: Record<string, string>): ReadabilityRow[] {
+  return PAIRS.map(([fg, bg, label]) => {
+    const f = c[fg], b = c[bg], r = ratio(f, b);
+    return { label, f, b, r, g: grade(r) };
+  });
+}

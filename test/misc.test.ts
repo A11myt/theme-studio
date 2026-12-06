@@ -3,7 +3,8 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { grade, ratio } from "../src/lib/contrast";
+import { palette, SCHEMES, type SchemeName } from "../src/lib/color";
+import { grade, ratio, readability } from "../src/lib/contrast";
 import { DEFAULT_PROMPT, ompTemplate, p10kOverlay, type PromptOptions } from "../src/lib/prompt";
 import { nearestWallhavenColor } from "../src/lib/wallhaven";
 
@@ -55,5 +56,26 @@ describe("Zielsystem", () => {
     expect(resolveSystem("auto", "linux")).toBe("linux");
     expect(resolveSystem("linux", "windows")).toBe("linux");
     expect(resolveSystem("windows", "linux")).toBe("windows");
+  });
+});
+
+describe("Lesbarkeit aller Varianten", () => {
+  // Material You hält die Text/Fläche-Paare ab Kontrast 0 in jeder Variante lesbar. Darum gibt es keine Warnung
+  // an den Varianten-Chips, sondern nur am Kontrast-Regler: unter etwa −0,5 fallen Kommentare/Linien unter 3 : 1.
+  const sources = ["#db79a9", "#3a7bd5", "#e0c040", "#808080", "#2e8b57"];
+  const all = (contrast: number) => sources.flatMap((source) => (["dark", "light"] as const).flatMap((mode) =>
+    (Object.keys(SCHEMES) as SchemeName[]).map((scheme) => ({ id: `${source} ${scheme} ${mode} ${contrast}`,
+      rows: readability(palette({ source, scheme, mode, contrast }) as unknown as Record<string, string>) }))));
+
+  it("Kontrast 0 und +1: Text überall mindestens AA, Kommentare/Linien mindestens 3 : 1", () => {
+    const bad = [0, 1].flatMap(all).flatMap(({ id, rows }) => rows
+      .filter((x) => (x.label === "Kommentare / Linien" ? x.g === "fail" : x.r < 4.5)).map((x) => `${id}: ${x.label} ${x.r.toFixed(2)}`));
+    expect(bad).toEqual([]);
+  });
+
+  it("Kontrast −1: Kommentare/Linien werden schlecht lesbar (→ Warnung am Regler)", () => {
+    for (const { id, rows } of all(-1)) {
+      expect(rows.filter((x) => x.g === "fail").map((x) => x.label), id).toEqual(["Kommentare / Linien"]);
+    }
   });
 });

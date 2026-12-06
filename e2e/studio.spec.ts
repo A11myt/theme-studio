@@ -131,6 +131,21 @@ test("Beispielbild erzeugt ein Farbthema", async ({ page, errors }) => {
   void errors;
 });
 
+test("Niedriger Kontrast warnt direkt am Regler", async ({ page, errors }) => {
+  const slider = page.getByRole("slider", { name: "Kontrast" });
+  const warn = page.locator("#contrast-warn");
+  await expect(warn).toHaveCount(0);
+  await slider.fill("-1");
+  await expect(warn).toContainText("schlecht lesbar");
+  await expect(warn).toContainText("Kommentare / Linien");
+  await expect(slider).toHaveAttribute("aria-describedby", "contrast-warn");
+  await warn.scrollIntoViewIfNeeded();
+  await shot(page, "02c-kontrast-warnung");
+  await slider.fill("0");
+  await expect(warn).toHaveCount(0);
+  void errors;
+});
+
 test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   await loadSample(page);
 
