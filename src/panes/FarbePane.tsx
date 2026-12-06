@@ -5,6 +5,7 @@ import { LivePreview } from "../components/LivePreview";
 import { Onboarding } from "../components/Onboarding";
 import { Field, StepLayout } from "../components/StepLayout";
 import { hueName, onColor, palette, SCHEMES, type Mode, type SchemeName } from "../lib/color";
+import { readability } from "../lib/contrast";
 import { hasWallhaven } from "../lib/platform";
 import { nearestWallhavenColor } from "../lib/wallhaven";
 import type { Studio } from "../useStudio";
@@ -15,6 +16,8 @@ export function FarbePane({ s }: { s: Studio }) {
   const { settings, setWallhaven, image, update, tune, effSource, overrideCount, bg, addImages, pal, busy, singleKeys } = s;
   const fileInput = useRef<HTMLInputElement>(null);
   const schemes = Object.keys(SCHEMES) as SchemeName[];
+  // Niedriger Kontrast macht v. a. Kommentare/Linien unleserlich – direkt am Regler sagen, statt erst in der Vorschau
+  const unreadable = readability(pal as unknown as Record<string, string>).filter((x) => x.g === "fail");
 
   const notice = !bg && (
     <div className="stage-notice">
@@ -109,7 +112,12 @@ export function FarbePane({ s }: { s: Studio }) {
       <Field label={t("Kontrast")} hint={t("Höher = besser lesbar, niedriger = weicher.")}
         value={<code className="value">{settings.contrast > 0 ? "+" : ""}{settings.contrast.toFixed(1)}</code>}>
         <input type="range" min={-1} max={1} step={0.1} value={settings.contrast}
-          onChange={(e) => update({ contrast: Number(e.target.value) })} aria-label={t("Kontrast")} />
+          onChange={(e) => update({ contrast: Number(e.target.value) })} aria-label={t("Kontrast")}
+          aria-describedby={unreadable.length ? "contrast-warn" : undefined} />
+        {unreadable.length > 0 && <p id="contrast-warn" className="contrast-warn" role="status">
+          <span className="badge fail">{t("schlecht lesbar")}</span>{" "}
+          {unreadable.map((x) => `${t(x.label)} (${x.r.toFixed(1)} : 1)`).join(", ")}
+        </p>}
       </Field>
 
       <Field label={t("Feinjustieren")} hint={t("Farbton drehen und Buntheit anpassen.")}

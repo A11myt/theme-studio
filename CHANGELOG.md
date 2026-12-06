@@ -8,6 +8,10 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Low contrast warns right at the slider: below about −0.5, comments and lines drop under 3 : 1 and the Color
+  section now says so ("hard to read · Comments / lines (2.4 : 1)") instead of only in Preview › Readability.
+- AUR packaging draft (`packaging/aur/`, `theme-studio-bin`) that repackages the release `.deb`, plus
+  `scripts/aur-pkgbuild.mjs` to generate it for each release. Not submitted yet.
 - Keyboard shortcut overview: press `?` (or ⋯ More → Keyboard shortcuts) to see every shortcut; single-key
   shortcuts are shown dimmed when they are turned off in the settings.
 - Shortcuts on a Mac (web version): the overview and all button tooltips show ⌘S, ⌘Z, ⇧⌘Z and ⌥1–6 instead of

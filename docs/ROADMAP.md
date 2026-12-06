@@ -18,7 +18,7 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 
 - **Flathub**: Entwurf in `packaging/flatpak` bauen und testen, Runtime mit webkit2gtk-4.1 klären, dann Antrag
   (der eingebaute Linux-Weg braucht nur `--filesystem=xdg-config/<programm>`-Rechte, keine Fremdskripte). Details: [DISTRIBUTION.md](DISTRIBUTION.md).
-- **AUR-Paket** `theme-studio-bin` (aus dem `.deb`) – kleiner Aufwand, passt zur Dotfiles-Szene.
+- **AUR-Paket** `theme-studio-bin` (aus dem `.deb`) – Entwurf liegt in `packaging/aur/` (Generator + Tests), wartet auf einen `makepkg`-Test auf Arch und Jasons AUR-Account.
 - **Landingpage** auf GitHub Pages: ein Satz Positionierung, GIF, Download-Links (winget-Befehl, AppImage, Web).
 - **Code-Signing** für Windows (SmartScreen) – TODO-Jason Punkt 2.
 - **CI**: `pnpm e2e` auf Pull Requests, Screenshots als Artefakt; `cargo test`/`clippy` für `src-tauri` und
@@ -30,7 +30,7 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
   (kitty `SIGUSR1`, `hyprctl reload`, Waybar `SIGUSR2`) – braucht Rust; `XDG_CONFIG_HOME` beachten; weitere Ziele
   (mako, dunst, rofi, Qt/Kvantum, btop).
 - Thema als Link teilen → Vorschaubild (Open Graph) für die Webversion.
-- Barrierefreiheit: Kontrastwarnungen direkt an der Variante (Tastaturkürzel-Übersicht `?` und Mac-Tasten ⌘/⌥ sind erledigt).
+- Barrierefreiheit: erledigt – Warnung direkt am Kontrast-Regler. Messung (Test in `test/misc.test.ts`): alle 9 Varianten sind ab Kontrast 0 lesbar (Text ≥ AA), erst unter ca. −0,5 fallen Kommentare/Linien unter 3 : 1 – in allen Varianten gleich, darum keine Warnung an den Varianten-Chips.
 - Synergie mit **kalas** (Farbbibliothek): Paletten aus Theme Studio als kalas-Bibliothek exportieren und umgekehrt.
 
 ## Bewusst nicht

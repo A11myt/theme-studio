@@ -111,7 +111,11 @@ Eingereicht ist nichts; dafür brauchst du deinen Account.
       Offen vor dem Antrag: Runtime mit webkit2gtk-4.1, evtl. Bau aus Quellcode. Linux-Anwenden in der Sandbox:
       der eingebaute Weg (Urlaubs-PR #7) braucht nur `--filesystem=xdg-config/<programm>` (steht schon im Manifest),
       kein `flatpak-spawn`; beim Testbau prüfen, ob Erkennung und Rückgängig damit gehen.
-- [ ] Alternativ/zusätzlich: AUR-Paket (`theme-studio-bin`) – braucht einen AUR-Account.
+- [ ] **AUR** (`theme-studio-bin`): `PKGBUILD` und `.SRCINFO` für 0.5.5 liegen unter `packaging/aur/` (packt das
+      Release-`.deb` um, SHA256 vom echten Release; `package()` auf der claude-box simuliert, `makepkg` gibt es
+      hier nicht). Auf Arch einmal `cd packaging/aur && makepkg -si` und `namcap PKGBUILD *.pkg.tar.zst`, dann mit
+      AUR-Account + SSH-Schlüssel `git clone ssh://aur@aur.archlinux.org/theme-studio-bin.git`, beide Dateien
+      hineinkopieren und pushen. Paketname bestätigen (Tests prüfen ihn).
 
 ## 4. Produktentscheidung: Linux-Anwenden
 

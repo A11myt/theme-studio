@@ -1,9 +1,12 @@
 // Distribution (winget, Flatpak/Flathub): Generator und eingecheckte Dateien müssen zueinander und zum Release passen.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error – Hilfsskript ohne Typen
 import { changelogVersions } from "../scripts/changelog.mjs";
+// @ts-expect-error – Hilfsskript ohne Typen
+import { aurFiles, debUrl, LICENSE_SHA256, PKGNAME } from "../scripts/aur-pkgbuild.mjs";
 // @ts-expect-error – Hilfsskript ohne Typen
 import { installerUrl, manifestDir, normalizeVersion, PACKAGE_ID, wingetManifests } from "../scripts/winget-manifest.mjs";
 
@@ -85,5 +88,37 @@ describe("Flatpak / AppStream", () => {
     for (const key of ["[Desktop Entry]", "Type=Application", "Name=Theme Studio", "Exec=theme-studio", "Categories="]) {
       expect(desktop).toContain(key);
     }
+  });
+});
+
+describe("AUR (theme-studio-bin)", () => {
+  const pkgbuild = read("packaging/aur/PKGBUILD");
+  const srcinfo = read("packaging/aur/.SRCINFO");
+  const pkgver = pkgbuild.match(/^pkgver=(.+)$/m)![1];
+  const debSha = pkgbuild.match(/^sha256sums=\('([0-9a-f]{64})'/m)![1];
+
+  it("prüft Version und SHA256", () => {
+    expect(() => aurFiles("1.2", SHA)).toThrow();
+    expect(() => aurFiles("1.2.3", "abc")).toThrow();
+    expect(debUrl("v1.2.3")).toBe("https://github.com/A11myt/theme-studio/releases/download/v1.2.3/Theme.Studio_1.2.3_amd64.deb");
+  });
+
+  it("eingechecktes PKGBUILD und .SRCINFO entsprechen dem Generator", () => {
+    const files = aurFiles(pkgver, debSha) as Record<string, string>;
+    expect(pkgbuild).toBe(files.PKGBUILD);
+    expect(srcinfo, "Nach Änderungen am PKGBUILD: node scripts/aur-pkgbuild.mjs <v> --sha256 <HEX>").toBe(files[".SRCINFO"]);
+    expect(srcinfo).toContain(`pkgname = ${PKGNAME}\n`);
+    expect(srcinfo).toContain(`source = ${PKGNAME}-${pkgver}.deb::${debUrl(pkgver)}`);
+  });
+
+  it("packt dasselbe .deb wie Flatpak und die neueste CHANGELOG-Version", () => {
+    expect(pkgver).toBe(changelogVersions(read("CHANGELOG.md"))[0]);
+    const flatpak = read(`packaging/flatpak/${APP_ID}.yml`);
+    expect(flatpak).toContain(`sha256: ${debSha}\n`);
+  });
+
+  it("Lizenz-Prüfsumme passt zu LICENSE", () => {
+    const sha = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, "LICENSE"))).digest("hex");
+    expect(LICENSE_SHA256, "LICENSE geändert → LICENSE_SHA256 in scripts/aur-pkgbuild.mjs anpassen").toBe(sha);
   });
 });

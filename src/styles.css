@@ -257,6 +257,8 @@ kbd { font: 500 .7rem var(--mono); border: 1px solid var(--line); border-radius:
 .tune label code { justify-self: end; grid-column: 1; grid-row: 2; font-size: .75rem; }
 .tune label input { grid-column: 2; grid-row: 1 / span 2; }
 .tune-result { font-size: .8rem; color: var(--muted); margin: 8px 0 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.contrast-warn { font-size: .8rem; color: var(--muted); margin: 8px 0 0; line-height: 1.4; }
+.contrast-warn .badge { margin-right: 2px; }
 .link { background: none; border: 0; color: var(--accent); padding: 0 4px; font-size: .78rem; text-transform: none; letter-spacing: 0; text-decoration: underline; }
 
 /* Palette bearbeiten */

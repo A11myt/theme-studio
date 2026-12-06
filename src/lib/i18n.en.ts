@@ -336,6 +336,7 @@ export const EN: Record<string, string> = {
   "rechts: {list}": "right: {list}",
   "ruhig, Standard": "calm, default",
   "schlecht": "poor",
+  "schlecht lesbar": "hard to read",
   "schwarz-weiß": "black and white",
   "sehr gut": "great",
   "sieht gut aus": "looks good",
