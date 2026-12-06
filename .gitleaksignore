@@ -1,0 +1,5 @@
+# Fehlalarme von gitleaks (generic-api-key), geprüft 2026-12-06:
+# WIN_KEYS ist die Liste der Tasten für Fenster-Kürzel ("1234567QCFDOW"), kein Schlüssel.
+37fd89e2d17762a6de959b9791cfe368755a2842:src/lib/windows/services.ts:generic-api-key:8
+# reset.ts:33 war in diesem Commit dieselbe WIN_KEYS-Konstante.
+cf9d9fc81cba19436a8fdf21916bd70dbcb61115:src/lib/windows/reset.ts:generic-api-key:33
