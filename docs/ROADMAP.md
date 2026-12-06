@@ -28,7 +28,7 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 
 - Linux eingebaut, nächste Schritte: Wallpaper setzen (swww/hyprpaper/gsettings) und Programme neu laden
   (kitty `SIGUSR1`, `hyprctl reload`, Waybar `SIGUSR2`) – braucht Rust; `XDG_CONFIG_HOME` beachten; weitere Ziele
-  (mako, dunst, rofi, Qt/Kvantum, btop).
+  für „Eingebaut“: mako, dunst, rofi, btop (als Export seit 2026-12-06 vorhanden), Qt/Kvantum.
 - Thema als Link teilen → Vorschaubild (Open Graph) für die Webversion.
 - Barrierefreiheit: erledigt – Warnung direkt am Kontrast-Regler. Messung (Test in `test/misc.test.ts`): alle 9 Varianten sind ab Kontrast 0 lesbar (Text ≥ AA), erst unter ca. −0,5 fallen Kommentare/Linien unter 3 : 1 – in allen Varianten gleich, darum keine Warnung an den Varianten-Chips.
 - Synergie mit **kalas** (Farbbibliothek): Paletten aus Theme Studio als kalas-Bibliothek exportieren und umgekehrt.

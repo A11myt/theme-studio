@@ -50,7 +50,7 @@ Schritt für Schritt: **[Handbuch (englisch)](docs/USER-GUIDE.md)** (Schnellstar
 - **Vorschauen** von VS Code, Firefox, Obsidian und Discord; 16 ANSI-Farben passend zum Theme
 - **Exporte**: Theme-Datei (wieder einlesbar), VS-Code-Erweiterung (`.vsix`), Windows-Terminal-Schema,
   komorebi-Theme, oh-my-posh- und powerlevel10k-Prompt, kitty, Alacritty, foot, Ghostty, WezTerm, GTK 3/4,
-  Hyprland, Waybar, fuzzel, base16-YAML, pywal `colors.json`, Xresources,
+  Hyprland, Waybar, fuzzel, rofi, mako, dunst, btop, base16-YAML, pywal `colors.json`, Xresources,
   CSS-Variablen und eigene Vorlagen (`{{colors.<rolle>.<variante>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Sammlung** mit Favoriten, Suche und Sortierung; **Themes als Link teilen**; Rückgängig/Wiederholen; Zufall
 - **Barrierefrei**: komplett per Tastatur, Fokus in Dialogen, beschriftete Bedienelemente, WCAG-Kontraste,

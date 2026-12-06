@@ -4,7 +4,7 @@ import { ansi } from "./ansi";
 import { t as tr } from "./i18n";
 import { effectiveSource, palette, SCHEMES, type Palette, type ThemeSettings } from "./color";
 import { DEFAULT_FONTS, hasFonts, fontValues, type Fonts } from "./fonts";
-import { fuzzelIni, gtkCss, hyprlandConf, waybarCss } from "./linuxDesktop";
+import { btopTheme, dunstConf, fuzzelIni, gtkCss, hyprlandConf, makoConf, rofiRasi, waybarCss } from "./linuxDesktop";
 import { alacrittyToml, footIni, ghosttyConf, kittyConf, weztermToml } from "./linuxTerminals";
 
 export type ExportGroup = "windows" | "linux" | "allgemein";
@@ -164,6 +164,22 @@ export function exportsFor(name: string, t: ThemeSettings, imageName?: string, f
     {
       id: "fuzzel", group: "linux", label: "fuzzel", hint: "nach ~/.config/fuzzel/theme-studio.ini, in fuzzel.ini: include=~/.config/fuzzel/theme-studio.ini",
       filename: `${s}.fuzzel.ini`, text: fuzzelIni(name, c, t, f),
+    },
+    {
+      id: "rofi", group: "linux", label: "rofi", hint: "nach ~/.config/rofi/themes/theme-studio.rasi, in config.rasi: @theme \"theme-studio\"",
+      filename: `${s}.rasi`, text: rofiRasi(name, c, t, f),
+    },
+    {
+      id: "mako", group: "linux", label: "mako", hint: "nach ~/.config/mako/theme-studio, in der mako-Konfig: include=~/.config/mako/theme-studio, dann makoctl reload",
+      filename: `${s}.mako`, text: makoConf(name, c, t, f),
+    },
+    {
+      id: "dunst", group: "linux", label: "dunst", hint: "nach ~/.config/dunst/dunstrc.d/90-theme-studio.conf (ab dunst 1.11), dann dunstctl reload",
+      filename: `${s}.dunst.conf`, text: dunstConf(name, c, t, f),
+    },
+    {
+      id: "btop", group: "linux", label: "btop", hint: "nach ~/.config/btop/themes/theme-studio.theme, in btop.conf: color_theme = \"theme-studio\"",
+      filename: `${s}.btop.theme`, text: btopTheme(name, c, t),
     },
     {
       id: "base16", group: "linux", label: "base16 / tinted-theming", hint: "Stylix, Neovim, tinty, VS-Code-Erweiterungen … verstehen dieses Format",

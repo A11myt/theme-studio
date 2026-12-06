@@ -133,6 +133,37 @@ describe("Linux-Desktop", () => {
     const z = byId("fuzzel").text.split("[colors]")[1];
     for (const l of z.trim().split("\n")) expect(l).toMatch(/^[a-z-]+=[0-9a-f]{8}$/);
   });
+  it("rofi: Variablen mit Theme-Farben, Klammern ausgeglichen, Schrift im *-Block", () => {
+    const r = byId("rofi").text;
+    expect(r).toContain(`ts-primary: ${pal.primary};`);
+    expect(r).toContain(`ts-sel-bg: ${pal.secondary_container};`);
+    expect(r).toContain(`font: "${f.ui} ${f.uiSize + 1}";`);
+    expect(r.split("{").length).toBe(r.split("}").length);
+    // jede benutzte Variable ist definiert
+    const defined = new Set([...r.matchAll(/^\s+(ts-[a-z-]+):/gm)].map((m) => m[1]));
+    for (const [, v] of r.matchAll(/@(ts-[a-z-]+)/g)) expect(defined).toContain(v);
+    expect(exportsFor("x", t).find((x) => x.id === "rofi")!.text).not.toContain("font:");
+  });
+  it("mako: Schlüssel=Wert, kritisch in Fehlerfarben", () => {
+    const m = byId("mako").text;
+    expect(m).toContain(`border-color=${pal.primary}`);
+    expect(m).toContain(`[urgency=critical]\nbackground-color=${pal.error_container}`);
+    for (const l of m.split("\n").filter((x) => x && !x.startsWith("#") && !x.startsWith("["))) expect(l).toMatch(/^[a-z-]+=.+$/);
+  });
+  it("dunst: drei Dringlichkeiten mit Farben in Anführungszeichen", () => {
+    const d = byId("dunst").text;
+    for (const u of ["low", "normal", "critical"]) expect(d).toContain(`[urgency_${u}]`);
+    expect(d).toContain(`frame_color = "${pal.primary}"`);
+    expect(d).toContain(`font = "${f.ui} ${f.uiSize}"`);
+    for (const l of d.split("\n").filter((x) => x && !x.startsWith("#") && !x.startsWith("["))) expect(l).toMatch(/^[a-z_]+ = ("[^"]*"|frame)$/);
+  });
+  it("btop: alle Schlüssel als theme[…]=\"#rrggbb\"", () => {
+    const b = byId("btop").text;
+    const lines = b.split("\n").filter((x) => x && !x.startsWith("#"));
+    for (const l of lines) expect(l).toMatch(/^theme\[[a-z_]+\]="#[0-9a-f]{6}"$/);
+    for (const k of ["main_bg", "main_fg", "hi_fg", "selected_bg", "cpu_box", "temp_start", "process_end"]) expect(b).toContain(`theme[${k}]=`);
+    expect(b).toContain(`theme[main_bg]="${pal.surface}"`);
+  });
   it("Kommentar-Ende im Namen bricht das CSS nicht", () => {
     const g = exportsFor("a */ b", t).find((x) => x.id === "gtk")!.text;
     expect(g.indexOf("*/")).toBe(g.lastIndexOf("*/"));

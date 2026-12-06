@@ -148,8 +148,8 @@ your configs (e.g. GTK `font-name`, terminal config, editor settings). The **Exp
 
 The **Export** tab writes files you can use anywhere: theme file (re-importable), VS Code extension (`.vsix`),
 Windows Terminal scheme, komorebi theme, oh-my-posh / powerlevel10k prompt, Linux terminals (kitty, Alacritty,
-foot, Ghostty, WezTerm), GTK 3/4, Hyprland, Waybar, fuzzel, base16 YAML, pywal `colors.json`,
-Xresources, CSS variables, and your own templates with placeholders such as
+foot, Ghostty, WezTerm), GTK 3/4, Hyprland, Waybar, fuzzel, rofi, mako, dunst, btop, base16 YAML,
+pywal `colors.json`, Xresources, CSS variables, and your own templates with placeholders such as
 `{{colors.primary.default.hex}}`, `{{fonts.mono}}` and `{{mode}}`. Choose which formats are visible via
 **Customize view**. The desktop app saves into the export folder (⚙ Settings), the browser into Downloads.
 
