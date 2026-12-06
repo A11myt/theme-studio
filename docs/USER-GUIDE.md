@@ -33,7 +33,8 @@ something does not work. Feature overview: [README](../README.md).
 
 Keyboard: everything is reachable with Tab/arrow keys. Single-key shortcuts (`1`–`9`, `D`, `H`, `Z` random,
 `B` sidebar) can be turned off in Settings if you use voice input or a screen reader. Press `?` (or ⋯ More →
-Keyboard shortcuts) for an overview of all shortcuts.
+Keyboard shortcuts) for an overview of all shortcuts. On a Mac, use ⌘ instead of Ctrl and ⌥ (Option) instead of
+Alt – the overview and the tooltips show the Mac keys automatically.
 
 ## Apply on Windows
 

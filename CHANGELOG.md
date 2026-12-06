@@ -10,6 +10,9 @@ you bump the version.
 ### Added
 - Keyboard shortcut overview: press `?` (or ⋯ More → Keyboard shortcuts) to see every shortcut; single-key
   shortcuts are shown dimmed when they are turned off in the settings.
+- Shortcuts on a Mac (web version): the overview and all button tooltips show ⌘S, ⌘Z, ⇧⌘Z and ⌥1–6 instead of
+  Ctrl/Alt. Tooltips everywhere use one format ("Undo (Ctrl+Z)") and only mention single-key shortcuts while
+  they are turned on.
 - First start without a wallpaper: a short three-step guide in the Color section and a "Try with a sample image"
   button. The sample wallpaper (an evening sky) is generated locally in the app – no download.
 - Export for Linux terminals: kitty, Alacritty, foot, Ghostty and WezTerm (colors and, if chosen, the mono font),
@@ -29,6 +32,8 @@ you bump the version.
   (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
 
 ### Fixed
+- Option+1–6 on a Mac now switches sections (the browser reports `¡`, `™` … instead of the digit). Single-key
+  shortcuts also work with Caps Lock on.
 - Tablet and phone width: the image library below the content shows thumbnails in several columns (instead of one
   image at half the page width), the drop zone and the wallhaven button sit side by side on tablets, and short pages
   (e.g. a collection with one theme) no longer stretch the header bar – the library fills the remaining space.
