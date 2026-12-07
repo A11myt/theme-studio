@@ -17,6 +17,7 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 | 7 | **Ausgeblendete Export-Formate auffindbar** | Design/UX | 16 Formate (u. a. rofi, mako, dunst, btop) waren nur über „Ansicht anpassen“ zu finden | erledigt (2026-12-06): Hinweis unter der Dateiliste + „Einblenden“ |
 | 8 | **Leere Sammlung mit Aktionen** | Design/UX | Erster Besuch der Sammlung zeigte nur Text | erledigt (2026-12-07): „Neues Theme bauen“, „Theme-Datei importieren …“, Hinweis aufs Einfügen geteilter Links |
 | 9 | **Doku-Links geprüft** | Doku | Anker im Handbuch (de/en) gingen nach Übersetzungen leicht kaputt | erledigt (2026-12-07): `test/docs.test.ts` prüft relative Links und #Anker (GitHub-Slugs) in README, CONTRIBUTING, CHANGELOG und `docs/` |
+| 10 | **Echtes Icon im Web** | Design/Vertrieb | Landingpage zeigte das Logo der v0-Vorlage, die Web-App hatte kein Favicon | erledigt (2026-12-07): `public/icon.svg` nach dem App-Icon, Platzhalter entfernt; `test/docs.test.ts` prüft auch alle Links/Bilder der Landingpage |
 
 ## Danach
 

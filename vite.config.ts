@@ -12,19 +12,25 @@ const wallhaven = {
 
 // Landingpage (landing/index.html + Screenshots aus docs/screenshots) → dist/about/. Nur für die Web-Version:
 // Die Tauri-CLI setzt TAURI_ENV_PLATFORM beim beforeBuildCommand, dann bleibt die App ohne die ~1,5 MB Bilder.
-const LANDING_IMAGES = ["variants.gif", "preview.png", "collection.png"];
+export const LANDING_IMAGES = ["variants.gif", "preview.png", "collection.png"];
+
+/** Dateien unter dist/about/ → Quelldatei im Repo (auch von test/docs.test.ts genutzt). */
+export function landingAssets(): Record<string, string> {
+  const out: Record<string, string> = { "about/index.html": "landing/index.html" };
+  for (const lang of ["en", "de"])
+    for (const img of LANDING_IMAGES) out[`about/${lang}/${img}`] = `docs/screenshots/${lang}/${img}`;
+  out["about/preview.png"] = "docs/screenshots/en/preview.png";       // Open-Graph-Bild (feste Adresse)
+  return out;
+}
+
 function landing(): Plugin {
   return {
     name: "landing",
     apply: "build",
     generateBundle() {
       if (process.env.TAURI_ENV_PLATFORM) return;
-      const emit = (fileName: string, file: string) =>
+      for (const [fileName, file] of Object.entries(landingAssets()))
         this.emitFile({ type: "asset", fileName, source: fs.readFileSync(path.resolve(__dirname, file)) });
-      emit("about/index.html", "landing/index.html");
-      for (const lang of ["en", "de"])
-        for (const img of LANDING_IMAGES) emit(`about/${lang}/${img}`, `docs/screenshots/${lang}/${img}`);
-      emit("about/preview.png", "docs/screenshots/en/preview.png");       // Open-Graph-Bild (feste Adresse)
     },
   };
 }

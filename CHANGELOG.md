@@ -51,6 +51,9 @@ you bump the version.
   (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
 
 ### Fixed
+- Web version and landing page show the real Theme Studio icon (four color dots) as favicon and logo. The
+  landing page used to show a leftover logo from the project template; the web app had no favicon at all.
+  Unused template placeholder images are gone.
 - Option+1–6 on a Mac now switches sections (the browser reports `¡`, `™` … instead of the digit). Single-key
   shortcuts also work with Caps Lock on.
 - Tablet and phone width: the image library below the content shows thumbnails in several columns (instead of one
