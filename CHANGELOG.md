@@ -8,6 +8,9 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Export: **All as ZIP** saves every file of the current selection (hidden formats too, plus the VS Code
+  extension, prompt and own templates) as one theme package, sorted into `windows/`, `linux/`, `vscode/` and
+  `general/`, with a `README.md` saying where each file goes.
 - Export: the eye button next to each file shows its contents before copying or saving, with a color swatch next
   to every hex value (also for VS Code settings, prompts and your own templates).
 - Collection: the empty Collection (no saved themes yet) now offers “Build a new theme” and “Import theme

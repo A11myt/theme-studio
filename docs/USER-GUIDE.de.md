@@ -165,6 +165,11 @@ speichert in den Exportordner (⚙ Einstellungen), der Browser in die Downloads.
 Der **Augen**-Knopf neben einer Datei zeigt ihren Inhalt, bevor du sie kopierst oder speicherst – mit einem kleinen
 Farbfeld neben jedem Hexwert, damit du auf einen Blick siehst, welche Farbe wo landet.
 
+**Alles als ZIP** speichert alle Dateien der aktuellen Auswahl (Alle / Windows / Linux / Allgemein) in einem
+Theme-Paket – auch die in der Liste ausgeblendeten Formate, dazu VS-Code-Erweiterung, `settings.json`, Prompt und
+eigene Vorlagen. Die Dateien liegen sortiert in `windows/`, `linux/`, `vscode/` und `general/`; eine `README.md` im
+Paket sagt, wohin jede gehört. Praktisch in der Webversion und zum Weitergeben.
+
 ## Datenschutz und offline
 
 Theme Studio hat kein Konto und sendet keine Nutzungsdaten. Bilder, Themes und die Sammlung bleiben auf deinem Gerät.

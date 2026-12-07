@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { SlidersHorizontal } from 'lucide-react';
+import { FileArchive, SlidersHorizontal } from 'lucide-react';
+import { themeBundle, type BundleEntry } from '../lib/bundle';
 import { ExportVisibility, compactHidden } from '../components/ExportVisibility';
 import { FileRow } from '../components/FileRow';
 import { SCHEMES } from "../lib/color";
@@ -7,14 +8,14 @@ import { renderTemplate } from "../lib/exporters";
 import { ompTemplate, p10kOverlay } from "../lib/prompt";
 import { isTauri } from "../lib/platform";
 import { storeSettings } from "../lib/settings";
-import { vscodeTheme } from "../lib/vscode";
+import { vscodeTheme, vscodeVsix } from "../lib/vscode";
 import type { Studio } from "../useStudio";
 import { t } from "../lib/i18n";
 
 export function ExportPane({ s }: { s: Studio }) {
   const tplInput = useRef<HTMLInputElement>(null);
   const [showVis, setShowVis] = useState(false);   // „Ansicht anpassen“ direkt hier statt in den Einstellungen
-  const { prompt, templates, addTemplates, deleteTemplate, settings, setShowApply, fonts, app, group, setGroup, image, pal, copy, saveFile, saveVsix, themeName, effSource, overrideCount, cmds, files, vsSettings, onlyOs } = s;
+  const { prompt, templates, addTemplates, deleteTemplate, settings, setShowApply, fonts, app, group, setGroup, image, pal, copy, saveFile, saveVsix, themeName, effSource, overrideCount, cmds, files, vsSettings, onlyOs, saveBinary } = s;
   const hidden = onlyOs === "windows" ? "linux" : onlyOs === "linux" ? "windows" : undefined;   // das andere System ausblenden
   const visible = (id: string) => !(app.hiddenExports ?? compactHidden).includes(id);
   const filter = group === hidden ? 'alle' : group;
@@ -27,11 +28,24 @@ export function ExportPane({ s }: { s: Studio }) {
   const showTemplates = visible('templates') && (filter === 'alle' || filter === 'linux');
   const count = listed.length + Number(showP10k) + Number(showOmp) + (showTemplates ? templates.length : 0);
   const hasPanels = visible('vscode') || visible('apply') || visible('templates');
+  const summary = `${SCHEMES[settings.scheme].label} · ${settings.mode === "dark" ? t("dunkel") : t("hell")} · ${effSource}${overrideCount ? t(" · {n} überschrieben", { n: overrideCount }) : ""}${fonts.mono ? ` · ${fonts.mono}` : ""}`;
+  // Paket = alles dieser Auswahl (auch ausgeblendete Formate), dazu VS Code, Prompts und eigene Vorlagen
+  const bundleEntries = (): BundleEntry[] => {
+    const e: BundleEntry[] = files.filter(inFilter).map((f) => ({ group: f.group, label: t(f.label), hint: t(f.hint, f.vars), filename: f.filename, data: f.text }));
+    const vsix = vscodeVsix(themeName, settings, pal);
+    e.push({ group: "vscode", label: t("Erweiterung (.vsix)"), hint: t("installieren: {cmd} oder Erweiterungen → … → „Aus VSIX installieren“", { cmd: `code --install-extension ${vsix.filename}` }), filename: vsix.filename, data: vsix.bytes });
+    e.push({ group: "vscode", label: "settings.json", hint: t("in die settings.json von VS Code übernehmen"), filename: "settings.json", data: vsSettings + "\n" });
+    if (prompt.enabled && hidden !== "linux" && filter !== "windows" && filter !== "allgemein") e.push({ group: "linux", label: t("Prompt: powerlevel10k"), hint: t("nach ~/.config/theme-studio/p10k.zsh – deine .zshrc lädt sie nach ~/.p10k.zsh"), filename: "p10k.zsh", data: p10kOverlay(prompt) });
+    if (prompt.enabled && filter !== "linux") e.push({ group: "allgemein", label: t("Prompt: oh-my-posh"), hint: t("für jede Shell (PowerShell, bash, zsh, fish) – Farben als Platzhalter"), filename: "ohmyposh.studio.json", data: ompTemplate(prompt) });
+    if (filter === "alle" || filter === "linux") for (const tpl of templates) e.push({ group: "linux", label: tpl.name, hint: t("aus deiner Vorlage (Platzhalter für Farben und Schriften)"), filename: tpl.output, data: renderTemplate(tpl.text, settings, image?.name, fonts) });
+    return e;
+  };
+  const saveBundle = () => { const b = themeBundle(themeName, summary, bundleEntries()); saveBinary(b.filename, b.bytes); };
   return (
     <div className={`pane export-pane${showVis ? " with-vis" : ""}`}>
         <section className="card summary">
           <span className="sum-strip">{[pal.primary, pal.secondary, pal.tertiary, pal.surface_container_high, pal.surface].map((x, i) => <i key={i} style={{ background: x }} />)}</span>
-          <span className="sum-text"><b>{themeName}</b><small>{SCHEMES[settings.scheme].label} · {settings.mode === "dark" ? t("dunkel") : t("hell")} · {effSource}{overrideCount ? t(" · {n} überschrieben", { n: overrideCount }) : ""}{fonts.mono ? ` · ${fonts.mono}` : ""}</small></span>
+          <span className="sum-text"><b>{themeName}</b><small>{summary}</small></span>
           <span className="grow" />
           <button type="button" className="ghost" aria-expanded={showVis} onClick={() => setShowVis((v) => !v)}><SlidersHorizontal size={15} aria-hidden="true"/>{t('Ansicht anpassen')}</button>
           {isTauri && <button type="button" className="primary" onClick={() => setShowApply(true)}>{t("Anwenden")}</button>}
@@ -96,6 +110,10 @@ export function ExportPane({ s }: { s: Studio }) {
                 </button>
               ))}
             </div>
+            <button type="button" className="ghost bundle-btn" onClick={saveBundle}
+              title={t("Alle Dateien dieser Auswahl (auch ausgeblendete) mit Anleitung als ZIP speichern")}>
+              <FileArchive size={15} aria-hidden="true" />{t("Alles als ZIP")}
+            </button>
           </div>
           <ul className="files">
             {!count && <li><span>{t('Für diese Auswahl sind keine Dateien sichtbar.')}</span><button type="button" className="ghost" onClick={() => setShowVis(true)}>{t('Ansicht anpassen')}</button></li>}

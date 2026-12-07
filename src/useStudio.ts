@@ -311,9 +311,11 @@ export function useStudio() {
   const report = (where: string | null) => where && flash(isTauri ? tr("Gespeichert: {where}", { where }) : tr("Heruntergeladen"), 3500);
   const saveFile = (filename: string, text: string) =>
     void saveText(filename, text, saveOpts).then(report).catch((e) => flash(tr("Speichern fehlgeschlagen: {e}", { e: errText(e) }), 5000));
+  const saveBinary = (filename: string, bytes: Uint8Array) =>
+    void saveBytes(filename, bytes, saveOpts).then(report).catch((e) => flash(tr("Speichern fehlgeschlagen: {e}", { e: errText(e) }), 5000));
   const saveVsix = () => {
     const v = vscodeVsix(themeName, settings, pal);
-    void saveBytes(v.filename, v.bytes, saveOpts).then(report).catch((e) => flash(tr("Speichern fehlgeschlagen: {e}", { e: errText(e) }), 5000));
+    saveBinary(v.filename, v.bytes);
   };
 
   const themeName = name.trim() || "Theme";
@@ -432,6 +434,7 @@ export function useStudio() {
     setSingleKeys,
     saveFile,
     saveVsix,
+    saveBinary,
     themeName,
     tune,
     effSource,

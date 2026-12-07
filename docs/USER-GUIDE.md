@@ -159,6 +159,11 @@ chooses in detail. The desktop app saves into the export folder (⚙ Settings), 
 The **eye** button next to a file shows its contents before you copy or save it – with a small color swatch next
 to every hex value, so you can see at a glance which color ends up where.
 
+**All as ZIP** saves every file of the current selection (All / Windows / Linux / General) in one theme package –
+formats hidden from the list are included too, plus the VS Code extension, `settings.json`, your prompt and your
+own templates. The files are sorted into `windows/`, `linux/`, `vscode/` and `general/`; a `README.md` in the
+package says where each one belongs. Handy in the browser version and for passing a theme on.
+
 ## Privacy and offline use
 
 Theme Studio has no account and sends no usage data. Images, themes and the collection stay on your device.
