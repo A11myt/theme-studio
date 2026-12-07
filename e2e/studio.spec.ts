@@ -2,6 +2,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
+import { unzipSync } from "fflate";
 
 // Kernabläufe der Web-Version (ohne Tauri): laden, Bild wählen, Farbthema, Vorschau, Export.
 // Jeder Test sammelt Konsolenfehler und scheitert, wenn welche auftreten.
@@ -195,6 +196,30 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   const kittyDl = page.waitForEvent("download");
   await kitty.getByRole("button", { name: "Speichern" }).click();
   expect((await kittyDl).suggestedFilename()).toMatch(/\.kitty\.conf$/);
+  // Inhalt vor dem Speichern ansehen: aufklappen, Farbfelder an den Hexwerten, wieder zuklappen
+  const peek = kitty.getByRole("button", { name: /kitty\.conf: Inhalt ansehen/ });
+  await peek.click();
+  const region = page.getByRole("region", { name: /Inhalt von .*kitty\.conf/ });
+  await expect(region).toBeVisible();
+  await expect(region).toContainText("background");
+  expect(await region.locator(".hex i").count()).toBeGreaterThan(10);
+  await region.scrollIntoViewIfNeeded();
+  await shot(page, "08d-export-ansehen");
+  await kitty.getByRole("button", { name: /Inhalt ausblenden/ }).click();
+  await expect(region).toHaveCount(0);
+  // Alles als ZIP: Linux-Auswahl inkl. ausgeblendeter Formate, nach Ordnern, mit README
+  const zipDl = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Alles als ZIP" }).click();
+  const zipFile = await zipDl;
+  expect(zipFile.suggestedFilename()).toBe("sample-theme.zip");
+  const zip = unzipSync(fs.readFileSync((await zipFile.path())!));
+  const zipNames = Object.keys(zip);
+  expect(zipNames).toContain("sample-theme/README.md");
+  expect(zipNames).toContain("sample-theme/linux/sample.kitty.conf");
+  expect(zipNames).toContain("sample-theme/linux/sample.rasi");   // ausgeblendet, aber im Paket
+  expect(zipNames.some((n) => n.startsWith("sample-theme/windows/")), "Linux-Auswahl ohne Windows-Dateien").toBe(false);
+  expect(zipNames.some((n) => n.endsWith(".vsix"))).toBe(true);
+  expect(new TextDecoder().decode(zip["sample-theme/linux/install.sh"])).toMatch(/^#!\/usr\/bin\/env bash/);
   // Ausgeblendete Formate sind unter der Liste genannt und mit einem Klick da
   const more = page.locator(".files-card .more-formats");
   await expect(more).toContainText(/weitere Formate ausgeblendet: .*foot/);

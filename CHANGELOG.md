@@ -8,6 +8,14 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Export: **All as ZIP** saves every file of the current selection (hidden formats too, plus the VS Code
+  extension, prompt and own templates) as one theme package, sorted into `windows/`, `linux/`, `vscode/` and
+  `general/`, with a `README.md` saying where each file goes.
+- Theme package: `linux/install.sh` applies the theme like the app's built-in Linux apply – without the desktop
+  app, e.g. from the browser version. Only touches programs that are already set up, backs up first, `--undo`,
+  `--dry-run`, respects `XDG_CONFIG_HOME`.
+- Export: the eye button next to each file shows its contents before copying or saving, with a color swatch next
+  to every hex value (also for VS Code settings, prompts and your own templates).
 - Collection: the empty Collection (no saved themes yet) now offers “Build a new theme” and “Import theme
   file …” buttons and mentions that a received theme link can simply be pasted.
 - Collection: with only 1–3 saved themes a tip card fills the empty space – how to share a theme by link,

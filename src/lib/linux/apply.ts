@@ -48,7 +48,7 @@ export const LINUX_TARGETS: Target[] = [
     include: (p) => `include=${p}`, text: fuzzelIni, reload: "wirkt beim nächsten Öffnen" },
 ];
 
-const MARK: Record<Style, [string, string]> = {
+export const MARK: Record<Style, [string, string]> = {
   hash: ["# >>> theme-studio (wird beim Anwenden ersetzt)", "# <<< theme-studio"],
   css: ["/* >>> theme-studio (wird beim Anwenden ersetzt) */", "/* <<< theme-studio */"],
 };

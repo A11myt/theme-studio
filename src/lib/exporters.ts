@@ -20,7 +20,7 @@ export interface ExportFile {
 }
 
 const json = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme";
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme";
 
 /** Rendert eine matugen- oder fontgen-Vorlage: {{colors.<rolle>.<default|dark|light>.<format>}}, {{mode}}, {{image}},
  *  {{fonts.ui|mono|accent|ui_size|mono_size|ui_px|mono_px}}. */
