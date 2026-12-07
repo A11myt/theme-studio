@@ -1,6 +1,6 @@
 // Theme-Paket: alle Export-Dateien eines Themes in einer ZIP – nach System in Ordnern sortiert, dazu eine
 // README.md mit „wohin gehört welche Datei“. Gedacht vor allem für die Webversion (kein „Anwenden“) und zum Weitergeben.
-import { strToU8, zipSync } from "fflate";
+import { strToU8, zipSync, type Zippable } from "fflate";
 import { slug, type ExportGroup } from "./exporters";
 import { t as tr } from "./i18n";
 import { WEB_URL } from "./share";
@@ -13,6 +13,7 @@ export interface BundleEntry {
   hint: string;       // schon übersetzt
   filename: string;
   data: string | Uint8Array;
+  exec?: boolean;     // ausführbar (install.sh)
 }
 
 const FOLDER: Record<BundleGroup, string> = { windows: "windows", linux: "linux", vscode: "vscode", allgemein: "general" };
@@ -50,8 +51,11 @@ export function bundleReadme(name: string, summary: string, entries: BundleEntry
 export function themeBundle(name: string, summary: string, entries: BundleEntry[]): { filename: string; bytes: Uint8Array; paths: string[] } {
   const paths = bundlePaths(name, entries);
   const root = `${slug(name)}-theme`;
-  const files: Record<string, Uint8Array> = { [`${root}/README.md`]: strToU8(bundleReadme(name, summary, entries, paths)) };
-  entries.forEach((e, i) => { files[paths[i]] = typeof e.data === "string" ? strToU8(e.data) : e.data; });
+  const files: Zippable = { [`${root}/README.md`]: strToU8(bundleReadme(name, summary, entries, paths)) };
+  entries.forEach((e, i) => {
+    const data = typeof e.data === "string" ? strToU8(e.data) : e.data;
+    files[paths[i]] = e.exec ? [data, { os: 3, attrs: 0o100755 * 65536 }] : data;   // Unix-Rechte rwxr-xr-x
+  });
   // feste Zeit, damit gleiche Themes gleiche ZIPs ergeben
   return { filename: `${root}.zip`, bytes: zipSync(files, { mtime: new Date(2020, 0, 1) }), paths };
 }

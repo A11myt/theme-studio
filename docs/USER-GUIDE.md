@@ -164,6 +164,19 @@ formats hidden from the list are included too, plus the VS Code extension, `sett
 own templates. The files are sorted into `windows/`, `linux/`, `vscode/` and `general/`; a `README.md` in the
 package says where each one belongs. Handy in the browser version and for passing a theme on.
 
+On Linux the package also contains **`linux/install.sh`** – the built-in apply without the desktop app. It does the
+same as [Built-in](#built-in-no-scripts-needed): for every program that is already set up (kitty, Alacritty, foot,
+Ghostty, GTK 3/4, Hyprland, Waybar, fuzzel) it writes a `theme-studio.*` file and one marked include line, and
+backs up every changed file to `~/.config/theme-studio/install-backup/` first. Needs only bash and awk and
+respects `XDG_CONFIG_HOME`.
+
+```bash
+bash install.sh            # shows what will happen and asks
+bash install.sh --dry-run  # only show
+bash install.sh --yes      # without asking
+bash install.sh --undo     # restore the state before the last run
+```
+
 ## Privacy and offline use
 
 Theme Studio has no account and sends no usage data. Images, themes and the collection stay on your device.

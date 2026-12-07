@@ -219,6 +219,7 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   expect(zipNames).toContain("sample-theme/linux/sample.rasi");   // ausgeblendet, aber im Paket
   expect(zipNames.some((n) => n.startsWith("sample-theme/windows/")), "Linux-Auswahl ohne Windows-Dateien").toBe(false);
   expect(zipNames.some((n) => n.endsWith(".vsix"))).toBe(true);
+  expect(new TextDecoder().decode(zip["sample-theme/linux/install.sh"])).toMatch(/^#!\/usr\/bin\/env bash/);
   // Ausgeblendete Formate sind unter der Liste genannt und mit einem Klick da
   const more = page.locator(".files-card .more-formats");
   await expect(more).toContainText(/weitere Formate ausgeblendet: .*foot/);

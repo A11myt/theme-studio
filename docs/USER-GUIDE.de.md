@@ -170,6 +170,19 @@ Theme-Paket – auch die in der Liste ausgeblendeten Formate, dazu VS-Code-Erwei
 eigene Vorlagen. Die Dateien liegen sortiert in `windows/`, `linux/`, `vscode/` und `general/`; eine `README.md` im
 Paket sagt, wohin jede gehört. Praktisch in der Webversion und zum Weitergeben.
 
+Unter Linux liegt im Paket außerdem **`linux/install.sh`** – das eingebaute Anwenden ohne Desktop-App. Es macht
+dasselbe wie [Eingebaut](#eingebaut-ohne-eigene-skripte): Für jedes schon eingerichtete Programm (kitty, Alacritty,
+foot, Ghostty, GTK 3/4, Hyprland, Waybar, fuzzel) schreibt es eine `theme-studio.*`-Datei und eine markierte
+Einbinde-Zeile und sichert vorher jede geänderte Datei nach `~/.config/theme-studio/install-backup/`. Braucht nur
+bash und awk und beachtet `XDG_CONFIG_HOME`.
+
+```bash
+bash install.sh            # zeigt, was passiert, und fragt nach
+bash install.sh --dry-run  # nur anzeigen
+bash install.sh --yes      # ohne Nachfrage
+bash install.sh --undo     # Stand vor dem letzten Lauf wiederherstellen
+```
+
 ## Datenschutz und offline
 
 Theme Studio hat kein Konto und sendet keine Nutzungsdaten. Bilder, Themes und die Sammlung bleiben auf deinem Gerät.

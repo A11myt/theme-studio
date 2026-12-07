@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { FileArchive, SlidersHorizontal } from 'lucide-react';
 import { themeBundle, type BundleEntry } from '../lib/bundle';
+import { installScript } from '../lib/linux/installScript';
 import { ExportVisibility, compactHidden } from '../components/ExportVisibility';
 import { FileRow } from '../components/FileRow';
 import { SCHEMES } from "../lib/color";
@@ -32,6 +33,8 @@ export function ExportPane({ s }: { s: Studio }) {
   // Paket = alles dieser Auswahl (auch ausgeblendete Formate), dazu VS Code, Prompts und eigene Vorlagen
   const bundleEntries = (): BundleEntry[] => {
     const e: BundleEntry[] = files.filter(inFilter).map((f) => ({ group: f.group, label: t(f.label), hint: t(f.hint, f.vars), filename: f.filename, data: f.text }));
+    if (hidden !== "linux" && (filter === "alle" || filter === "linux"))
+      e.unshift({ group: "linux", label: t("Installskript"), hint: t("bash install.sh – richtet alle gefundenen Programme ein (kitty, Alacritty, foot, Ghostty, GTK, Hyprland, Waybar, fuzzel), mit Sicherung; rückgängig mit --undo"), filename: "install.sh", data: installScript(themeName, settings, fonts), exec: true });
     const vsix = vscodeVsix(themeName, settings, pal);
     e.push({ group: "vscode", label: t("Erweiterung (.vsix)"), hint: t("installieren: {cmd} oder Erweiterungen → … → „Aus VSIX installieren“", { cmd: `code --install-extension ${vsix.filename}` }), filename: vsix.filename, data: vsix.bytes });
     e.push({ group: "vscode", label: "settings.json", hint: t("in die settings.json von VS Code übernehmen"), filename: "settings.json", data: vsSettings + "\n" });
