@@ -49,6 +49,13 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
       <section className="card empty-state">
         <h2>{t("Noch keine Themes gespeichert")}</h2>
         <p className="empty">{t("Bau dir im Bereich Farbe ein Theme und drück oben „Speichern“ ({keys}) – dann taucht es hier auf.", { keys: comboText(shortcuts().save) })}</p>
+        <p className="empty">{t("Geteilten Link bekommen? Einfach einfügen ({keys}) – das Theme öffnet sich, mit „Speichern“ landet es hier.", { keys: comboText({ mod: true, key: "V" }) })}</p>
+        {(onNew || onImport) && (
+          <div className="empty-actions">
+            {onNew && <button type="button" className="primary" onClick={onNew}>{t("Neues Theme bauen")}</button>}
+            {onImport && <button type="button" className="ghost" onClick={onImport}>{t("Theme-Datei importieren …")}</button>}
+          </div>
+        )}
       </section>
     );
   }

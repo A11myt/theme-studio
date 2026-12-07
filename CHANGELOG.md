@@ -8,6 +8,8 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Collection: the empty Collection (no saved themes yet) now offers “Build a new theme” and “Import theme
+  file …” buttons and mentions that a received theme link can simply be pasted.
 - Collection: with only 1–3 saved themes a tip card fills the empty space – how to share a theme by link,
   paste a received link and reopen theme files, plus buttons for importing a file and building a new theme.
   Importing a theme file from the Collection now switches to Color so you see what was opened.
