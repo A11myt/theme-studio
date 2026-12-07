@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { SlidersHorizontal } from 'lucide-react';
 import { ExportVisibility, compactHidden } from '../components/ExportVisibility';
+import { FileRow } from '../components/FileRow';
 import { SCHEMES } from "../lib/color";
 import { renderTemplate } from "../lib/exporters";
 import { ompTemplate, p10kOverlay } from "../lib/prompt";
@@ -62,15 +63,10 @@ export function ExportPane({ s }: { s: Studio }) {
               <span><b>{t("Erweiterung (.vsix)")}</b><small>{t("installieren: {cmd} oder Erweiterungen → … → „Aus VSIX installieren“", { cmd: "code --install-extension …vsix" })}</small></span>
               <button type="button" className="primary" onClick={saveVsix}>{t("Speichern")}</button>
             </li>
-            <li>
-              <span><b>settings.json</b><small>{fonts.mono ? t("Theme auswählen + Schrift „{font}“ für Editor und Terminal", { font: fonts.mono }) : t("Theme auswählen (Schrift bleibt)")}</small></span>
-              <button type="button" className="ghost" onClick={() => copy(vsSettings)}>{t("Kopieren")}</button>
-            </li>
-            <li>
-              <span><b>{t("Farbschema als JSON")}</b><small>{t("nur das VS-Code-Farbschema – für eigene Erweiterungen")}</small></span>
-              <button type="button" className="ghost" onClick={() => copy(JSON.stringify(vscodeTheme(themeName, settings, pal), null, 2))}>{t("Kopieren")}</button>
-              <button type="button" className="ghost" onClick={() => saveFile(`${themeName}.vscode-theme.json`, JSON.stringify(vscodeTheme(themeName, settings, pal), null, 2) + "\n")}>{t("Speichern")}</button>
-            </li>
+            <FileRow label="settings.json" hint={fonts.mono ? t("Theme auswählen + Schrift „{font}“ für Editor und Terminal", { font: fonts.mono }) : t("Theme auswählen (Schrift bleibt)")}
+              filename="settings.json" text={() => vsSettings} copy={copy} />
+            <FileRow label={t("Farbschema als JSON")} hint={t("nur das VS-Code-Farbschema – für eigene Erweiterungen")}
+              filename={`${themeName}.vscode-theme.json`} text={() => JSON.stringify(vscodeTheme(themeName, settings, pal), null, 2) + "\n"} copy={copy} save={saveFile} />
           </ul>
 
         </section>}
@@ -104,36 +100,16 @@ export function ExportPane({ s }: { s: Studio }) {
           <ul className="files">
             {!count && <li><span>{t('Für diese Auswahl sind keine Dateien sichtbar.')}</span><button type="button" className="ghost" onClick={() => setShowVis(true)}>{t('Ansicht anpassen')}</button></li>}
             {listed.map((f) => (
-              <li key={f.id}>
-                <span><b>{t(f.label)}</b><small>{t(f.hint, f.vars)}</small></span>
-                <button type="button" className="ghost" onClick={() => copy(f.text)}>{t("Kopieren")}</button>
-                <button type="button" className="ghost" onClick={() => saveFile(f.filename, f.text)}>{t("Speichern")}</button>
-              </li>
+              <FileRow key={f.id} label={t(f.label)} hint={t(f.hint, f.vars)} filename={f.filename} text={() => f.text} copy={copy} save={saveFile} />
             ))}
-            {showP10k && (
-              <li>
-                <span><b>{t("Prompt: powerlevel10k")}</b><small>{t("nach ~/.config/theme-studio/p10k.zsh – deine .zshrc lädt sie nach ~/.p10k.zsh")}</small></span>
-                <button type="button" className="ghost" onClick={() => copy(p10kOverlay(prompt))}>{t("Kopieren")}</button>
-                <button type="button" className="ghost" onClick={() => saveFile("p10k.zsh", p10kOverlay(prompt))}>{t("Speichern")}</button>
-              </li>
-            )}
-            {showOmp && (
-              <li>
-                <span><b>{t("Prompt: oh-my-posh")}</b><small>{t("für jede Shell (PowerShell, bash, zsh, fish) – Farben als Platzhalter")}</small></span>
-                <button type="button" className="ghost" onClick={() => copy(ompTemplate(prompt))}>{t("Kopieren")}</button>
-                <button type="button" className="ghost" onClick={() => saveFile("ohmyposh.studio.json", ompTemplate(prompt))}>{t("Speichern")}</button>
-              </li>
-            )}
-            {showTemplates && templates.map((tpl) => {
-              const out = () => renderTemplate(tpl.text, settings, image?.name, fonts);
-              return (
-                <li key={tpl.id}>
-                  <span><b>{tpl.name}</b><small>{t("aus deiner Vorlage (Platzhalter für Farben und Schriften)")}</small></span>
-                  <button type="button" className="ghost" onClick={() => copy(out())}>{t("Kopieren")}</button>
-                  <button type="button" className="ghost" onClick={() => saveFile(tpl.output, out())}>{t("Speichern")}</button>
-                </li>
-              );
-            })}
+            {showP10k && <FileRow label={t("Prompt: powerlevel10k")} hint={t("nach ~/.config/theme-studio/p10k.zsh – deine .zshrc lädt sie nach ~/.p10k.zsh")}
+              filename="p10k.zsh" text={() => p10kOverlay(prompt)} copy={copy} save={saveFile} />}
+            {showOmp && <FileRow label={t("Prompt: oh-my-posh")} hint={t("für jede Shell (PowerShell, bash, zsh, fish) – Farben als Platzhalter")}
+              filename="ohmyposh.studio.json" text={() => ompTemplate(prompt)} copy={copy} save={saveFile} />}
+            {showTemplates && templates.map((tpl) => (
+              <FileRow key={tpl.id} label={tpl.name} hint={t("aus deiner Vorlage (Platzhalter für Farben und Schriften)")}
+                filename={tpl.output} text={() => renderTemplate(tpl.text, settings, image?.name, fonts)} copy={copy} save={saveFile} />
+            ))}
             {more.length > 0 && <li className="more-formats">
               <span>{t(more.length === 1 ? '1 weiteres Format ausgeblendet: {names}' : '{n} weitere Formate ausgeblendet: {names}', { n: more.length, names: more.slice(0, 5).map(f => t(f.label)).join(', ') + (more.length > 5 ? ' …' : '') })}</span>
               <button type="button" className="ghost" onClick={showMore}>{t('Einblenden')}</button>

@@ -162,6 +162,9 @@ Standardmäßig ist eine kompakte Auswahl sichtbar. Unter der Dateiliste steht, 
 sind – **Einblenden** zeigt sie mit einem Klick; genauer wählst du über **Ansicht anpassen**. Die Desktop-App
 speichert in den Exportordner (⚙ Einstellungen), der Browser in die Downloads.
 
+Der **Augen**-Knopf neben einer Datei zeigt ihren Inhalt, bevor du sie kopierst oder speicherst – mit einem kleinen
+Farbfeld neben jedem Hexwert, damit du auf einen Blick siehst, welche Farbe wo landet.
+
 ## Datenschutz und offline
 
 Theme Studio hat kein Konto und sendet keine Nutzungsdaten. Bilder, Themes und die Sammlung bleiben auf deinem Gerät.

@@ -156,6 +156,9 @@ pywal `colors.json`, Xresources, CSS variables, and your own templates with plac
 below the file list the app names the hidden formats – **Show** reveals them in one click, **Customize view**
 chooses in detail. The desktop app saves into the export folder (⚙ Settings), the browser into Downloads.
 
+The **eye** button next to a file shows its contents before you copy or save it – with a small color swatch next
+to every hex value, so you can see at a glance which color ends up where.
+
 ## Privacy and offline use
 
 Theme Studio has no account and sends no usage data. Images, themes and the collection stay on your device.

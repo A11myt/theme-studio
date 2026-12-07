@@ -8,6 +8,8 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Export: the eye button next to each file shows its contents before copying or saving, with a color swatch next
+  to every hex value (also for VS Code settings, prompts and your own templates).
 - Collection: the empty Collection (no saved themes yet) now offers “Build a new theme” and “Import theme
   file …” buttons and mentions that a received theme link can simply be pasted.
 - Collection: with only 1–3 saved themes a tip card fills the empty space – how to share a theme by link,

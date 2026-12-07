@@ -195,6 +195,17 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   const kittyDl = page.waitForEvent("download");
   await kitty.getByRole("button", { name: "Speichern" }).click();
   expect((await kittyDl).suggestedFilename()).toMatch(/\.kitty\.conf$/);
+  // Inhalt vor dem Speichern ansehen: aufklappen, Farbfelder an den Hexwerten, wieder zuklappen
+  const peek = kitty.getByRole("button", { name: /kitty\.conf: Inhalt ansehen/ });
+  await peek.click();
+  const region = page.getByRole("region", { name: /Inhalt von .*kitty\.conf/ });
+  await expect(region).toBeVisible();
+  await expect(region).toContainText("background");
+  expect(await region.locator(".hex i").count()).toBeGreaterThan(10);
+  await region.scrollIntoViewIfNeeded();
+  await shot(page, "08d-export-ansehen");
+  await kitty.getByRole("button", { name: /Inhalt ausblenden/ }).click();
+  await expect(region).toHaveCount(0);
   // Ausgeblendete Formate sind unter der Liste genannt und mit einem Klick da
   const more = page.locator(".files-card .more-formats");
   await expect(more).toContainText(/weitere Formate ausgeblendet: .*foot/);
