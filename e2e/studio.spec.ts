@@ -230,6 +230,21 @@ test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   void errors;
 });
 
+test("Leere Sammlung bietet „Neues Theme bauen“ und den Import an", async ({ page, errors }) => {
+  await page.getByRole("tab", { name: /Sammlung/ }).click();
+  const empty = page.locator(".empty-state");
+  await expect(empty).toContainText("Noch keine Themes gespeichert");
+  await expect(empty).toContainText("Geteilten Link bekommen?");
+  await shot(page, "08b-sammlung-leer");
+  // Import öffnet die Dateiauswahl
+  const chooser = page.waitForEvent("filechooser");
+  await empty.getByRole("button", { name: "Theme-Datei importieren …" }).click();
+  await chooser;
+  await empty.getByRole("button", { name: "Neues Theme bauen" }).click();
+  await expect(page.getByRole("tab", { name: /Farbe/ })).toHaveAttribute("aria-selected", "true");
+  void errors;
+});
+
 test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await loadSample(page);
   await page.locator("header").getByRole("button", { name: "Speichern" }).click();
