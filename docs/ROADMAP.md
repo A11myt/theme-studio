@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideen und Prioritäten für Theme Studio – Stand 2026-12-06 (Version 0.5.5). Keine Zusagen; Jason entscheidet.
+Ideen und Prioritäten für Theme Studio – Stand 2026-12-07 (Version 0.5.5). Keine Zusagen; Jason entscheidet.
 Ausrichtung laut Dashboard: **Design/UX, Doku und Vertrieb** sollen wachsen, Produktumfang, Qualität und Pipeline
 eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.md`](../TODO-Jason.md).
 
@@ -15,6 +15,8 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 | 5 | **Leere Zustände/Onboarding** feinschleifen (erster Start ohne Bild) | Design/UX | erster Eindruck; Start-Screenshot zeigt viel Fläche ohne Erklärung | erledigt: 3-Schritte-Anleitung + Beispielbild (lokal erzeugt) |
 | 6 | **Handbuch auf Deutsch** | Doku | README und Landingpage gibt es zweisprachig, das Handbuch war nur englisch | erledigt (2026-12-06): `docs/USER-GUIDE.de.md`, verlinkt aus README.de und der deutschen Landingpage |
 | 7 | **Ausgeblendete Export-Formate auffindbar** | Design/UX | 16 Formate (u. a. rofi, mako, dunst, btop) waren nur über „Ansicht anpassen“ zu finden | erledigt (2026-12-06): Hinweis unter der Dateiliste + „Einblenden“ |
+| 8 | **Leere Sammlung mit Aktionen** | Design/UX | Erster Besuch der Sammlung zeigte nur Text | erledigt (2026-12-07): „Neues Theme bauen“, „Theme-Datei importieren …“, Hinweis aufs Einfügen geteilter Links |
+| 9 | **Doku-Links geprüft** | Doku | Anker im Handbuch (de/en) gingen nach Übersetzungen leicht kaputt | erledigt (2026-12-07): `test/docs.test.ts` prüft relative Links und #Anker (GitHub-Slugs) in README, CONTRIBUTING, CHANGELOG und `docs/` |
 
 ## Danach
 
