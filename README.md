@@ -32,6 +32,9 @@ Step by step: **[User guide](docs/USER-GUIDE.md)** (quick start, Windows, Linux 
   to find wallpapers that match your theme
 - **Colors**: the image's source colors or your own; **9 variants** (tonal-spot, vibrant, expressive …) as live
   mini desktops; fine-tune hue and chroma or override single roles; WCAG readability check
+- **Light + dark as a pair**: one theme for both modes – VS Code, Windows Terminal, kitty, Ghostty, WezTerm and
+  CSS get both versions and switch with the system, everything else uses the default
+  ([user guide](docs/USER-GUIDE.md#light--dark-as-a-pair))
 - **Fonts**: UI, mono and accent font with sizes; **Nerd Fonts** straight from GitHub (only 8 files per font)
 - **Prompt wizard** (like `p10k configure`): lean / classic / rainbow / pure, lines, frame, separators, icons,
   prompt char, right side, transient prompt. Detects your shells – PowerShell 5.1/7, Git Bash, bash, zsh, fish –
@@ -55,7 +58,7 @@ Step by step: **[User guide](docs/USER-GUIDE.md)** (quick start, Windows, Linux 
   templates (`{{colors.<role>.<variant>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Collection** with favorites, search and sorting; undo/redo; random theme
 - **Share and take along**: link, ready-made post text (plain/Markdown), theme card as PNG and theme file;
-  several themes (e.g. light + dark) as one link; shared links arrive with a bar to save them or go back;
+  several themes as one link, a theme as a light + dark pair; shared links arrive with a bar to save them or go back;
   **back up & restore** the whole collection as a ZIP, merged without duplicates
   ([user guide](docs/USER-GUIDE.md#share-and-take-along))
 - **Accessible**: full keyboard support, focus handling in dialogs, labelled controls, WCAG contrasts,

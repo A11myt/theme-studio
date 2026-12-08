@@ -14,9 +14,16 @@ you bump the version.
   and the 16 terminal colors – copy or download. Drawn locally, nothing is uploaded.
 - Shared links now arrive with a bar: *Save to collection*, *Find a matching wallpaper* and – when pasted over
   your own theme – *Back to my theme*, which restores what you had open.
-- Share several themes at once: Collection › ⋯ › Share several …, or *Share as a pair with the light/dark version*
-  in the share dialog. One link (compressed, `#ts=`), one post text and one file for all; on arrival you click
-  through them and *Save all* (duplicates skipped).
+- Light + dark as a pair (Color › *Light + dark as a pair – follows the system*): one theme carries both modes.
+  VS Code (two themes in the `.vsix` + `window.autoDetectColorScheme`), Windows Terminal (`colorScheme: {light,
+  dark}`), Ghostty (`theme = light:…,dark:…`), kitty 0.38+ (`light-/dark-theme.auto.conf`), WezTerm (Lua snippet)
+  and CSS variables (`prefers-color-scheme`, `.dark/.light`) switch with the system; other formats use the default
+  mode. Apply on Windows leaves the Windows light/dark switch alone; built-in Linux apply and `install.sh` write the
+  kitty/Ghostty files for both modes. Preview shows both halves side by side, Collection cards are split
+  diagonally, the theme card image shows two terminals, and the share dialog can share any theme as a pair.
+  Overrides apply to the default mode only.
+- Share several themes at once: Collection › ⋯ › Share several …. One link (compressed, `#ts=`), one post text
+  and one file for all; on arrival you click through them and *Save all* (duplicates skipped).
 - Back up & restore the collection (Collection › ⋯, or Settings): one ZIP with all themes and optionally the
   wallpapers; restoring merges – existing themes stay, duplicates are skipped, nothing is overwritten.
 - Export: **All as ZIP** saves every file of the current selection (hidden formats too, plus the VS Code

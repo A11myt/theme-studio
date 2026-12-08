@@ -32,6 +32,9 @@ Schritt für Schritt: **[Handbuch](docs/USER-GUIDE.de.md)** (Schnellstart, Windo
   passend zum Theme
 - **Farben**: Ausgangsfarben des Bildes oder eigene; **9 Varianten** (tonal-spot, vibrant, expressive …) als
   Live-Mini-Desktops; Farbton und Buntheit verschieben oder einzelne Rollen überschreiben; Lesbarkeits-Ampel (WCAG)
+- **Hell + dunkel als Paar**: ein Theme für beide Modi – VS Code, Windows Terminal, kitty, Ghostty, WezTerm und
+  CSS bekommen beide Fassungen und wechseln mit dem System, alles andere nutzt den Standard
+  ([Handbuch](docs/USER-GUIDE.de.md#hell--dunkel-als-paar))
 - **Schriften**: Oberfläche, Mono und Akzent mit Größen; **Nerd Fonts** direkt von GitHub (nur 8 Dateien je Schrift)
 - **Prompt-Assistent** (wie `p10k configure`): lean / classic / rainbow / pure, Zeilen, Rahmen, Trenner, Symbole,
   Prompt-Zeichen, rechte Seite, zusammenfalten. Erkennt deine Shells – PowerShell 5.1/7, Git Bash, bash, zsh,
@@ -55,7 +58,7 @@ Schritt für Schritt: **[Handbuch](docs/USER-GUIDE.de.md)** (Schnellstart, Windo
   CSS-Variablen und eigene Vorlagen (`{{colors.<rolle>.<variante>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
 - **Sammlung** mit Favoriten, Suche und Sortierung; Rückgängig/Wiederholen; Zufall
 - **Teilen und mitnehmen**: Link, fertiger Post-Text (schlicht/Markdown), Theme-Karte als PNG und Theme-Datei;
-  mehrere Themes (z. B. hell + dunkel) als ein Link; geteilte Links kommen mit einer Leiste zum Speichern oder
+  mehrere Themes als ein Link, ein Theme als Hell-/Dunkel-Paar; geteilte Links kommen mit einer Leiste zum Speichern oder
   Zurückgehen an; die ganze Sammlung als ZIP **sichern & wiederherstellen**, ohne Duplikate zusammengeführt
   ([Handbuch](docs/USER-GUIDE.de.md#teilen-und-mitnehmen))
 - **Barrierefrei**: komplett per Tastatur, Fokus in Dialogen, beschriftete Bedienelemente, WCAG-Kontraste,
