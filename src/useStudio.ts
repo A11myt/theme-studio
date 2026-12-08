@@ -25,6 +25,12 @@ export const TAB_IDS: Tab[] = ["farbe", "schrift", "terminal", "vorschau", "expo
 
 
 /** Zustand und Aktionen des Studios – die Bereiche (src/panes) und App.tsx lesen daraus. */
+/** Gerade über einen Link angekommenes Theme; „before“ = das vorher offene (nur beim Einfügen, nicht beim Seitenstart). */
+export interface SharedArrival {
+  name: string;
+  before?: { settings: ThemeSettings; fonts: Fonts; name: string; imageId?: string };
+}
+
 export function useStudio() {
   const [images, setImages] = useState<StoredImage[]>([]);
   const [themes, setThemes] = useState<StoredTheme[]>([]);
@@ -263,21 +269,37 @@ export function useStudio() {
     setTemplates((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Geteiltes Theme übernehmen (Link aus der Adresse oder eingefügt)
-  const openShared = (text: string) => {
+  // Geteiltes Theme übernehmen (Link aus der Adresse oder eingefügt). Beim Einfügen merken wir uns das offene Theme,
+  // damit die Ankunftsleiste „Zurück zu meinem Theme“ anbieten kann.
+  const [arrival, setArrival] = useState<SharedArrival | null>(null);
+  const live = useRef({ settings, fonts, name, imageId });
+  live.current = { settings, fonts, name, imageId };
+  const openShared = (text: string, keepCurrent = false) => {
     try {
       const t = readShareLink(text);
       if (!t) return false;
+      const before = keepCurrent ? { ...live.current } : undefined;
       setSettings(t.settings);
       if (t.fonts) setFonts(t.fonts);
       setName(t.name);
       setImageId(undefined);
       setTab("farbe");
-      flash(tr("Geteiltes Theme „{name}“ geöffnet", { name: t.name }), 3000);
+      setArrival({ name: t.name, before });
     } catch (e) {
       flash(tr("Link ungültig: {e}", { e: errText(e) }), 5000);
     }
     return true;
+  };
+  const backFromShared = () => {
+    const b = arrival?.before;
+    if (b) {
+      setSettings(b.settings);
+      setFonts(b.fonts);
+      setName(b.name);
+      setImageId(b.imageId);
+      flash(tr("Wieder bei „{name}“", { name: b.name || tr("deinem Theme") }));
+    }
+    setArrival(null);
   };
   useEffect(() => {
     if (location.hash.startsWith("#t=")) {
@@ -288,7 +310,7 @@ export function useStudio() {
     const paste = (e: ClipboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const text = e.clipboardData?.getData("text") ?? "";
-      if (text.includes("#t=") && openShared(text)) e.preventDefault();
+      if (text.includes("#t=") && openShared(text, true)) e.preventDefault();
     };
     window.addEventListener("paste", paste);
     return () => window.removeEventListener("paste", paste);
@@ -432,6 +454,9 @@ export function useStudio() {
     deleteTemplate,
     copy,
     shareTheme,
+    arrival,
+    setArrival,
+    backFromShared,
     share,
     setShare,
     copyWith,

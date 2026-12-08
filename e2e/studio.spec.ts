@@ -346,9 +346,32 @@ test("Teilen: Link, Text für einen Post und Theme-Datei; der Link öffnet das T
   const before = await accent(page);
   const fresh = await context.newPage();
   await fresh.goto(link.replace(/^https?:\/\/[^/]+/, ""));
-  await expect(fresh.locator(".toast")).toContainText("Geteiltes Theme „sample“ geöffnet");
+  const banner = fresh.getByRole("status", { name: "Geteiltes Theme" });
+  await expect(banner).toContainText("Geteiltes Theme „sample“ geöffnet.");
   await expect.poll(() => accent(fresh)).toBe(before);
+  // frisch geöffnet: kein „Zurück“ (es gab vorher nichts), speichern führt in die Sammlung
+  await expect(banner.getByRole("button", { name: "Zurück zu meinem Theme" })).toHaveCount(0);
+  await shot(fresh, "15-geteilt-angekommen");
+  await banner.getByRole("button", { name: "In Sammlung speichern" }).click();
+  await expect(banner).toContainText("schon in deiner Sammlung");
+  await expect(fresh.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
+  await banner.getByRole("button", { name: "Hinweis schließen" }).click();
+  await expect(banner).toBeHidden();
   await fresh.close();
+  // Link einfügen, während ein anderes Theme offen ist → „Zurück zu meinem Theme“ stellt es wieder her
+  await page.getByRole("button", { name: "Hell", exact: true }).click();
+  const mine = await accent(page);
+  await page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", text);
+    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data }));
+  }, link);
+  const pasted = page.getByRole("status", { name: "Geteiltes Theme" });
+  await expect(pasted).toBeVisible();
+  await expect.poll(() => accent(page)).toBe(before);
+  await pasted.getByRole("button", { name: "Zurück zu meinem Theme" }).click();
+  await expect(pasted).toBeHidden();
+  await expect.poll(() => accent(page)).toBe(mine);
   void errors;
 });
 

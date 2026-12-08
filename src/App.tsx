@@ -5,13 +5,14 @@ import { WindowsApply } from "./components/WindowsApply";
 import { Library } from "./components/Library";
 import { PromptWizard } from "./components/PromptWizard";
 import { UpdateBanner } from "./components/UpdateBanner";
+import { SharedBanner } from "./components/SharedBanner";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { MoreMenu } from "./components/MoreMenu";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { ShareDialog } from "./components/ShareDialog";
 import { FirstRun } from "./components/FirstRun";
 import { Wallhaven } from "./components/Wallhaven";
-import { isTauri } from "./lib/platform";
+import { hasWallhaven, isTauri } from "./lib/platform";
 import { storeSettings } from "./lib/settings";
 import { SammlungPane } from "./panes/SammlungPane";
 import { FarbePane } from "./panes/FarbePane";
@@ -29,7 +30,7 @@ const areaIcons = { farbe: Palette, schrift: Type, terminal: SquareTerminal, vor
 export function App() {
   const lang = useLang();          // Sprachwechsel → alles neu zeichnen
   const s = useStudio();
-  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, saveBinary, libOpen, setLibOpen, systemChoice, setSystemChoice, detected, system } = s;
+  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, saveBinary, arrival, setArrival, backFromShared, libOpen, setLibOpen, systemChoice, setSystemChoice, detected, system } = s;
   const keys = shortcuts();
 
   useBackground({ themes, lang, windows: system === "windows", fonts, prompt, flash });
@@ -92,6 +93,9 @@ export function App() {
 
       <main className="main" id="bereich" tabIndex={-1} role="tabpanel" aria-labelledby={`tab-${tab}`}>
         <UpdateBanner />
+        {arrival && <SharedBanner arrival={arrival} settings={settings} themes={themes} onSave={() => void saveTheme()}
+          onWallpaper={hasWallhaven ? () => setWallhaven({ color: effSource }) : undefined}
+          onBack={backFromShared} onClose={() => setArrival(null)} />}
         {tab === "sammlung" && <SammlungPane s={s} />}
         {tab === "farbe" && <FarbePane s={s} />}
         {tab === "schrift" && <SchriftPane s={s} />}

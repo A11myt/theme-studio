@@ -1083,3 +1083,8 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
 @media (max-width: 520px) { .share-colors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .share-card { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); aspect-ratio: 1200 / 630; }
 .share-card.square { aspect-ratio: 1; width: min(100%, 360px); justify-self: center; }
+
+/* Ankunft eines geteilten Themes */
+.shared-banner { flex: none; flex-wrap: wrap; margin-bottom: 4px; }
+.shared-text { flex: 1 1 320px; min-width: 0; line-height: 1.45; }
+.shared-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
