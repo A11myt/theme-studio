@@ -25,3 +25,7 @@ export function pairPalettes(s: ThemeSettings): Record<Mode, Palette> {
 
 /** Modi, für die ein Export Dateien braucht: nur der gewählte – oder beide, Standard zuerst. */
 export const modesOf = (s: Pick<ThemeSettings, "mode" | "pair">): Mode[] => (s.pair ? [s.mode, otherMode(s.mode)] : [s.mode]);
+
+/** Name einer Hälfte in Programmen (VS Code, Windows Terminal, WezTerm …) – bewusst nicht übersetzt,
+ *  damit Einstellungen auf jedem Rechner gleich heißen. */
+export const pairName = (name: string, m: Mode): string => `${name} ${m === "dark" ? "Dark" : "Light"}`;

@@ -434,7 +434,7 @@ export function useStudio() {
     update({ overrides: Object.fromEntries(Object.entries({ ...settings.overrides, [role]: hex }).filter(([, v]) => v)) });
   const cmds = commands(settings, fonts);
   const files = exportsFor(themeName, settings, image?.name, fonts);
-  const vsSettings = JSON.stringify(vscodeSettings(themeName, fonts), null, 2);
+  const vsSettings = JSON.stringify(vscodeSettings(themeName, fonts, settings), null, 2);
 
   // Tastenkürzel (nicht beim Tippen): Strg+Z/Strg+Y, Strg+S speichern, 1–9 Variante, D/H Modus, Z Zufall, ? Übersicht
   // (Liste für Nutzer: components/ShortcutsDialog.tsx – bei Änderungen mitpflegen)

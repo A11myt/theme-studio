@@ -22,9 +22,9 @@ export function ExportPane({ s }: { s: Studio }) {
   const visible = (id: string) => !(app.hiddenExports ?? compactHidden).includes(id);
   const filter = group === hidden ? 'alle' : group;
   const inFilter = (f: { group: string }) => f.group !== hidden && (filter === 'alle' || filter === f.group);
-  const listed = files.filter(f => visible(f.id) && inFilter(f));
-  const more = files.filter(f => !visible(f.id) && inFilter(f));   // ausgeblendete Formate dieser Auswahl – sonst findet man rofi & Co. nie
-  const showMore = () => { const ids = new Set(more.map(f => f.id)); const next = { ...app, hiddenExports: (app.hiddenExports ?? compactHidden).filter(id => !ids.has(id)) }; s.setApp(next); storeSettings(next); };
+  const listed = files.filter(f => visible(f.of ?? f.id) && inFilter(f));
+  const more = files.filter(f => !visible(f.of ?? f.id) && inFilter(f));   // ausgeblendete Formate dieser Auswahl – sonst findet man rofi & Co. nie
+  const showMore = () => { const ids = new Set(more.map(f => f.of ?? f.id)); const next = { ...app, hiddenExports: (app.hiddenExports ?? compactHidden).filter(id => !ids.has(id)) }; s.setApp(next); storeSettings(next); };
   const showP10k = visible('prompts') && prompt.enabled && hidden !== 'linux' && (filter === 'alle' || filter === 'linux');
   const showOmp = visible('prompts') && prompt.enabled && filter !== 'linux';
   const showTemplates = visible('templates') && (filter === 'alle' || filter === 'linux');
@@ -119,6 +119,9 @@ export function ExportPane({ s }: { s: Studio }) {
               <FileArchive size={15} aria-hidden="true" />{t("Alles als ZIP")}
             </button>
           </div>
+            {settings.pair && <p className="pair-note" role="note">
+              <b>{t("hell + dunkel")}</b>{" "}{t("VS Code, Windows Terminal, kitty, Ghostty, WezTerm und CSS bekommen beide Fassungen und wechseln mit dem System. Alle anderen Formate nutzen den Standard ({mode}).", { mode: settings.mode === "dark" ? t("dunkel") : t("hell") })}
+            </p>}
           <ul className="files">
             {!count && <li><span>{t('Für diese Auswahl sind keine Dateien sichtbar.')}</span><button type="button" className="ghost" onClick={() => setShowVis(true)}>{t('Ansicht anpassen')}</button></li>}
             {listed.map((f) => (

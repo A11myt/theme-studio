@@ -1117,3 +1117,5 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
 .pair-dots { display: inline-flex; gap: 3px; }
 .pair-dots i { width: 12px; height: 12px; border-radius: 50%; }
 .field-note { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.pair-note { margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: var(--panel-2, #8881); font-size: .85rem; color: var(--muted); line-height: 1.45; }
+.pair-note b { color: var(--fg); }

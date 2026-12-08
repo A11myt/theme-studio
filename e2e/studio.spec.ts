@@ -161,6 +161,19 @@ test("Hell + dunkel als Paar: beide Hälften im Bereich Farbe, Vorschau nebenein
   if (await tabs.isVisible()) await tabs.getByRole("tab", { name: "Desktop" }).click();
   await expect(page.getByRole("checkbox", { name: "Hell und dunkel nebeneinander" })).toBeChecked();
   await expect(page.locator(".stage-title")).toContainText("hell + dunkel");
+
+  // Export: Hinweis + Dateien mit Umschaltung (kitty-Autodateien, Windows Terminal mit beiden Schemata)
+  await page.getByRole("tab", { name: /Export/ }).click();
+  await expect(page.locator(".pair-note")).toContainText("wechseln mit dem System");
+  await expect(page.locator(".export-pane .summary")).toContainText("hell + dunkel");
+  const files = page.locator(".files > li");
+  await expect(files.filter({ hasText: "Windows Terminal (hell + dunkel)" })).toBeVisible();
+  await page.getByRole("group", { name: "Dateien filtern" }).getByRole("button", { name: "Linux" }).click();
+  await expect(files.filter({ hasText: "kitty: dunkel (automatisch)" })).toBeVisible();
+  const dl = page.waitForEvent("download");
+  await files.filter({ hasText: "kitty: hell (automatisch)" }).getByRole("button", { name: "Speichern" }).click();
+  expect((await dl).suggestedFilename()).toBe("light-theme.auto.conf");
+  await shot(page, "08e-export-paar");
   void errors;
 });
 

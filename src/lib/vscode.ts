@@ -1,9 +1,10 @@
 // VS-Code-Theme aus der Palette: Oberfläche wie deine matugen-Vorlage (vscode-colors.json),
 // dazu Syntax-Farben – verpackt als installierbare Erweiterung (.vsix) oder als settings.json-Auszug.
 import { strToU8, zipSync } from "fflate";
-import type { Palette, ThemeSettings } from "./color";
+import { palette, type Palette, type ThemeSettings } from "./color";
 import type { Fonts } from "./fonts";
 import { renderTemplate } from "./exporters";
+import { inMode, modesOf, pairName } from "./modes";
 import TEMPLATE from "./vscode-colors.template.json?raw";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme";
@@ -49,11 +50,17 @@ export function vscodeTheme(name: string, t: ThemeSettings, c: Palette) {
   };
 }
 
-/** settings.json-Auszug: Theme auswählen + Schriften (wie fontgen: editor/terminal = mono). */
-export function vscodeSettings(name: string, f: Fonts) {
+/** settings.json-Auszug: Theme auswählen + Schriften (wie fontgen: editor/terminal = mono).
+ *  Paar: VS Code wechselt selbst mit dem System (window.autoDetectColorScheme). */
+export function vscodeSettings(name: string, f: Fonts, t?: ThemeSettings) {
   const px = Math.round((f.monoSize * 4) / 3);
   return {
-    "workbench.colorTheme": name,
+    "workbench.colorTheme": t?.pair ? pairName(name, t.mode) : name,
+    ...(t?.pair ? {
+      "window.autoDetectColorScheme": true,
+      "workbench.preferredDarkColorTheme": pairName(name, "dark"),
+      "workbench.preferredLightColorTheme": pairName(name, "light"),
+    } : {}),
     ...(f.mono ? {
       "editor.fontFamily": `'${f.mono}', monospace`,
       "editor.fontSize": px,
@@ -63,15 +70,26 @@ export function vscodeSettings(name: string, f: Fonts) {
   };
 }
 
+/** Themes, die die Erweiterung mitbringt: eins – oder bei Paaren beide (Standard zuerst). */
+export function vscodeThemes(name: string, t: ThemeSettings, c: Palette) {
+  if (!t.pair) return [{ label: name, mode: t.mode, file: "theme.json", theme: vscodeTheme(name, t, c) }];
+  return modesOf(t).map((m) => {
+    const tm = inMode(t, m);
+    const label = pairName(name, m);
+    return { label, mode: m, file: `theme-${m}.json`, theme: vscodeTheme(label, tm, m === t.mode ? c : palette(tm)) };
+  });
+}
+
 /** Installierbare Erweiterung: `code --install-extension <datei>.vsix` (oder in VS Code: Erweiterungen → … → Aus VSIX installieren). */
 export function vscodeVsix(name: string, t: ThemeSettings, c: Palette): { filename: string; bytes: Uint8Array } {
   const id = `studio-${slug(name)}`;
   const version = "1.0.0";
+  const themes = vscodeThemes(name, t, c);
   const esc = (s: string) => s.replace(/[<>&"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[ch]!);
   const pkg = {
-    name: id, displayName: `${name} (Theme Studio)`, description: `${t.scheme}, ${t.mode} – aus Theme Studio`,
+    name: id, displayName: `${name} (Theme Studio)`, description: `${t.scheme}, ${t.pair ? "light + dark" : t.mode} – aus Theme Studio`,
     version, publisher: "theme-studio", engines: { vscode: "^1.70.0" }, categories: ["Themes"],
-    contributes: { themes: [{ label: name, uiTheme: t.mode === "dark" ? "vs-dark" : "vs", path: "./themes/theme.json" }] },
+    contributes: { themes: themes.map((x) => ({ label: x.label, uiTheme: x.mode === "dark" ? "vs-dark" : "vs", path: `./themes/${x.file}` })) },
   };
   const manifest = `<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
@@ -100,7 +118,7 @@ export function vscodeVsix(name: string, t: ThemeSettings, c: Palette): { filena
     "[Content_Types].xml": strToU8(types),
     "extension.vsixmanifest": strToU8(manifest),
     "extension/package.json": strToU8(JSON.stringify(pkg, null, 2)),
-    "extension/themes/theme.json": strToU8(JSON.stringify(vscodeTheme(name, t, c), null, 2)),
+    ...Object.fromEntries(themes.map((x) => [`extension/themes/${x.file}`, strToU8(JSON.stringify(x.theme, null, 2))])),
   });
   return { filename: `${id}-${version}.vsix`, bytes };
 }

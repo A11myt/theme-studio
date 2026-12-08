@@ -106,3 +106,12 @@ export function weztermToml(name: string, c: Palette, t: ThemeSettings): string 
     `\n[colors.tab_bar]\nbackground = "${c.surface_container_low}"\n` +
     `\n[metadata]\nname = ${q(name)}\nauthor = "Theme Studio"\n`;
 }
+
+/** Ghostty-Paar: Hauptdatei wählt per `theme = light:…,dark:…` eine der beiden Dateien in ~/.config/ghostty/themes/. */
+export function ghosttyPairConf(name: string, t: ThemeSettings, f?: Fonts): string {
+  const lines = ["theme = light:theme-studio-light,dark:theme-studio-dark"];
+  if (f?.mono) lines.push(`font-family = ${q(f.mono)}`, `font-size = ${f.monoSize}`);
+  return `# ${name.replace(/\s+/g, " ")} – Theme Studio (${t.scheme}, light + dark)\n` +
+    "# in ~/.config/ghostty/config: config-file = theme-studio – die Farben liegen in themes/theme-studio-light und -dark\n" +
+    lines.join("\n") + "\n";
+}
