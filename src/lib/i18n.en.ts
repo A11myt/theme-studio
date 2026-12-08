@@ -787,4 +787,5 @@ export const EN: Record<string, string> = {
   "nach ~/.config/wezterm/colors/": "to ~/.config/wezterm/colors/",
   "„schemes“ und „profiles.defaults.colorScheme“ in settings.json übernehmen – wechselt mit dem Windows-Modus": "copy “schemes” and “profiles.defaults.colorScheme” into settings.json – switches with the Windows mode",
   "VS Code, Windows Terminal, kitty, Ghostty, WezTerm und CSS bekommen beide Fassungen und wechseln mit dem System. Alle anderen Formate nutzen den Standard ({mode}).": "VS Code, Windows Terminal, kitty, Ghostty, WezTerm and CSS get both versions and switch with the system. All other formats use the default ({mode}).",
+  "hell/dunkel wie in Windows eingestellt": "light/dark as set in Windows",
 };

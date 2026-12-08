@@ -13,6 +13,7 @@ import OMP_DEFAULT from "./ohmyposh-default.json?raw";
 import { CSS_BEGIN, CSS_END, FF_PREF_LINE, firefoxCss, firefoxProfiles, OBSIDIAN_SNIPPET, obsidianCss, obsidianVaults, upsertMarked } from "../apps";
 import { chosenShells, detectShells, effectivePolicy, initLines, promptDir, writeShells } from "../shells";
 import { t as tr } from "../i18n";
+import { inMode, modeLabel, modesOf, pairName } from "../modes";
 
 export type TargetId = "windows" | "terminal" | "vscode" | "ohmyposh" | "komorebi" | "obsidian" | "firefox" | "autostart" | "hotkeys";
 export type Status = "ok" | "warn" | "skipped" | "error";
@@ -57,6 +58,13 @@ export const LABELS: Record<TargetId, string> = {
 };
 
 export const SCHEME_NAME = "Theme Studio";
+/** Alle Schema-Namen, die Theme Studio in Windows Terminal anlegt (einzeln bzw. hell + dunkel als Paar). */
+export const OUR_SCHEMES = [SCHEME_NAME, pairName(SCHEME_NAME, "light"), pairName(SCHEME_NAME, "dark")];
+/** colorScheme stammt von uns – als Name oder als {light, dark}-Paar. */
+export const ourColorScheme = (v: unknown): boolean => typeof v === "string" ? OUR_SCHEMES.includes(v)
+  : !!v && typeof v === "object" && Object.values(v as Record<string, unknown>).every((x) => typeof x === "string" && OUR_SCHEMES.includes(x));
+/** Paar unter Windows: VS Code schaltet zwischen diesen eingebauten Themes um, unsere Farben hängen an ihnen. */
+export const VSCODE_BASE = { dark: "Default Dark Modern", light: "Default Light Modern" } as const;
 export const MARK_BEGIN_JSON = "  // >>> theme-studio (wird beim Anwenden ersetzt)";
 export const MARK_END_JSON = "  // <<< theme-studio";
 const MARK_BEGIN_PS = "# >>> theme-studio (wird beim Anwenden ersetzt)";
@@ -176,11 +184,13 @@ export function registryValues(s: ThemeSettings, titlebars: boolean): RegSet[] {
   const [r, g, bl] = rgb(acc[3]);
   const colorization = ((0xc4 << 24) | (r << 16) | (g << 8) | bl) >>> 0;
   const light = s.mode === "light" ? 1 : 0;
+  // Paar: Hell/Dunkel bleibt, wie es in Windows eingestellt ist – die Programme folgen dem
+  const keepMode = (v: RegSet) => !(s.pair && (v.name === "AppsUseLightTheme" || v.name === "SystemUsesLightTheme"));
   const ACCENT = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent";
   const DWM = "Software\\Microsoft\\Windows\\DWM";
   const THEMES = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
   const d = (value: number) => ({ kind: "Dword" as const, value });
-  return [
+  const all: RegSet[] = [
     { key: ACCENT, name: "AccentPalette", value: { kind: "Binary", value: acc.flatMap((c) => [...rgb(c), 0]) } },
     { key: ACCENT, name: "AccentColorMenu", value: d(abgr(acc[3])) },
     { key: ACCENT, name: "StartColorMenu", value: d(abgr(acc[5])) },
@@ -192,6 +202,7 @@ export function registryValues(s: ThemeSettings, titlebars: boolean): RegSet[] {
     { key: THEMES, name: "SystemUsesLightTheme", value: d(light) },
     { key: "Control Panel\\Desktop", name: "AutoColorization", value: d(0) },   // Windows soll nicht selbst wählen
   ];
+  return all.filter(keepMode);
 }
 
 async function applyWindows(b: Bridge, session: string, o: ApplyOptions): Promise<TargetResult> {
@@ -206,28 +217,34 @@ async function applyWindows(b: Bridge, session: string, o: ApplyOptions): Promis
     }
   } else details.push("Wallpaper unverändert (kein Bild gewählt)");
   await b.regApply(session, registryValues(o.settings, o.titlebars));
-  details.push(`Registry: Akzent ${acc[3]}, ${o.settings.mode === "dark" ? "dunkel" : "hell"}, Titelleisten ${o.titlebars ? "eingefärbt" : "neutral"}`);
+  details.push(`Registry: Akzent ${acc[3]}, ${o.settings.pair ? "hell/dunkel unverändert (Paar)" : o.settings.mode === "dark" ? "dunkel" : "hell"}, Titelleisten ${o.titlebars ? "eingefärbt" : "neutral"}`);
   await b.broadcastColors();
-  return res("windows", "ok", tr(o.imagePath ? "Akzent {c}, {mode}, Wallpaper gesetzt" : "Akzent {c}, {mode}", { c: acc[3], mode: o.settings.mode === "dark" ? tr("dunkel") : tr("hell") }), details);
+  return res("windows", "ok", tr(o.imagePath ? "Akzent {c}, {mode}, Wallpaper gesetzt" : "Akzent {c}, {mode}", { c: acc[3], mode: o.settings.pair ? tr("hell/dunkel wie in Windows eingestellt") : modeLabel(o.settings) }), details);
 }
 
 // ── Windows Terminal ────────────────────────────────────────────────────────
 
 export function mergeTerminal(text: string | null, c: Palette, o: ApplyOptions, fontInstalled: boolean) {
   const data = parseJsonc(text ?? "{}") as Record<string, any>;
-  const scheme = terminalScheme(c, o.settings, SCHEME_NAME);
-  data.schemes = [...(Array.isArray(data.schemes) ? data.schemes : []).filter((s: any) => s?.name !== SCHEME_NAME), scheme];
+  const pair = !!o.settings.pair;
+  // Paar: je Modus ein Schema, Windows Terminal wählt nach dem App-Modus von Windows
+  const schemes = pair
+    ? modesOf(o.settings).map((m) => terminalScheme(m === o.settings.mode ? c : palette(inMode(o.settings, m)), inMode(o.settings, m), pairName(SCHEME_NAME, m)))
+    : [terminalScheme(c, o.settings, SCHEME_NAME)];
+  data.schemes = [...(Array.isArray(data.schemes) ? data.schemes : []).filter((s: any) => !OUR_SCHEMES.includes(s?.name)), ...schemes];
   if (Array.isArray(data.profiles)) data.profiles = { list: data.profiles };   // sehr alte Form
   data.profiles ??= {};
   data.profiles.defaults ??= {};
   const d = data.profiles.defaults;
-  d.colorScheme = SCHEME_NAME;
+  d.colorScheme = pair ? { light: pairName(SCHEME_NAME, "light"), dark: pairName(SCHEME_NAME, "dark") } : SCHEME_NAME;
   if (o.withFonts && fontInstalled) d.font = { ...(d.font ?? {}), face: o.fonts.mono, size: o.fonts.monoSize + 1 };
+  // Paar: Tableiste in der Terminal-Hintergrundfarbe – feste Farben passten nur zu einem Modus
+  const bg = (x: string) => (pair ? "terminalBackground" : x + "ff");
   data.themes = [...(Array.isArray(data.themes) ? data.themes : []).filter((t: any) => t?.name !== SCHEME_NAME), {
     name: SCHEME_NAME,
-    window: { applicationTheme: o.settings.mode === "dark" ? "dark" : "light", useMica: false },
-    tabRow: { background: c.surface + "ff", unfocusedBackground: c.surface + "ff" },
-    tab: { background: c.surface_container_high + "ff", unfocusedBackground: c.surface + "ff", showCloseButton: "hover" },
+    window: { applicationTheme: pair ? "system" : o.settings.mode === "dark" ? "dark" : "light", useMica: false },
+    tabRow: { background: bg(c.surface), unfocusedBackground: bg(c.surface) },
+    tab: { background: pair ? "terminalBackground" : c.surface_container_high + "ff", unfocusedBackground: bg(c.surface), showCloseButton: "hover" },
   }];
   data.theme = SCHEME_NAME;
   return JSON.stringify(data, null, 4) + "\n";
@@ -237,7 +254,7 @@ export function mergeTerminal(text: string | null, c: Palette, o: ApplyOptions, 
 async function rememberTerminal(b: Bridge, f: string, text: string | null) {
   const data = parseJsonc(text ?? "{}") as Record<string, any>;
   const d = (Array.isArray(data.profiles) ? {} : data.profiles?.defaults) ?? {};
-  if (d.colorScheme === SCHEME_NAME || data.theme === SCHEME_NAME) return;
+  if (ourColorScheme(d.colorScheme) || data.theme === SCHEME_NAME) return;
   await b.origSetOnce(`wt|${f}`, { colorScheme: d.colorScheme ?? null, font: d.font ?? null, theme: data.theme ?? null }).catch(() => false);
 }
 
@@ -265,14 +282,30 @@ async function applyTerminal(b: Bridge, session: string, o: ApplyOptions, det: D
   if (o.withFonts && !fontOk) {
     return res("terminal", "warn", tr("Farben gesetzt. Schrift „{font}“ ist nicht installiert – im Bereich Schrift → Nerd Fonts installieren, dann erneut anwenden.", { font: o.fonts.mono }), details);
   }
-  return res("terminal", "ok", tr(o.withFonts ? "Schema „{s}“, Schrift {font} ({n}×) – wirkt sofort" : "Schema „{s}“ ({n}×) – wirkt sofort", { s: SCHEME_NAME, font: o.fonts.mono, n: done }), details);
+  return res("terminal", "ok", tr(o.withFonts ? "Schema „{s}“, Schrift {font} ({n}×) – wirkt sofort" : "Schema „{s}“ ({n}×) – wirkt sofort", { s: o.settings.pair ? `${SCHEME_NAME} (${modeLabel(o.settings)})` : SCHEME_NAME, font: o.fonts.mono, n: done }), details);
 }
 
 // ── VS Code ─────────────────────────────────────────────────────────────────
 
+/** Paar: Farben je eingebautem Hell-/Dunkel-Theme („[Default Dark Modern]“ …), VS Code wechselt selbst mit dem System. */
+function vscodePairEntries(o: ApplyOptions, c: Palette): Record<string, unknown> {
+  const per = modesOf(o.settings).map((m) => {
+    const tm = inMode(o.settings, m);
+    return [`[${VSCODE_BASE[m]}]`, vscodeTheme(o.name, tm, m === o.settings.mode ? c : palette(tm))] as const;
+  });
+  return {
+    "window.autoDetectColorScheme": true,
+    "workbench.preferredDarkColorTheme": VSCODE_BASE.dark,
+    "workbench.preferredLightColorTheme": VSCODE_BASE.light,
+    "workbench.colorCustomizations": Object.fromEntries(per.map(([k, th]) => [k, th.colors])),
+    "editor.tokenColorCustomizations": Object.fromEntries(per.map(([k, th]) => [k, { textMateRules: th.tokenColors }])),
+    "editor.semanticTokenColorCustomizations": Object.fromEntries(per.map(([k, th]) => [k, { enabled: true, rules: th.semanticTokenColors }])),
+  };
+}
+
 export function mergeVscode(text: string | null, c: Palette, o: ApplyOptions) {
   const th = vscodeTheme(o.name, o.settings, c);
-  const entries: Record<string, unknown> = {
+  const entries: Record<string, unknown> = o.settings.pair ? vscodePairEntries(o, c) : {
     "workbench.colorCustomizations": th.colors,
     "editor.tokenColorCustomizations": { textMateRules: th.tokenColors },
     "editor.semanticTokenColorCustomizations": { enabled: true, rules: th.semanticTokenColors },

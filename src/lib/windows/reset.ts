@@ -4,7 +4,7 @@
 import { t as tr } from "../i18n";
 import { detectShells, writeShells } from "../shells";
 import { CSS_BEGIN, CSS_END, FF_PREF_LINE, OBSIDIAN_SNIPPET, upsertMarked } from "../apps";
-import { conflicts, detect, MARK_BEGIN_JSON, MARK_END_JSON, res, SCHEME_NAME, stamp, vscodeCandidates, type TargetResult } from "./apply";
+import { conflicts, detect, MARK_BEGIN_JSON, MARK_END_JSON, OUR_SCHEMES, ourColorScheme, res, SCHEME_NAME, stamp, vscodeCandidates, type TargetResult } from "./apply";
 import { join, type Bridge, type RegSet, type RegValue, type WinEnv } from "./bridge";
 import { restoreWinKeys, stopWhkd, whkdAutostartOff, winthemeOff } from "./services";
 import { parseJsonc } from "./jsonc";
@@ -51,7 +51,7 @@ export function resetRegistry(orig: Record<string, unknown>): { values: RegSet[]
 /** Windows-Terminal-Einstellungen ohne Theme Studio: Schema/Theme raus, Standard-Werte zurück. */
 export function cleanTerminal(text: string, orig?: { colorScheme: unknown; font: unknown; theme: unknown }): string {
   const data = parseJsonc(text) as Record<string, any>;
-  if (Array.isArray(data.schemes)) data.schemes = data.schemes.filter((s: any) => s?.name !== SCHEME_NAME);
+  if (Array.isArray(data.schemes)) data.schemes = data.schemes.filter((s: any) => !OUR_SCHEMES.includes(s?.name));
   if (Array.isArray(data.themes)) data.themes = data.themes.filter((t: any) => t?.name !== SCHEME_NAME);
   const d = data.profiles?.defaults;
   const put = (o: Record<string, unknown>, k: string, v: unknown) => { if (v === null || v === undefined) delete o[k]; else o[k] = v; };
@@ -59,7 +59,7 @@ export function cleanTerminal(text: string, orig?: { colorScheme: unknown; font:
     if (d) { put(d, "colorScheme", orig.colorScheme); put(d, "font", orig.font); }
     put(data, "theme", orig.theme);
   } else {
-    if (d?.colorScheme === SCHEME_NAME) delete d.colorScheme;
+    if (d && ourColorScheme(d.colorScheme)) delete d.colorScheme;
     if (data.theme === SCHEME_NAME) delete data.theme;
   }
   return JSON.stringify(data, null, 4) + "\n";

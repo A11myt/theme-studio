@@ -80,7 +80,7 @@ export function WindowsApply({ name, settings, fonts, prompt, image, wallpaperDi
       setSession(r.session);
       setLogFile(r.logFile);
       // fürs automatische Einfärben merken, womit angewendet wurde
-      rememberApply({ scheme: settings.scheme, mode: settings.mode, contrast: settings.contrast, fonts, prompt, titlebars, withFonts, only: [...chosen] });
+      rememberApply({ scheme: settings.scheme, mode: settings.mode, pair: settings.pair, contrast: settings.contrast, fonts, prompt, titlebars, withFonts, only: [...chosen] });
     } catch (e) {
       setNote(t("Anwenden abgebrochen: {e}", { e: errText(e) }));
     }

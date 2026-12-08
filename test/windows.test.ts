@@ -443,3 +443,32 @@ describe("Hintergrund-Programme einzeln abschalten", () => {
     expect(st.wintheme.present).toBe(false);
   });
 });
+
+describe("Windows: hell + dunkel als Paar", () => {
+  const P: ApplyOptions = { ...OPTS, settings: { ...OPTS.settings, pair: true } };
+  it("Registry lässt Hell/Dunkel von Windows in Ruhe, Akzent wird gesetzt", () => {
+    const names = registryValues(P.settings, false).map((v) => v.name);
+    expect(names).not.toContain("AppsUseLightTheme");
+    expect(names).not.toContain("SystemUsesLightTheme");
+    expect(names).toContain("AccentColor");
+  });
+  it("Windows Terminal: zwei Schemata, colorScheme {light, dark}, App-Modus folgt dem System; Zurücksetzen räumt auf", async () => {
+    const { mergeTerminal } = await import("../src/lib/windows/apply");
+    const { cleanTerminal } = await import("../src/lib/windows/reset");
+    const before = JSON.stringify({ schemes: [{ name: "Theme Studio" }, { name: "Campbell" }], profiles: { defaults: { colorScheme: "Campbell" } } });
+    const wt = JSON.parse(mergeTerminal(before, palette(P.settings), P, true));
+    expect(wt.schemes.map((s: any) => s.name)).toEqual(["Campbell", "Theme Studio Dark", "Theme Studio Light"]);
+    expect(wt.profiles.defaults.colorScheme).toEqual({ light: "Theme Studio Light", dark: "Theme Studio Dark" });
+    expect(wt.themes[0].window.applicationTheme).toBe("system");
+    const clean = JSON.parse(cleanTerminal(JSON.stringify(wt)));
+    expect(clean.schemes.map((s: any) => s.name)).toEqual(["Campbell"]);
+    expect(clean.profiles.defaults.colorScheme).toBeUndefined();
+  });
+  it("VS Code: Farben je eingebautem Hell-/Dunkel-Theme, automatischer Wechsel", () => {
+    const out = parseJsonc(mergeVscode(null, palette(P.settings), P)) as Record<string, any>;
+    expect(out["window.autoDetectColorScheme"]).toBe(true);
+    expect(Object.keys(out["workbench.colorCustomizations"])).toEqual(["[Default Dark Modern]", "[Default Light Modern]"]);
+    const light = palette({ ...P.settings, mode: "light" });
+    expect(JSON.stringify(out["workbench.colorCustomizations"]["[Default Light Modern]"])).toContain(light.surface);
+  });
+});

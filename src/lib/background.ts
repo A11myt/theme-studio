@@ -17,7 +17,7 @@ export interface AutoOptions {
   enabled: boolean;          // bei Wallpaper-Wechsel einfärben
   closeToTray: boolean;      // Fenster schließen → im Infobereich weiterlaufen
   last?: {
-    scheme: ThemeSettings["scheme"]; mode: ThemeSettings["mode"]; contrast: number;
+    scheme: ThemeSettings["scheme"]; mode: ThemeSettings["mode"]; pair?: boolean; contrast: number;
     fonts: Fonts; prompt: PromptOptions; titlebars: boolean; withFonts: boolean; only: TargetId[];
   };
 }
@@ -43,7 +43,7 @@ export async function recolorFromWallpaper(): Promise<string> {
   const { invoke } = await import("@tauri-apps/api/core");
   const bytes = await invoke<ArrayBuffer>("wallpaper_bytes");
   const { colors } = await sourceColors(new Blob([bytes]));
-  const settings: ThemeSettings = { source: colors[0], scheme: a.last.scheme, mode: a.last.mode, contrast: a.last.contrast };
+  const settings: ThemeSettings = { source: colors[0], scheme: a.last.scheme, mode: a.last.mode, ...(a.last.pair ? { pair: true } : {}), contrast: a.last.contrast };
   const b = await tauriBridge();
   const r = await applyAll(b, { name: t("Automatisch"), settings, fonts: a.last.fonts, prompt: a.last.prompt, titlebars: a.last.titlebars,
     withFonts: a.last.withFonts, only: a.last.only });
@@ -66,7 +66,7 @@ export async function applyStoredTheme(theme: StoredTheme, fallback: { fonts: Fo
   const only = a.last?.only ?? ["windows", "terminal", "vscode", "ohmyposh", "komorebi"];
   const b = await tauriBridge();
   const r = await applyAll(b, { name: theme.name, settings: theme.settings, fonts, prompt, imagePath, titlebars, withFonts, only });
-  rememberApply({ scheme: theme.settings.scheme, mode: theme.settings.mode, contrast: theme.settings.contrast, fonts, prompt, titlebars, withFonts, only });
+  rememberApply({ scheme: theme.settings.scheme, mode: theme.settings.mode, pair: theme.settings.pair, contrast: theme.settings.contrast, fonts, prompt, titlebars, withFonts, only });
   const bad = r.results.filter((x) => x.status === "error").length;
   return bad ? t("„{name}“ angewendet – {n} Fehler, siehe Protokoll", { name: theme.name, n: bad }) : t("„{name}“ angewendet", { name: theme.name });
 }
