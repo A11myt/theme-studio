@@ -8,7 +8,7 @@ import { copyText, errText, isTauri, saveBytes, saveText } from "./lib/platform"
 import { loadSettings, type AppSettings } from "./lib/settings";
 import { detectSystem, loadSystemChoice, resolveSystem, storeSystemChoice, type Detected, type SystemChoice } from "./lib/system";
 import { vscodeSettings, vscodeVsix } from "./lib/vscode";
-import { readShareLink, shareLink } from "./lib/share";
+import { readShareLink } from "./lib/share";
 import { db, uid, type StoredImage, type StoredTemplate, type StoredTheme } from "./lib/store";
 import { t as tr } from "./lib/i18n";
 
@@ -288,10 +288,13 @@ export function useStudio() {
     return () => window.removeEventListener("paste", paste);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const shareTheme = async (n: string, st: ThemeSettings, f: Fonts) => {
+  // Teilen-Dialog (Link, Text für einen Post, Theme-Datei) für das offene oder ein gespeichertes Theme
+  const [share, setShare] = useState<{ name: string; settings: ThemeSettings; fonts: Fonts } | null>(null);
+  const shareTheme = (n: string, st: ThemeSettings, f: Fonts) => setShare({ name: n, settings: st, fonts: f });
+  const copyWith = async (text: string, message: string) => {
     try {
-      await copyText(shareLink(n, st, f));
-      flash(tr("Link kopiert – wer ihn öffnet, sieht genau dieses Theme (ohne Bild)"), 3500);
+      await copyText(text);
+      flash(message, 3500);
     } catch {
       flash(tr("Kopieren nicht möglich"));
     }
@@ -423,6 +426,9 @@ export function useStudio() {
     deleteTemplate,
     copy,
     shareTheme,
+    share,
+    setShare,
+    copyWith,
     singleKeys,
     libOpen,
     setLibOpen,

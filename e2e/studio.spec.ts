@@ -278,7 +278,7 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await expect(page.locator(".main")).toContainText("sample");
   // wenige Themes: Tipp-Karte füllt die leere Fläche, „Neues Theme bauen“ führt zum Bereich Farbe
   const tip = page.locator(".collection-tip");
-  await expect(tip).toContainText("Link kopieren");
+  await expect(tip).toContainText("Teilen …");
   await expect(tip.getByRole("button", { name: "Theme-Datei importieren …" })).toBeVisible();
   // kurze Seite: die Kopfleiste darf nicht auf die Fensterhöhe gestreckt werden (Grid verteilte früher den Rest)
   const topHeight = (await page.locator("header.top").boundingBox())!.height;
@@ -291,6 +291,43 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await shot(page, "09-sammlung");
   await tip.getByRole("button", { name: "Neues Theme bauen" }).click();
   await expect(page.getByRole("tab", { name: /Farbe/ })).toHaveAttribute("aria-selected", "true");
+  void errors;
+});
+
+test("Teilen: Link, Text für einen Post und Theme-Datei; der Link öffnet das Theme wieder", async ({ page, context, errors }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await loadSample(page);
+  await page.locator("header").getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
+  await page.getByRole("menuitem", { name: "Teilen …" }).click();
+  const dialog = page.getByRole("dialog", { name: "Theme teilen" });
+  await expect(dialog).toContainText("sample");
+  const link = await dialog.getByRole("textbox", { name: "Theme-Link" }).inputValue();
+  expect(link).toMatch(/#t=[A-Za-z0-9_-]+$/);
+  await dialog.getByRole("button", { name: "Link kopieren" }).click();
+  await expect(page.locator(".toast")).toContainText("Link kopiert");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  // Text für einen Post: schlicht und als Markdown mit Farbtabelle, beide enden mit dem Link
+  const post = dialog.getByRole("textbox", { name: "Text für einen Post" });
+  await expect(post).toHaveValue(/^sample – Tonal Spot · dunkel\nPrimär #[0-9a-f]{6}/);
+  await expect(post).toHaveValue(new RegExp(`Theme öffnen: ${link.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+  await dialog.getByRole("button", { name: "Markdown" }).click();
+  await expect(post).toHaveValue(/\| Primär \| `#[0-9a-f]{6}` \|/);
+  await shot(page, "13-teilen");
+  await dialog.getByRole("button", { name: "Text kopieren" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[Theme öffnen](");
+  // Theme-Datei
+  const dl = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Theme-Datei herunterladen" }).click();
+  expect((await dl).suggestedFilename()).toBe("sample.theme.json");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // Link in einem frischen Tab öffnen → gleiches Theme
+  const before = await accent(page);
+  const fresh = await context.newPage();
+  await fresh.goto(link.replace(/^https?:\/\/[^/]+/, ""));
+  await expect(fresh.locator(".toast")).toContainText("Geteiltes Theme „sample“ geöffnet");
+  await expect.poll(() => accent(fresh)).toBe(before);
+  await fresh.close();
   void errors;
 });
 

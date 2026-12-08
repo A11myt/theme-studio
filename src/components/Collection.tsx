@@ -119,7 +119,7 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
                   <MoreMenu label={t("Weitere Aktionen für {name}", { name: th.name })} items={[
                     { label: t("Umbenennen"), onSelect: () => setRenaming(th.id) },
                     { label: t("Duplizieren"), onSelect: () => onDuplicate(th) },
-                    { label: t("Link kopieren"), onSelect: () => onShare(th) },
+                    { label: t("Teilen …"), onSelect: () => onShare(th) },
                     { label: t("Löschen …"), onSelect: () => setConfirmDel(th.id) },
                   ]} />
                 )}
@@ -131,7 +131,7 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
           <li className="theme-card collection-tip" aria-label={t("Tipps zur Sammlung")}>
             <h3>{t("Mehr Themes in die Sammlung")}</h3>
             <ul>
-              <li>{t("Teilen: über ⋯ an einer Karte „Link kopieren“ – wer den Link öffnet, sieht dein Theme sofort.")}</li>
+              <li>{t("Teilen: über ⋯ an einer Karte „Teilen …“ – als Link, als Text für einen Post oder als Datei.")}</li>
               <li>{t("Geteilten Link bekommen? Einfach einfügen ({keys}) – das Theme öffnet sich, mit „Speichern“ landet es hier.", { keys: comboText({ mod: true, key: "V" }) })}</li>
               <li>{t("Theme-Dateien (.json) aus dem Export lassen sich genauso wieder öffnen.")}</li>
             </ul>
