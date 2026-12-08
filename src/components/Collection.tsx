@@ -21,6 +21,7 @@ interface Props {
   onApply?: (t: StoredTheme) => Promise<void>;   // direkt anwenden (Desktop-App unter Windows)
   onImport?: () => void;                           // Theme-Datei importieren (Dateiauswahl öffnen)
   onNew?: () => void;                              // zum Bereich Farbe, neues Theme bauen
+  onBackup?: () => void;                           // Sammlung sichern & wiederherstellen
 }
 
 /** Bis zu so vielen Themes füllt eine Tipp-Karte die sonst leere Fläche. */
@@ -28,7 +29,7 @@ export const TIP_MAX_THEMES = 3;
 
 type Sort = "neu" | "name" | "farbe";
 
-export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, onDelete, onShare, onApply, onImport, onNew }: Props) {
+export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, onDelete, onShare, onApply, onImport, onNew, onBackup }: Props) {
   const [applying, setApplying] = useState<string>();
   const [q, setQ] = useState("");
   const [favOnly, setFavOnly] = useState(false);
@@ -50,10 +51,11 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
         <h2>{t("Noch keine Themes gespeichert")}</h2>
         <p className="empty">{t("Bau dir im Bereich Farbe ein Theme und drück oben „Speichern“ ({keys}) – dann taucht es hier auf.", { keys: comboText(shortcuts().save) })}</p>
         <p className="empty">{t("Geteilten Link bekommen? Einfach einfügen ({keys}) – das Theme öffnet sich, mit „Speichern“ landet es hier.", { keys: comboText({ mod: true, key: "V" }) })}</p>
-        {(onNew || onImport) && (
+        {(onNew || onImport || onBackup) && (
           <div className="empty-actions">
             {onNew && <button type="button" className="primary" onClick={onNew}>{t("Neues Theme bauen")}</button>}
             {onImport && <button type="button" className="ghost" onClick={onImport}>{t("Theme-Datei importieren …")}</button>}
+            {onBackup && <button type="button" className="ghost" onClick={onBackup}>{t("Sicherung wiederherstellen …")}</button>}
           </div>
         )}
       </section>
@@ -72,6 +74,10 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
             <button key={s} type="button" aria-pressed={sort === s} onClick={() => setSort(s)}>{t({ neu: "Neu", name: "Name", farbe: "Farbe" }[s])}</button>
           ))}
         </div>
+        {(onBackup || onImport) && <MoreMenu label={t("Weitere Aktionen für die Sammlung")} items={[
+          ...(onImport ? [{ label: t("Theme-Datei importieren …"), onSelect: onImport }] : []),
+          ...(onBackup ? [{ label: t("Sichern & wiederherstellen …"), onSelect: onBackup }] : []),
+        ]} />}
       </div>
       {!shown.length && <p className="empty">{t("Nichts gefunden.")}</p>}
       <ul className="theme-grid">

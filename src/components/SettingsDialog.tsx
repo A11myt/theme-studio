@@ -19,9 +19,10 @@ interface Props {
   onSystem: (c: SystemChoice) => void;
   onSave: (s: AppSettings) => void;
   onClose: () => void;
+  onBackup: () => void;     // Sammlung sichern & wiederherstellen öffnen
 }
 
-export function SettingsDialog({ value, singleKeys, onSingleKeys, system, detected, onSystem, onSave, onClose }: Props) {
+export function SettingsDialog({ value, singleKeys, onSingleKeys, system, detected, onSystem, onSave, onClose, onBackup }: Props) {
   const sheetRef = useRef<HTMLDivElement>(null);
   useDialog(sheetRef);
   const [s, setS] = useState(value);
@@ -101,6 +102,10 @@ export function SettingsDialog({ value, singleKeys, onSingleKeys, system, detect
               <button type="button" aria-pressed={lang === "de"} onClick={() => setLang("de")}>Deutsch</button>
               <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
             </div>
+          </div>
+          <div className="lang-row">
+            <span>{t("Sammlung")}<small>{t("alle Themes als ZIP sichern oder auf einem anderen Rechner zurückspielen")}</small></span>
+            <button type="button" className="ghost" onClick={onBackup}>{t("Sichern & wiederherstellen …")}</button>
           </div>
           <label className="check">
             <input type="checkbox" checked={singleKeys} onChange={(e) => onSingleKeys(e.target.checked)} />

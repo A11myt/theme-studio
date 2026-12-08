@@ -294,6 +294,51 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   void errors;
 });
 
+test("Sammlung sichern und wiederherstellen: ZIP mit Themes und Wallpaper, Zusammenführen ohne Duplikate", async ({ page, errors }) => {
+  await loadSample(page);
+  await page.locator("header").getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("tab", { name: /Sammlung/ }).click();
+  await page.getByRole("button", { name: "Weitere Aktionen für die Sammlung" }).click();
+  await page.getByRole("menuitem", { name: "Sichern & wiederherstellen …" }).click();
+  const dlg = page.getByRole("dialog", { name: "Sammlung sichern & wiederherstellen" });
+  await expect(dlg.getByTestId("backup-summary")).toHaveText("1 Theme · 1 Bild in der Bibliothek");
+  await expect(dlg.getByRole("checkbox", { name: /Wallpaper mitsichern/ })).toBeChecked();
+  await shot(page, "16-sammlung-sichern");
+
+  const dl = page.waitForEvent("download");
+  await dlg.getByRole("button", { name: "Sicherung herunterladen" }).click();
+  const file = await (await dl).path();
+  expect((await dl).suggestedFilename()).toMatch(/^theme-studio-sammlung-\d{4}-\d{2}-\d{2}\.zip$/);
+  const zip = unzipSync(fs.readFileSync(file));
+  const index = JSON.parse(Buffer.from(zip["theme-studio-sammlung.json"]).toString());
+  expect(index.themes.map((t: { name: string }) => t.name)).toEqual(["sample"]);
+  expect(Object.keys(zip).filter((f) => f.startsWith("images/"))).toHaveLength(1);
+
+  // dieselbe Sicherung noch einmal: nichts doppelt
+  await dlg.locator("input[type=file]").setInputFiles({ name: "sicherung.zip", mimeType: "application/zip", buffer: fs.readFileSync(file) });
+  await expect(dlg.getByRole("status")).toHaveText("0 Themes übernommen · 1 schon vorhanden");
+  await dlg.getByRole("button", { name: "Schließen" }).last().click();
+
+  // Theme und Bild löschen → leere Sammlung → aus der Sicherung zurück
+  await page.getByRole("button", { name: "Weitere Aktionen für sample" }).click();
+  await page.getByRole("menuitem", { name: "Löschen …" }).click();
+  await page.locator(".theme-card").getByRole("button", { name: "Löschen" }).click();
+  await expect(page.locator(".empty-state")).toBeVisible();
+  await page.locator(".empty-state").getByRole("button", { name: "Sicherung wiederherstellen …" }).click();
+  await dlg.locator("input[type=file]").setInputFiles({ name: "sicherung.zip", mimeType: "application/zip", buffer: fs.readFileSync(file) });
+  await expect(dlg.getByRole("status")).toHaveText("1 Theme übernommen");
+  await dlg.getByRole("button", { name: "Schließen" }).last().click();
+  await expect(page.locator(".theme-card .tc-name")).toHaveText(/sample/);
+  await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
+
+  // Einstieg auch über die Einstellungen; eine fremde Datei wird verständlich abgelehnt
+  await page.getByRole("button", { name: "Einstellungen" }).first().click();
+  await page.getByRole("button", { name: "Sichern & wiederherstellen …" }).click();
+  await dlg.locator("input[type=file]").setInputFiles({ name: "x.zip", mimeType: "application/zip", buffer: Buffer.from("kein zip") });
+  await expect(dlg.getByRole("status")).toContainText("Wiederherstellen fehlgeschlagen: keine ZIP-Datei");
+  void errors;
+});
+
 test("Teilen: Link, Text für einen Post und Theme-Datei; der Link öffnet das Theme wieder", async ({ page, context, errors }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await loadSample(page);

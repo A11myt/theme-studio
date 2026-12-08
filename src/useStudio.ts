@@ -9,6 +9,7 @@ import { loadSettings, type AppSettings } from "./lib/settings";
 import { detectSystem, loadSystemChoice, resolveSystem, storeSystemChoice, type Detected, type SystemChoice } from "./lib/system";
 import { vscodeSettings, vscodeVsix } from "./lib/vscode";
 import { readShareLink } from "./lib/share";
+import { buildBackup, imagesForBackup, planMerge, readBackup } from "./lib/backup";
 import { db, uid, type StoredImage, type StoredTemplate, type StoredTheme } from "./lib/store";
 import { t as tr } from "./lib/i18n";
 
@@ -253,7 +254,10 @@ export function useStudio() {
   const addTemplates = async (files: File[]) => {
     const themeFiles = files.filter((f) => /\.theme\.json$/i.test(f.name));
     for (const f of themeFiles) await importTheme(f);
-    files = files.filter((f) => !themeFiles.includes(f));
+    // Sicherung der Sammlung (ZIP) – statt als Vorlage einlesen zusammenführen
+    const backups = files.filter((f) => /\.zip$/i.test(f.name));
+    for (const f of backups) await restoreCollection(f);
+    files = files.filter((f) => !themeFiles.includes(f) && !backups.includes(f));
     const added: StoredTemplate[] = [];
     for (const f of files) {
       const t: StoredTemplate = { id: uid(), name: f.name, output: f.name, text: await f.text(), added: Date.now() };
@@ -347,6 +351,39 @@ export function useStudio() {
   const saveVsix = () => {
     const v = vscodeVsix(themeName, settings, pal);
     saveBinary(v.filename, v.bytes);
+  };
+
+  // ── Sammlung sichern & wiederherstellen (ZIP mit allen Themes, optional mit Wallpapern) ──
+  const [showBackup, setShowBackup] = useState(false);
+  const backupCollection = async (withImages: boolean) => {
+    try {
+      const b = buildBackup(themes, withImages ? await imagesForBackup(images) : []);
+      saveBinary(b.filename, b.bytes);
+    } catch (e) {
+      flash(tr("Sicherung fehlgeschlagen: {e}", { e: errText(e) }), 5000);
+    }
+  };
+  /** Sicherung einlesen und zusammenführen; liefert die Meldung (auch für den Dialog). */
+  const restoreCollection = async (f: File): Promise<string> => {
+    let msg: string;
+    try {
+      const incoming = readBackup(new Uint8Array(await f.arrayBuffer()));
+      const plan = planMerge({ themes, imageIds: images.map((i) => i.id) }, incoming);
+      const newImages: StoredImage[] = plan.images.map((i) => ({ ...i.meta, blob: new Blob([i.bytes as BlobPart], { type: i.type }) }));
+      for (const i of newImages) await db.putImage(i);
+      for (const t of plan.themes) await db.putTheme(t);
+      if (newImages.length) setImages((prev) => [...newImages, ...prev].sort((a, b) => b.added - a.added));
+      if (plan.themes.length) setThemes((prev) => [...plan.themes, ...prev].sort((a, b) => b.created - a.created));
+      const parts = [tr(plan.themes.length === 1 ? "1 Theme übernommen" : "{n} Themes übernommen", { n: plan.themes.length })];
+      if (newImages.length) parts.push(tr(newImages.length === 1 ? "1 Bild" : "{n} Bilder", { n: newImages.length }));
+      if (plan.duplicates) parts.push(tr(plan.duplicates === 1 ? "1 schon vorhanden" : "{n} schon vorhanden", { n: plan.duplicates }));
+      if (incoming.invalid) parts.push(tr("{n} ungültig übersprungen", { n: incoming.invalid }));
+      msg = parts.join(" · ");
+    } catch (e) {
+      msg = tr("Wiederherstellen fehlgeschlagen: {e}", { e: errText(e) });
+    }
+    flash(msg, 5000);
+    return msg;
   };
 
   const themeName = name.trim() || "Theme";
@@ -449,6 +486,10 @@ export function useStudio() {
     duplicateTheme,
     deleteTheme,
     importTheme,
+    showBackup,
+    setShowBackup,
+    backupCollection,
+    restoreCollection,
     surprise,
     addTemplates,
     deleteTemplate,

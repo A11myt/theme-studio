@@ -10,6 +10,7 @@ import { SettingsDialog } from "./components/SettingsDialog";
 import { MoreMenu } from "./components/MoreMenu";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { ShareDialog } from "./components/ShareDialog";
+import { BackupDialog } from "./components/BackupDialog";
 import { FirstRun } from "./components/FirstRun";
 import { Wallhaven } from "./components/Wallhaven";
 import { hasWallhaven, isTauri } from "./lib/platform";
@@ -30,7 +31,7 @@ const areaIcons = { farbe: Palette, schrift: Type, terminal: SquareTerminal, vor
 export function App() {
   const lang = useLang();          // Sprachwechsel → alles neu zeichnen
   const s = useStudio();
-  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, saveBinary, arrival, setArrival, backFromShared, libOpen, setLibOpen, systemChoice, setSystemChoice, detected, system } = s;
+  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, saveBinary, arrival, setArrival, backFromShared, libOpen, setLibOpen, showBackup, setShowBackup, backupCollection, restoreCollection, systemChoice, setSystemChoice, detected, system } = s;
   const keys = shortcuts();
 
   useBackground({ themes, lang, windows: system === "windows", fonts, prompt, flash });
@@ -112,9 +113,11 @@ export function App() {
         ? <WindowsApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />
         : <LinuxApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />)}
       {share && <ShareDialog {...share} onClose={() => setShare(null)} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} onDownloadBytes={saveBinary} onFlash={flash} />}
+      {showBackup && <BackupDialog themes={themes} images={images} onBackup={backupCollection} onRestore={restoreCollection} onClose={() => setShowBackup(false)} />}
       {showKeys && <ShortcutsDialog singleKeys={singleKeys} onClose={() => setShowKeys(false)} />}
       {showSettings && <SettingsDialog value={app} singleKeys={singleKeys} onSingleKeys={setSingleKeys}
         system={systemChoice ?? "auto"} detected={detected} onSystem={setSystemChoice} onClose={() => setShowSettings(false)}
+        onBackup={() => { setShowSettings(false); setShowBackup(true); }}
         onSave={(s) => { setApp(s); storeSettings(s); flash(t("Einstellungen gespeichert")); }} />}
       {isTauri && systemChoice === null && <FirstRun detected={detected} onChoose={setSystemChoice} />}
       <div className={`toast ${toast ? "show" : ""}`} role="status" aria-live="polite">{toast}</div>
