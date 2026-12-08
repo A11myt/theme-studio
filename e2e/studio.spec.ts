@@ -420,6 +420,74 @@ test("Teilen: Link, Text für einen Post und Theme-Datei; der Link öffnet das T
   void errors;
 });
 
+test("Mehrere Themes teilen: Auswahl in der Sammlung, ein Link für alle, Ankunft mit Wechseln und „Alle speichern“", async ({ page, errors }) => {
+  await loadSample(page);
+  const header = page.locator("header");
+  await header.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("button", { name: "Hell", exact: true }).click();
+  await page.getByRole("textbox", { name: "Name des Themes" }).fill("sample hell");
+  await header.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("tab", { name: /Sammlung/ }).click();
+  await page.getByRole("button", { name: "Weitere Aktionen für die Sammlung" }).click();
+  await page.getByRole("menuitem", { name: "Mehrere teilen …" }).click();
+  const bar = page.getByRole("region", { name: "Auswahl zum Teilen" });
+  await expect(bar.getByRole("button", { name: "Teilen …" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: "sample auswählen" }).check();
+  await page.getByRole("checkbox", { name: "sample hell auswählen" }).check();
+  await expect(bar.getByTestId("pick-count")).toHaveText("2 Themes ausgewählt");
+  await shot(page, "17-sammlung-auswahl");
+  await bar.getByRole("button", { name: "Teilen …" }).click();
+  const dlg = page.getByRole("dialog", { name: "Mehrere Themes teilen" });
+  await expect(dlg.getByRole("heading", { level: 2 })).toHaveText("2 Themes teilen");
+  await expect(dlg.getByRole("textbox", { name: "Text für einen Post" })).toHaveValue(/• sample hell – .* · hell/);
+  await shot(page, "17b-mehrere-teilen");
+  const link = await dlg.getByRole("textbox", { name: "Link für alle Themes" }).inputValue();
+  expect(link).toContain("#ts=");
+  const dl = page.waitForEvent("download");
+  await dlg.getByRole("button", { name: "Datei herunterladen" }).click();
+  expect((await dl).suggestedFilename()).toBe("theme-studio-2-themes.theme.json");
+  const setFile = fs.readFileSync(await (await dl).path());
+  await page.keyboard.press("Escape");
+  await expect(dlg).toBeHidden();
+  await expect(bar).toBeHidden();
+
+  // Ein Theme löschen, dann den Link einfügen → Leiste mit beiden, „Alle speichern (1)“
+  await page.getByRole("button", { name: "Weitere Aktionen für sample hell" }).click();
+  await page.getByRole("menuitem", { name: "Löschen …" }).click();
+  await page.locator(".theme-card").getByRole("button", { name: "Löschen" }).click();
+  await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
+  await page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", text);
+    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data }));
+  }, link);
+  const banner = page.getByRole("status", { name: "Geteilte Themes" });
+  await expect(banner).toContainText("2 geteilte Themes geöffnet.");
+  // Reihenfolge wie in der Sammlung (neueste zuerst): offen ist „sample hell“, Wechsel zu „sample“
+  await expect(banner.getByRole("button", { name: "sample hell" })).toHaveAttribute("aria-pressed", "true");
+  const first = await accent(page);
+  await banner.getByRole("button", { name: "sample", exact: true }).click();
+  await expect(banner.getByRole("button", { name: "sample", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => accent(page)).not.toBe(first);
+  await shot(page, "17c-mehrere-angekommen");
+  await banner.getByRole("button", { name: "Alle speichern (1)" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "1 Theme gespeichert · 1 schon vorhanden" })).toBeVisible();
+  await expect(banner).toContainText("Alle sind schon in deiner Sammlung.");
+  await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("2");
+  await banner.getByRole("button", { name: "Hinweis schließen" }).click();
+
+  // Die Datei öffnet sich genauso; aus dem Teilen-Dialog geht es als Hell/Dunkel-Paar weiter
+  await page.locator("header input[type=file]").setInputFiles({ name: "set.theme.json", mimeType: "application/json", buffer: setFile });
+  await expect(banner).toContainText("2 geteilte Themes geöffnet.");
+  await banner.getByRole("button", { name: "sample", exact: true }).click();
+  await header.getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
+  await page.getByRole("menuitem", { name: "Teilen …" }).click();
+  await page.getByRole("button", { name: "Mit heller Fassung als Paar teilen …" }).click();
+  await expect(dlg.getByRole("heading", { level: 2 })).toHaveText("2 Themes teilen");
+  await expect(dlg.getByRole("list", { name: "Themes" })).toContainText("sample (hell)");
+  void errors;
+});
+
 test("Tastenkürzel-Übersicht öffnet mit ? und über ⋯ Mehr", async ({ page, errors }) => {
   await page.locator("body").press("?");
   const dialog = page.getByRole("dialog", { name: "Tastenkürzel" });

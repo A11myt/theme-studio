@@ -19,6 +19,7 @@ interface Props extends ShareTarget {
   onDownload: (filename: string, text: string) => void;
   onDownloadBytes: (filename: string, bytes: Uint8Array) => void;
   onFlash: (message: string, ms?: number) => void;
+  onSharePair?: () => void;      // zusammen mit der hellen bzw. dunklen Fassung teilen
 }
 
 const canCopyImage = () => typeof ClipboardItem !== "undefined" && typeof navigator !== "undefined" && !!navigator.clipboard?.write;
@@ -26,7 +27,7 @@ const toBlob = (canvas: HTMLCanvasElement) => new Promise<Blob>((ok, fail) => ca
 
 const canNativeShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onDownload, onDownloadBytes, onFlash }: Props) {
+export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onDownload, onDownloadBytes, onFlash, onSharePair }: Props) {
   const sheetRef = useRef<HTMLDivElement>(null);
   useDialog(sheetRef);
   const closeRef = useRef(onClose);
@@ -94,6 +95,12 @@ export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onD
                 <button type="button" className="ghost" onClick={() => void navigator.share({ title: name, text: t("Theme „{name}“ aus Theme Studio", { name }), url: link }).catch(() => undefined)}>{t("Teilen …")}</button>
               )}
             </div>
+            {onSharePair && (
+              <div className="share-row end">
+                <button type="button" className="ghost" onClick={onSharePair}>
+                  {settings.mode === "dark" ? t("Mit heller Fassung als Paar teilen …") : t("Mit dunkler Fassung als Paar teilen …")}</button>
+              </div>
+            )}
           </section>
 
           <section>

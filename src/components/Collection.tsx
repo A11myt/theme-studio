@@ -1,5 +1,5 @@
 // Sammlung: alle gespeicherten Themes als Karten – Favoriten, Suche, Sortierung, Umbenennen, Duplizieren, Löschen.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { argbFromHex, effectiveSource, palette, SCHEMES } from "../lib/color";
 import { Hct } from "@material/material-color-utilities";
 import { DEFAULT_FONTS } from "../lib/fonts";
@@ -22,6 +22,7 @@ interface Props {
   onImport?: () => void;                           // Theme-Datei importieren (Dateiauswahl öffnen)
   onNew?: () => void;                              // zum Bereich Farbe, neues Theme bauen
   onBackup?: () => void;                           // Sammlung sichern & wiederherstellen
+  onShareMany?: (themes: StoredTheme[]) => void;   // mehrere ausgewählte Themes als ein Link/eine Datei teilen
 }
 
 /** Bis zu so vielen Themes füllt eine Tipp-Karte die sonst leere Fläche. */
@@ -29,13 +30,22 @@ export const TIP_MAX_THEMES = 3;
 
 type Sort = "neu" | "name" | "farbe";
 
-export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, onDelete, onShare, onApply, onImport, onNew, onBackup }: Props) {
+export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, onDelete, onShare, onApply, onImport, onNew, onBackup, onShareMany }: Props) {
   const [applying, setApplying] = useState<string>();
   const [q, setQ] = useState("");
   const [favOnly, setFavOnly] = useState(false);
   const [sort, setSort] = useState<Sort>("neu");
   const [renaming, setRenaming] = useState<string>();
   const [confirmDel, setConfirmDel] = useState<string>();
+  // Auswahl für „Mehrere teilen“: null = aus
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const togglePick = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  useEffect(() => {
+    if (!picked) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".overlay")) setPicked(null); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [picked]);
 
   const shown = useMemo(() => {
     const hue = (t: StoredTheme) => Hct.fromInt(argbFromHex(effectiveSource(t.settings))).hue;
@@ -74,21 +84,41 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
             <button key={s} type="button" aria-pressed={sort === s} onClick={() => setSort(s)}>{t({ neu: "Neu", name: "Name", farbe: "Farbe" }[s])}</button>
           ))}
         </div>
-        {(onBackup || onImport) && <MoreMenu label={t("Weitere Aktionen für die Sammlung")} items={[
+        {(onBackup || onImport || onShareMany) && <MoreMenu label={t("Weitere Aktionen für die Sammlung")} items={[
+          ...(onShareMany && themes.length > 1 ? [{ label: t("Mehrere teilen …"), onSelect: () => setPicked(new Set()) }] : []),
           ...(onImport ? [{ label: t("Theme-Datei importieren …"), onSelect: onImport }] : []),
           ...(onBackup ? [{ label: t("Sichern & wiederherstellen …"), onSelect: onBackup }] : []),
         ]} />}
       </div>
+      {picked && onShareMany && (
+        <div className="pick-bar" role="region" aria-label={t("Auswahl zum Teilen")}>
+          <span className="grow" data-testid="pick-count">{picked.size
+            ? t(picked.size === 1 ? "1 Theme ausgewählt" : "{n} Themes ausgewählt", { n: picked.size })
+            : t("Themes zum Teilen antippen – z. B. hell und dunkel als Paar.")}</span>
+          <button type="button" className="ghost" onClick={() => setPicked(picked.size === shown.length ? new Set() : new Set(shown.map((x) => x.id)))}>
+            {picked.size === shown.length ? t("Keine") : t("Alle")}</button>
+          <button type="button" className="ghost" onClick={() => setPicked(null)}>{t("Abbrechen")}</button>
+          <button type="button" className="primary" disabled={picked.size < 2}
+            onClick={() => { onShareMany(shown.filter((x) => picked.has(x.id))); setPicked(null); }}>{t("Teilen …")}</button>
+        </div>
+      )}
       {!shown.length && <p className="empty">{t("Nichts gefunden.")}</p>}
       <ul className="theme-grid">
         {shown.map((th) => {
           const c = palette(th.settings);
           const f = th.fonts ?? DEFAULT_FONTS;
           return (
-            <li key={th.id} className="theme-card">
+            <li key={th.id} className={`theme-card ${picked?.has(th.id) ? "picked" : ""}`}>
+              {picked ? (
+                <label className="tc-preview tc-pick">
+                  <input type="checkbox" checked={picked.has(th.id)} onChange={() => togglePick(th.id)} aria-label={t("{name} auswählen", { name: th.name })} />
+                  <Desktop c={c} os={os} image={th.imageId ? urls[th.imageId] : undefined} fonts={f} />
+                </label>
+              ) : (
               <button type="button" className="tc-preview" onClick={() => onOpen(th)} title={t("Öffnen")} aria-label={t("Theme {name} öffnen", { name: th.name })}>
                 <Desktop c={c} os={os} image={th.imageId ? urls[th.imageId] : undefined} fonts={f} />
               </button>
+              )}
               <div className="tc-body">
                 <button type="button" className={`star ${th.favorite ? "on" : ""}`} aria-pressed={!!th.favorite}
                   aria-label={th.favorite ? t("Aus Favoriten entfernen") : t("Zu Favoriten")} onClick={() => onUpdate({ ...th, favorite: !th.favorite })}>
@@ -109,7 +139,7 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
                 )}
                 <span className="strip">{[c.primary, c.secondary, c.tertiary, c.surface].map((x, i) => <i key={i} style={{ background: x }} />)}</span>
               </div>
-              <div className="tc-actions">
+              {!picked && <div className="tc-actions">
                 {onApply
                   ? <button type="button" className="primary" disabled={!!applying} onClick={async () => { setApplying(th.id); try { await onApply(th); } finally { setApplying(undefined); } }}>
                       {applying === th.id ? t("Wird angewendet …") : t("Anwenden")}</button>
@@ -129,11 +159,11 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
                     { label: t("Löschen …"), onSelect: () => setConfirmDel(th.id) },
                   ]} />
                 )}
-              </div>
+              </div>}
             </li>
           );
         })}
-        {themes.length <= TIP_MAX_THEMES && shown.length === themes.length && (
+        {!picked && themes.length <= TIP_MAX_THEMES && shown.length === themes.length && (
           <li className="theme-card collection-tip" aria-label={t("Tipps zur Sammlung")}>
             <h3>{t("Mehr Themes in die Sammlung")}</h3>
             <ul>

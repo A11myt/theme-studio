@@ -42,3 +42,31 @@ export function postText(format: PostFormat, name: string, settings: ThemeSettin
     "",
   ].join("\n");
 }
+
+/** Text für mehrere Themes: je Theme eine Zeile (bzw. Tabellenzeile) mit Variante und zwei Hauptfarben, dann der Link. */
+export function setPostText(format: PostFormat, themes: { name: string; settings: ThemeSettings }[], link: string): string {
+  const row = (x: { name: string; settings: ThemeSettings }) => {
+    const c = palette(x.settings);
+    return { name: x.name, kind: `${SCHEMES[x.settings.scheme].label} · ${x.settings.mode === "dark" ? t("dunkel") : t("hell")}`, primary: c.primary, surface: c.surface };
+  };
+  const rows = themes.map(row);
+  const head = t("{n} Themes aus Theme Studio", { n: themes.length });
+  if (format === "markdown") {
+    return [
+      `**${head}**`,
+      "",
+      `| ${t("Theme")} | ${t("Variante")} | ${t("Primär")} | ${t("Fläche")} |`,
+      "|---|---|---|---|",
+      ...rows.map((r) => `| ${r.name.replace(/\|/g, "\\|")} | ${r.kind} | \`${r.primary}\` | \`${r.surface}\` |`),
+      "",
+      `[${t("Themes öffnen")}](${link})`,
+      "",
+    ].join("\n");
+  }
+  return [
+    `${head}:`,
+    ...rows.map((r) => `• ${r.name} – ${r.kind} · ${r.primary} / ${r.surface}`),
+    `${t("Themes öffnen")}: ${link}`,
+    "",
+  ].join("\n");
+}

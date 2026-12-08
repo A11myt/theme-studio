@@ -8,7 +8,7 @@ import { copyText, errText, isTauri, saveBytes, saveText } from "./lib/platform"
 import { loadSettings, type AppSettings } from "./lib/settings";
 import { detectSystem, loadSystemChoice, resolveSystem, storeSystemChoice, type Detected, type SystemChoice } from "./lib/system";
 import { vscodeSettings, vscodeVsix } from "./lib/vscode";
-import { readShareLink } from "./lib/share";
+import { readShareLink, readShareSetLink, readThemeSetFile, type SharedTheme } from "./lib/share";
 import { buildBackup, imagesForBackup, planMerge, readBackup } from "./lib/backup";
 import { db, uid, type StoredImage, type StoredTemplate, type StoredTheme } from "./lib/store";
 import { t as tr } from "./lib/i18n";
@@ -29,6 +29,8 @@ export const TAB_IDS: Tab[] = ["farbe", "schrift", "terminal", "vorschau", "expo
 /** Gerade über einen Link angekommenes Theme; „before“ = das vorher offene (nur beim Einfügen, nicht beim Seitenstart). */
 export interface SharedArrival {
   name: string;
+  set?: SharedTheme[];       // mehrere Themes auf einmal (Sammel-Link oder -Datei); angezeigt wird set[index]
+  index?: number;
   before?: { settings: ThemeSettings; fonts: Fonts; name: string; imageId?: string };
 }
 
@@ -121,7 +123,7 @@ export function useStudio() {
   useEffect(() => { void loadSettings().then(setApp); }, []);
 
   // Mit einem Theme-Link gestartet? Dann nicht das erste Bild auswählen (würde die Link-Farben überschreiben)
-  const openedFromLink = useRef(typeof location !== "undefined" && location.hash.startsWith("#t="));
+  const openedFromLink = useRef(typeof location !== "undefined" && /^#ts?=/.test(location.hash));
 
   // Laden aus IndexedDB
   useEffect(() => {
@@ -226,7 +228,10 @@ export function useStudio() {
   // Theme-Datei (.theme.json) einlesen – z. B. vom anderen Rechner
   const importTheme = async (f: File) => {
     try {
-      const t = parseThemeFile(await f.text());
+      const text = await f.text();
+      const set = readThemeSetFile(text);
+      if (set) { openSet(set, true); return; }
+      const t = parseThemeFile(text);
       setSettings(t.settings);
       if (t.fonts) setFonts(t.fonts);
       setName(t.name);
@@ -278,8 +283,41 @@ export function useStudio() {
   const [arrival, setArrival] = useState<SharedArrival | null>(null);
   const live = useRef({ settings, fonts, name, imageId });
   live.current = { settings, fonts, name, imageId };
+  const showShared = (x: SharedTheme) => {
+    setSettings(x.settings);
+    if (x.fonts) setFonts(x.fonts);
+    setName(x.name);
+    setImageId(undefined);
+  };
+  const openSet = (set: SharedTheme[], keepCurrent: boolean) => {
+    const before = keepCurrent ? { ...live.current } : undefined;
+    showShared(set[0]);
+    setTab("farbe");
+    setArrival({ name: set[0].name, set, index: 0, before });
+  };
+  /** Im Sammel-Link zu einem anderen Theme wechseln. */
+  const showSharedAt = (i: number) => {
+    const x = arrival?.set?.[i];
+    if (!x) return;
+    showShared(x);
+    setArrival({ ...arrival!, name: x.name, index: i });
+  };
+  /** Alle Themes eines Sammel-Links in die Sammlung – Doppeltes wird übersprungen. */
+  const saveSharedSet = async () => {
+    const set = arrival?.set ?? [];
+    const plan = planMerge({ themes, imageIds: [] }, {
+      themes: set.map((x, i) => ({ id: uid(), name: x.name, settings: x.settings, fonts: x.fonts, created: Date.now() - i })), images: [], invalid: 0,
+    });
+    for (const t of plan.themes) await db.putTheme(t);
+    setThemes((prev) => [...plan.themes, ...prev].sort((a, b) => b.created - a.created));
+    const parts = [tr(plan.themes.length === 1 ? "1 Theme gespeichert" : "{n} Themes gespeichert", { n: plan.themes.length })];
+    if (plan.duplicates) parts.push(tr(plan.duplicates === 1 ? "1 schon vorhanden" : "{n} schon vorhanden", { n: plan.duplicates }));
+    flash(parts.join(" · "), 3500);
+  };
   const openShared = (text: string, keepCurrent = false) => {
     try {
+      const set = readShareSetLink(text);
+      if (set) { openSet(set, keepCurrent); return true; }
       const t = readShareLink(text);
       if (!t) return false;
       const before = keepCurrent ? { ...live.current } : undefined;
@@ -306,7 +344,7 @@ export function useStudio() {
     setArrival(null);
   };
   useEffect(() => {
-    if (location.hash.startsWith("#t=")) {
+    if (/^#ts?=/.test(location.hash)) {
       openShared(location.hash);
       history.replaceState(null, "", location.pathname + location.search);
     }
@@ -314,7 +352,7 @@ export function useStudio() {
     const paste = (e: ClipboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const text = e.clipboardData?.getData("text") ?? "";
-      if (text.includes("#t=") && openShared(text, true)) e.preventDefault();
+      if (/#ts?=/.test(text) && openShared(text, true)) e.preventDefault();
     };
     window.addEventListener("paste", paste);
     return () => window.removeEventListener("paste", paste);
@@ -323,6 +361,8 @@ export function useStudio() {
   // Teilen-Dialog (Link, Text für einen Post, Theme-Datei) für das offene oder ein gespeichertes Theme
   const [share, setShare] = useState<{ name: string; settings: ThemeSettings; fonts: Fonts; image?: string } | null>(null);
   const shareTheme = (n: string, st: ThemeSettings, f: Fonts, imageUrl?: string) => setShare({ name: n, settings: st, fonts: f, image: imageUrl });
+  // Mehrere Themes auf einmal teilen (Auswahl in der Sammlung, Hell/Dunkel-Paar)
+  const [shareSet, setShareSet] = useState<SharedTheme[] | null>(null);
   const copyWith = async (text: string, message: string) => {
     try {
       await copyText(text);
@@ -487,6 +527,10 @@ export function useStudio() {
     deleteTheme,
     importTheme,
     showBackup,
+    shareSet,
+    setShareSet,
+    showSharedAt,
+    saveSharedSet,
     setShowBackup,
     backupCollection,
     restoreCollection,

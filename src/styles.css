@@ -1092,3 +1092,19 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
 .shared-banner { flex: none; flex-wrap: wrap; margin-bottom: 4px; }
 .shared-text { flex: 1 1 320px; min-width: 0; line-height: 1.45; }
 .shared-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.shared-picks { flex: 1 1 100%; display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
+.shared-picks button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.shared-picks .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.share-set { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.share-set li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.share-set .strip { display: flex; flex: none; width: 64px; height: 10px; border-radius: 5px; overflow: hidden; }
+.share-set .strip i { flex: 1; }
+.share-set b { min-width: 0; overflow-wrap: anywhere; }
+.share-set small { color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+/* Sammlung: mehrere Themes zum Teilen auswählen */
+.pick-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 12px; background: var(--panel); }
+.pick-bar > span { min-width: 12ch; }
+.tc-pick { position: relative; display: block; cursor: pointer; }
+.tc-pick input { position: absolute; top: 8px; left: 8px; z-index: 1; width: 20px; height: 20px; accent-color: var(--accent); }
+.theme-card.picked { outline: 2px solid var(--accent); outline-offset: -1px; }

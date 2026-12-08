@@ -11,6 +11,8 @@ import { MoreMenu } from "./components/MoreMenu";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { ShareDialog } from "./components/ShareDialog";
 import { BackupDialog } from "./components/BackupDialog";
+import { ShareSetDialog } from "./components/ShareSetDialog";
+import { withOtherMode } from "./lib/share";
 import { FirstRun } from "./components/FirstRun";
 import { Wallhaven } from "./components/Wallhaven";
 import { hasWallhaven, isTauri } from "./lib/platform";
@@ -31,7 +33,7 @@ const areaIcons = { farbe: Palette, schrift: Type, terminal: SquareTerminal, vor
 export function App() {
   const lang = useLang();          // Sprachwechsel → alles neu zeichnen
   const s = useStudio();
-  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, saveBinary, arrival, setArrival, backFromShared, libOpen, setLibOpen, showBackup, setShowBackup, backupCollection, restoreCollection, systemChoice, setSystemChoice, detected, system } = s;
+  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, saveBinary, arrival, setArrival, backFromShared, libOpen, setLibOpen, showBackup, setShowBackup, shareSet, setShareSet, showSharedAt, saveSharedSet, backupCollection, restoreCollection, systemChoice, setSystemChoice, detected, system } = s;
   const keys = shortcuts();
 
   useBackground({ themes, lang, windows: system === "windows", fonts, prompt, flash });
@@ -94,7 +96,7 @@ export function App() {
 
       <main className="main" id="bereich" tabIndex={-1} role="tabpanel" aria-labelledby={`tab-${tab}`}>
         <UpdateBanner />
-        {arrival && <SharedBanner arrival={arrival} settings={settings} themes={themes} onSave={() => void saveTheme()}
+        {arrival && <SharedBanner arrival={arrival} settings={settings} themes={themes} onSave={() => void saveTheme()} onSaveAll={() => void saveSharedSet()} onShow={showSharedAt}
           onWallpaper={hasWallhaven ? () => setWallhaven({ color: effSource }) : undefined}
           onBack={backFromShared} onClose={() => setArrival(null)} />}
         {tab === "sammlung" && <SammlungPane s={s} />}
@@ -112,7 +114,9 @@ export function App() {
       {showApply && (system === "windows"
         ? <WindowsApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />
         : <LinuxApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />)}
-      {share && <ShareDialog {...share} onClose={() => setShare(null)} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} onDownloadBytes={saveBinary} onFlash={flash} />}
+      {shareSet && <ShareSetDialog themes={shareSet} onClose={() => setShareSet(null)} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} />}
+      {share && <ShareDialog {...share} onClose={() => setShare(null)}
+        onSharePair={() => { setShare(null); setShareSet(withOtherMode(share, (m) => (m === "dark" ? t("dunkel") : t("hell")))); }} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} onDownloadBytes={saveBinary} onFlash={flash} />}
       {showBackup && <BackupDialog themes={themes} images={images} onBackup={backupCollection} onRestore={restoreCollection} onClose={() => setShowBackup(false)} />}
       {showKeys && <ShortcutsDialog singleKeys={singleKeys} onClose={() => setShowKeys(false)} />}
       {showSettings && <SettingsDialog value={app} singleKeys={singleKeys} onSingleKeys={setSingleKeys}
