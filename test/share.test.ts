@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { palette } from "../src/lib/color";
 import { DEFAULT_FONTS, FONT_PRESETS } from "../src/lib/fonts";
 import { postColors, postText, setPostText } from "../src/lib/sharePost";
-import { readShareLink, readShareSetLink, readThemeSetFile, shareLink, shareSetLink, themeSetFile, WEB_URL, withOtherMode } from "../src/lib/share";
+import { readShareLink, readShareSetLink, readThemeSetFile, shareLink, shareSetLink, themeSetFile, WEB_URL } from "../src/lib/share";
 
 describe("Theme-Links", () => {
   const s = { source: "#db79a9", scheme: "vibrant", mode: "light", contrast: 0.2, tune: { hue: -8, chroma: 1.1 }, overrides: { primary: "#00ff00" } } as const;
@@ -43,10 +43,7 @@ describe("Text für einen Post", () => {
 
 describe("Mehrere Themes teilen", () => {
   const a = { name: "Abend", settings: { source: "#4b51ae", scheme: "tonal-spot", mode: "dark", contrast: 0 } as const, fonts: FONT_PRESETS.jetbrains };
-  const set = withOtherMode(a, (m) => (m === "dark" ? "dunkel" : "hell"));
-  it("Paar: zweites Theme im anderen Modus", () => {
-    expect(set.map((x) => [x.name, x.settings.mode])).toEqual([["Abend", "dark"], ["Abend (hell)", "light"]]);
-  });
+  const set = [a, { ...a, name: "Abend (hell)", settings: { ...a.settings, mode: "light" } as const }];
   it("Sammel-Link hin und zurück, kurz dank Kompression; ein einzelner Link ist kein Sammel-Link", () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ ...a, name: `Theme ${i}`, settings: { ...a.settings, source: `#${(0x100000 + i * 4099).toString(16)}` } }));
     const link = shareSetLink(many);

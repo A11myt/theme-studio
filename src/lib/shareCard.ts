@@ -2,10 +2,10 @@
 // Hauptfarben und die 16 Terminalfarben. Wird lokal per Canvas gezeichnet – kein Server, kein Upload.
 // Zwei Formate: „wide“ 1200×630 (Link-Vorschau, X, Mastodon) und „square“ 1080×1080 (Instagram, Reddit-Galerie).
 import { ansi } from "./ansi";
-import { palette, SCHEMES, type ThemeSettings } from "./color";
+import { palette, SCHEMES, type Palette, type ThemeSettings } from "./color";
 import type { Fonts } from "./fonts";
 import { postColors } from "./sharePost";
-import { modeLabel } from "./modes";
+import { inMode, modeLabel, otherMode } from "./modes";
 
 export type CardFormat = "wide" | "square";
 export const CARD_SIZE: Record<CardFormat, { w: number; h: number }> = { wide: { w: 1200, h: 630 }, square: { w: 1080, h: 1080 } };
@@ -25,6 +25,15 @@ export function cardLayout(format: CardFormat): { size: { w: number; h: number }
   const tw = Math.round(shot.w * 0.62), th = Math.round(shot.h * 0.5);
   const term: Rect = { x: shot.x + Math.round((shot.w - tw) / 2), y: shot.y + Math.round((shot.h - th) / 2), w: tw, h: th };
   return { size, pad, shot, info, term };
+}
+
+/** Paar: zwei versetzte Terminals – hinten der andere Modus (oben links), vorne der Standard (unten rechts). */
+export function pairTerms(shot: Rect): { back: Rect; front: Rect } {
+  const w = Math.round(shot.w * 0.56), h = Math.round(shot.h * 0.44);
+  return {
+    back: { x: shot.x + Math.round(shot.w * 0.08), y: shot.y + Math.round(shot.h * 0.12), w, h },
+    front: { x: shot.x + Math.round(shot.w * 0.36), y: shot.y + Math.round(shot.h * 0.44), w, h },
+  };
 }
 
 /** Name gekürzt mit „…“, bis er in die Breite passt. */
@@ -47,39 +56,7 @@ function cover(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: 
   ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, r.x, r.y, r.w, r.h);
 }
 
-export interface CardInput { name: string; settings: ThemeSettings; fonts: Fonts; image?: HTMLImageElement | null }
-
-export function drawCard(canvas: HTMLCanvasElement, format: CardFormat, { name, settings, fonts, image }: CardInput) {
-  const { size, shot, info, term } = cardLayout(format);
-  canvas.width = size.w;
-  canvas.height = size.h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const c = palette(settings);
-  const a = ansi(c, settings);
-  const sans = `"IBM Plex Sans", system-ui, sans-serif`;
-  const mono = fonts.mono ? `"${fonts.mono}", "IBM Plex Mono", monospace` : `"IBM Plex Mono", monospace`;
-
-  // Hintergrund
-  ctx.fillStyle = c.surface;
-  ctx.fillRect(0, 0, size.w, size.h);
-
-  // Bildfläche: Wallpaper oder Verlauf aus den Container-Farben
-  ctx.save();
-  rounded(ctx, shot, 22);
-  ctx.clip();
-  if (image && image.width) cover(ctx, image, shot);
-  else {
-    const g = ctx.createLinearGradient(shot.x, shot.y, shot.x + shot.w, shot.y + shot.h);
-    g.addColorStop(0, c.primary_container);
-    g.addColorStop(0.55, c.secondary_container);
-    g.addColorStop(1, c.tertiary_container);
-    ctx.fillStyle = g;
-    ctx.fillRect(shot.x, shot.y, shot.w, shot.h);
-  }
-  ctx.restore();
-
-  // Mini-Terminal
+function drawTerm(ctx: CanvasRenderingContext2D, term: Rect, c: Palette, a: ReturnType<typeof ansi>, mono: string) {
   ctx.save();
   ctx.shadowColor = "#0008";
   ctx.shadowBlur = 30;
@@ -115,6 +92,47 @@ export function drawCard(canvas: HTMLCanvasElement, format: CardFormat, { name, 
     ctx.fillStyle = col;
     ctx.fill();
   });
+}
+
+export interface CardInput { name: string; settings: ThemeSettings; fonts: Fonts; image?: HTMLImageElement | null }
+
+export function drawCard(canvas: HTMLCanvasElement, format: CardFormat, { name, settings, fonts, image }: CardInput) {
+  const { size, shot, info, term } = cardLayout(format);
+  canvas.width = size.w;
+  canvas.height = size.h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const c = palette(settings);
+  const a = ansi(c, settings);
+  const sans = `"IBM Plex Sans", system-ui, sans-serif`;
+  const mono = fonts.mono ? `"${fonts.mono}", "IBM Plex Mono", monospace` : `"IBM Plex Mono", monospace`;
+
+  // Hintergrund
+  ctx.fillStyle = c.surface;
+  ctx.fillRect(0, 0, size.w, size.h);
+
+  // Bildfläche: Wallpaper oder Verlauf aus den Container-Farben
+  ctx.save();
+  rounded(ctx, shot, 22);
+  ctx.clip();
+  if (image && image.width) cover(ctx, image, shot);
+  else {
+    const g = ctx.createLinearGradient(shot.x, shot.y, shot.x + shot.w, shot.y + shot.h);
+    g.addColorStop(0, c.primary_container);
+    g.addColorStop(0.55, c.secondary_container);
+    g.addColorStop(1, c.tertiary_container);
+    ctx.fillStyle = g;
+    ctx.fillRect(shot.x, shot.y, shot.w, shot.h);
+  }
+  ctx.restore();
+
+  // Mini-Terminal – bei einem Paar zwei: der andere Modus hinten, der Standard vorne
+  if (settings.pair) {
+    const { back, front } = pairTerms(shot);
+    const os = inMode(settings, otherMode(settings.mode)), o = palette(os);
+    drawTerm(ctx, back, o, ansi(o, os), mono);
+    drawTerm(ctx, front, c, a, mono);
+  } else drawTerm(ctx, term, c, a, mono);
 
   // Textspalte
   const wide = format === "wide";
@@ -158,15 +176,20 @@ export function drawCard(canvas: HTMLCanvasElement, format: CardFormat, { name, 
   });
   y += Math.ceil(colors.length / cols) * (ch + gap) + (wide ? 8 : 10);
 
-  // 16 Terminalfarben als Streifen
-  const all = [...a.normal, ...a.bright];
-  const sw = info.w / all.length;
-  const sh = wide ? 26 : 30;
-  ctx.save();
-  rounded(ctx, { x: info.x, y, w: info.w, h: sh }, 8);
-  ctx.clip();
-  all.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(info.x + i * sw, y, sw + 1, sh); });
-  ctx.restore();
+  // 16 Terminalfarben als Streifen – bei einem Paar zwei schmalere (Standard oben, anderer Modus darunter)
+  const otherSettings = inMode(settings, otherMode(settings.mode));
+  const stripes = settings.pair ? [a, ansi(palette(otherSettings), otherSettings)] : [a];
+  const sh = settings.pair ? (wide ? 16 : 18) : (wide ? 26 : 30);
+  for (const set of stripes) {
+    const all = [...set.normal, ...set.bright];
+    const sw = info.w / all.length;
+    ctx.save();
+    rounded(ctx, { x: info.x, y, w: info.w, h: sh }, settings.pair ? 6 : 8);
+    ctx.clip();
+    all.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(info.x + i * sw, y, sw + 1, sh); });
+    ctx.restore();
+    y += sh + 4;
+  }
 
   // Fußzeile: Schrift links, Marke rechts
   const foot = info.y + info.h - 4;

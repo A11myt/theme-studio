@@ -343,6 +343,12 @@ kbd { font: 500 .7rem var(--mono); border: 1px solid var(--line); border-radius:
 .tc-preview { padding: 0; border: 0; background: none; border-radius: 9px; overflow: hidden; }
 .tc-body { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; }
 .tc-body .strip { grid-column: 1 / -1; }
+.tc-body .tc-strips { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tc-strips .strip { grid-column: auto; }
+/* Paar: zweite Hälfte diagonal über die erste gelegt */
+.tc-pair { display: block; position: relative; }
+.tc-pair-other { position: absolute; inset: 0; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+.tc-pair-other .desk { width: 100%; height: 100%; }
 .tc-name { display: grid; min-width: 0; cursor: text; }
 .tc-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-name small { color: var(--muted); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

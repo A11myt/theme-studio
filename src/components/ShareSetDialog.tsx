@@ -1,4 +1,4 @@
-// Mehrere Themes auf einmal teilen (Auswahl in der Sammlung oder Hell/Dunkel-Paar): ein Link, ein Text für einen Post
+// Mehrere Themes auf einmal teilen (Auswahl in der Sammlung): ein Link, ein Text für einen Post
 // und eine Datei. Wer den Link öffnet, kann zwischen den Themes wechseln und alle auf einmal speichern.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";

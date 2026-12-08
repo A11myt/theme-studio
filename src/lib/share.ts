@@ -26,7 +26,7 @@ export function readShareLink(text: string): ReturnType<typeof parseThemeFile> |
   return parseThemeFile(fromB64Url(m[1]));
 }
 
-// ── Mehrere Themes auf einmal (z. B. hell + dunkel als Paar): komprimiert hinter #ts= bzw. als eine Datei ──
+// ── Mehrere Themes auf einmal (Auswahl aus der Sammlung): komprimiert hinter #ts= bzw. als eine Datei ──
 
 export interface SharedTheme { name: string; settings: ThemeSettings; fonts?: Fonts }
 
@@ -71,10 +71,4 @@ export function themeSetFile(themes: SharedTheme[]): { filename: string; text: s
 export function readThemeSetFile(text: string): SharedTheme[] | null {
   try { if (JSON.parse(text)?.kind !== SET_KIND) return null; } catch { return null; }
   return parseSet(text);
-}
-
-/** Zum Paar ergänzen: dasselbe Theme im anderen Modus (hell ↔ dunkel). */
-export function withOtherMode(x: SharedTheme, label: (mode: "dark" | "light") => string): SharedTheme[] {
-  const other = x.settings.mode === "dark" ? "light" : "dark";
-  return [x, { ...x, name: `${x.name} (${label(other)})`, settings: { ...x.settings, mode: other } }];
 }
