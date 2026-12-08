@@ -53,7 +53,11 @@ Step by step: **[User guide](docs/USER-GUIDE.md)** (quick start, Windows, Linux 
   oh-my-posh and powerlevel10k prompt, kitty, Alacritty, foot, Ghostty, WezTerm, GTK 3/4, Hyprland, Waybar,
   fuzzel, rofi, mako, dunst, btop, base16 YAML, pywal `colors.json`, Xresources, CSS variables, and your own
   templates (`{{colors.<role>.<variant>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
-- **Collection** with favorites, search and sorting; **share themes as links**; undo/redo; random theme
+- **Collection** with favorites, search and sorting; undo/redo; random theme
+- **Share and take along**: link, ready-made post text (plain/Markdown), theme card as PNG and theme file;
+  several themes (e.g. light + dark) as one link; shared links arrive with a bar to save them or go back;
+  **back up & restore** the whole collection as a ZIP, merged without duplicates
+  ([user guide](docs/USER-GUIDE.md#share-and-take-along))
 - **Accessible**: full keyboard support, focus handling in dialogs, labelled controls, WCAG contrasts,
   shortcut overview with `?`, single-key shortcuts can be turned off
 
