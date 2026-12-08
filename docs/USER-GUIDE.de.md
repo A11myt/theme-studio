@@ -11,6 +11,7 @@ etwas nicht klappt. Funktionsüberblick: [README](../README.de.md).
   - [Eingebaut (ohne eigene Skripte)](#eingebaut-ohne-eigene-skripte)
   - [Eigene Skripte (wallthemes + fontgen)](#eigene-skripte-wallthemes--fontgen)
 - [Exportieren ohne Anwenden](#exportieren-ohne-anwenden)
+- [Teilen und mitnehmen](#teilen-und-mitnehmen)
 - [Datenschutz und offline](#datenschutz-und-offline)
 - [Probleme lösen](#probleme-lösen)
 
@@ -183,10 +184,39 @@ bash install.sh --yes      # ohne Nachfrage
 bash install.sh --undo     # Stand vor dem letzten Lauf wiederherstellen
 ```
 
+## Teilen und mitnehmen
+
+**⋯ Mehr › Teilen …** (oder ⋯ an einer Karte der Sammlung) öffnet den Teilen-Dialog für ein Theme:
+
+- **Link** – das ganze Theme (Farben, Variante, Feinjustierung, Überschreibungen, Schriften; ohne Bild) steckt im
+  Link nach `#`. Nichts wird hochgeladen. Wer ihn öffnet, sieht das Theme sofort; in der App genügt Einfügen (`Strg+V`).
+- **Text für einen Post** – Name, Variante, Hauptfarben und Link, schlicht oder als Markdown mit Farbtabelle
+  (Reddit, GitHub, Discord).
+- **Bild** – eine Theme-Karte als PNG, quer 1200×630 oder quadratisch 1080×1080: Wallpaper, Mini-Terminal,
+  Hauptfarben und die 16 Terminalfarben. Kopieren oder herunterladen – für Orte, an denen Links keine Vorschau zeigen.
+- **Datei** – die Theme-Datei (`.theme.json`), überall importierbar, auch offline.
+- **Mit heller/dunkler Fassung als Paar teilen …** – dasselbe Theme in beiden Modi als ein Link.
+
+**Mehrere Themes auf einmal:** Sammlung › ⋯ › **Mehrere teilen …**, Themes ankreuzen, **Teilen …**. Es gibt einen
+Link, einen Post-Text (eine Zeile je Theme) und eine Datei (`theme-studio-N-themes.theme.json`) für alle – bis zu 24.
+
+**Kommt ein geteilter Link an** (geöffnet oder eingefügt), sagt oben eine Leiste, was geöffnet wurde, und bietet
+die nächsten Schritte an: **In Sammlung speichern**, **Passendes Wallpaper suchen** (Desktop-App) und – wenn du ihn
+eingefügt hast, während dein eigenes Theme offen war – **Zurück zu meinem Theme**, das dein vorheriges Theme samt Bild
+wiederherstellt. Bei mehreren Themes klickst du in der Leiste durch und speicherst mit **Alle speichern** auf
+einmal; was du schon hast, wird übersprungen.
+
+**Sammlung sichern:** Sammlung › ⋯ › **Sichern & wiederherstellen …** (auch unter ⚙ Einstellungen).
+**Sicherung herunterladen** speichert eine ZIP mit allen gespeicherten Themes – samt Favoriten, Schriften und
+Überschreibungen – und auf Wunsch den Wallpapern aus der Bildbibliothek. **Sicherung öffnen …** auf einem anderen
+Rechner (oder nach dem Löschen der Browserdaten) führt zusammen: Deine Themes bleiben, schon vorhandene werden
+übersprungen, nichts wird überschrieben. Die ZIP einfach auf die Bildbibliothek zu ziehen geht auch.
+
 ## Datenschutz und offline
 
 Theme Studio hat kein Konto und sendet keine Nutzungsdaten. Bilder, Themes und die Sammlung bleiben auf deinem Gerät.
 Ein geteilter Theme-Link trägt das Theme im Teil nach `#` – den schicken Browser nicht an den Server.
+Sicherungen der Sammlung sind ZIP-Dateien auf deiner Festplatte – sie landen nur dort, wohin du sie bringst.
 
 Ins Internet geht die App nur hier:
 

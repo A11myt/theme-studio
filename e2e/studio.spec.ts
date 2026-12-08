@@ -278,7 +278,7 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await expect(page.locator(".main")).toContainText("sample");
   // wenige Themes: Tipp-Karte füllt die leere Fläche, „Neues Theme bauen“ führt zum Bereich Farbe
   const tip = page.locator(".collection-tip");
-  await expect(tip).toContainText("Link kopieren");
+  await expect(tip).toContainText("Teilen …");
   await expect(tip.getByRole("button", { name: "Theme-Datei importieren …" })).toBeVisible();
   // kurze Seite: die Kopfleiste darf nicht auf die Fensterhöhe gestreckt werden (Grid verteilte früher den Rest)
   const topHeight = (await page.locator("header.top").boundingBox())!.height;
@@ -291,6 +291,200 @@ test("Theme speichern landet in der Sammlung", async ({ page, errors }) => {
   await shot(page, "09-sammlung");
   await tip.getByRole("button", { name: "Neues Theme bauen" }).click();
   await expect(page.getByRole("tab", { name: /Farbe/ })).toHaveAttribute("aria-selected", "true");
+  void errors;
+});
+
+test("Sammlung sichern und wiederherstellen: ZIP mit Themes und Wallpaper, Zusammenführen ohne Duplikate", async ({ page, errors }) => {
+  await loadSample(page);
+  await page.locator("header").getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("tab", { name: /Sammlung/ }).click();
+  await page.getByRole("button", { name: "Weitere Aktionen für die Sammlung" }).click();
+  await page.getByRole("menuitem", { name: "Sichern & wiederherstellen …" }).click();
+  const dlg = page.getByRole("dialog", { name: "Sammlung sichern & wiederherstellen" });
+  await expect(dlg.getByTestId("backup-summary")).toHaveText("1 Theme · 1 Bild in der Bibliothek");
+  await expect(dlg.getByRole("checkbox", { name: /Wallpaper mitsichern/ })).toBeChecked();
+  await shot(page, "16-sammlung-sichern");
+
+  const dl = page.waitForEvent("download");
+  await dlg.getByRole("button", { name: "Sicherung herunterladen" }).click();
+  const file = await (await dl).path();
+  expect((await dl).suggestedFilename()).toMatch(/^theme-studio-sammlung-\d{4}-\d{2}-\d{2}\.zip$/);
+  const zip = unzipSync(fs.readFileSync(file));
+  const index = JSON.parse(Buffer.from(zip["theme-studio-sammlung.json"]).toString());
+  expect(index.themes.map((t: { name: string }) => t.name)).toEqual(["sample"]);
+  expect(Object.keys(zip).filter((f) => f.startsWith("images/"))).toHaveLength(1);
+
+  // dieselbe Sicherung noch einmal: nichts doppelt
+  await dlg.locator("input[type=file]").setInputFiles({ name: "sicherung.zip", mimeType: "application/zip", buffer: fs.readFileSync(file) });
+  await expect(dlg.getByRole("status")).toHaveText("0 Themes übernommen · 1 schon vorhanden");
+  await dlg.getByRole("button", { name: "Schließen" }).last().click();
+
+  // Theme und Bild löschen → leere Sammlung → aus der Sicherung zurück
+  await page.getByRole("button", { name: "Weitere Aktionen für sample" }).click();
+  await page.getByRole("menuitem", { name: "Löschen …" }).click();
+  await page.locator(".theme-card").getByRole("button", { name: "Löschen" }).click();
+  await expect(page.locator(".empty-state")).toBeVisible();
+  await page.locator(".empty-state").getByRole("button", { name: "Sicherung wiederherstellen …" }).click();
+  await dlg.locator("input[type=file]").setInputFiles({ name: "sicherung.zip", mimeType: "application/zip", buffer: fs.readFileSync(file) });
+  await expect(dlg.getByRole("status")).toHaveText("1 Theme übernommen");
+  await dlg.getByRole("button", { name: "Schließen" }).last().click();
+  await expect(page.locator(".theme-card .tc-name")).toHaveText(/sample/);
+  await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
+
+  // Einstieg auch über die Einstellungen; eine fremde Datei wird verständlich abgelehnt
+  await page.getByRole("button", { name: "Einstellungen" }).first().click();
+  await page.getByRole("button", { name: "Sichern & wiederherstellen …" }).click();
+  await dlg.locator("input[type=file]").setInputFiles({ name: "x.zip", mimeType: "application/zip", buffer: Buffer.from("kein zip") });
+  await expect(dlg.getByRole("status")).toContainText("Wiederherstellen fehlgeschlagen: keine ZIP-Datei");
+  void errors;
+});
+
+test("Teilen: Link, Text für einen Post und Theme-Datei; der Link öffnet das Theme wieder", async ({ page, context, errors }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await loadSample(page);
+  await page.locator("header").getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
+  await page.getByRole("menuitem", { name: "Teilen …" }).click();
+  const dialog = page.getByRole("dialog", { name: "Theme teilen" });
+  await expect(dialog).toContainText("sample");
+  const link = await dialog.getByRole("textbox", { name: "Theme-Link" }).inputValue();
+  expect(link).toMatch(/#t=[A-Za-z0-9_-]+$/);
+  await dialog.getByRole("button", { name: "Link kopieren" }).click();
+  await expect(page.locator(".toast")).toContainText("Link kopiert");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  // Text für einen Post: schlicht und als Markdown mit Farbtabelle, beide enden mit dem Link
+  const post = dialog.getByRole("textbox", { name: "Text für einen Post" });
+  await expect(post).toHaveValue(/^sample – Tonal Spot · dunkel\nPrimär #[0-9a-f]{6}/);
+  await expect(post).toHaveValue(new RegExp(`Theme öffnen: ${link.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+  await dialog.getByRole("button", { name: "Markdown" }).click();
+  await expect(post).toHaveValue(/\| Primär \| `#[0-9a-f]{6}` \|/);
+  await shot(page, "13-teilen");
+  await dialog.getByRole("button", { name: "Text kopieren" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[Theme öffnen](");
+  // Theme-Karte als Bild: quer 1200×630, quadratisch 1080×1080 (PNG-Kopf: Breite/Höhe ab Byte 16)
+  const card = dialog.getByRole("img", { name: "Vorschau der Theme-Karte" });
+  await expect(card).toHaveAttribute("data-ready", "true");
+  await card.scrollIntoViewIfNeeded();
+  await shot(page, "13b-teilen-bild");
+  const pngSize = async (d: import("@playwright/test").Download) => {
+    const b = fs.readFileSync((await d.path())!);
+    await d.saveAs(path.join(SHOTS, test.info().project.name, `14-karte-${d.suggestedFilename()}`));   // zum Ansehen
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  };
+  let pngDl = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Bild herunterladen" }).click();
+  expect((await pngDl).suggestedFilename()).toBe("sample.card.png");
+  expect(await pngSize(await pngDl)).toEqual([1200, 630]);
+  await dialog.getByRole("button", { name: /Quadrat/ }).click();
+  await expect(card).toHaveAttribute("data-ready", "true");
+  pngDl = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Bild herunterladen" }).click();
+  expect(await pngSize(await pngDl)).toEqual([1080, 1080]);
+  await dialog.getByRole("button", { name: "Bild kopieren" }).click();
+  await expect(page.locator(".toast")).toContainText("Bild kopiert");
+  // Theme-Datei
+  const dl = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Theme-Datei herunterladen" }).click();
+  expect((await dl).suggestedFilename()).toBe("sample.theme.json");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // Link in einem frischen Tab öffnen → gleiches Theme
+  const before = await accent(page);
+  const fresh = await context.newPage();
+  await fresh.goto(link.replace(/^https?:\/\/[^/]+/, ""));
+  const banner = fresh.getByRole("status", { name: "Geteiltes Theme" });
+  await expect(banner).toContainText("Geteiltes Theme „sample“ geöffnet.");
+  await expect.poll(() => accent(fresh)).toBe(before);
+  // frisch geöffnet: kein „Zurück“ (es gab vorher nichts), speichern führt in die Sammlung
+  await expect(banner.getByRole("button", { name: "Zurück zu meinem Theme" })).toHaveCount(0);
+  await shot(fresh, "15-geteilt-angekommen");
+  await banner.getByRole("button", { name: "In Sammlung speichern" }).click();
+  await expect(banner).toContainText("schon in deiner Sammlung");
+  await expect(fresh.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
+  await banner.getByRole("button", { name: "Hinweis schließen" }).click();
+  await expect(banner).toBeHidden();
+  await fresh.close();
+  // Link einfügen, während ein anderes Theme offen ist → „Zurück zu meinem Theme“ stellt es wieder her
+  await page.getByRole("button", { name: "Hell", exact: true }).click();
+  const mine = await accent(page);
+  await page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", text);
+    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data }));
+  }, link);
+  const pasted = page.getByRole("status", { name: "Geteiltes Theme" });
+  await expect(pasted).toBeVisible();
+  await expect.poll(() => accent(page)).toBe(before);
+  await pasted.getByRole("button", { name: "Zurück zu meinem Theme" }).click();
+  await expect(pasted).toBeHidden();
+  await expect.poll(() => accent(page)).toBe(mine);
+  void errors;
+});
+
+test("Mehrere Themes teilen: Auswahl in der Sammlung, ein Link für alle, Ankunft mit Wechseln und „Alle speichern“", async ({ page, errors }) => {
+  await loadSample(page);
+  const header = page.locator("header");
+  await header.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("button", { name: "Hell", exact: true }).click();
+  await page.getByRole("textbox", { name: "Name des Themes" }).fill("sample hell");
+  await header.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("tab", { name: /Sammlung/ }).click();
+  await page.getByRole("button", { name: "Weitere Aktionen für die Sammlung" }).click();
+  await page.getByRole("menuitem", { name: "Mehrere teilen …" }).click();
+  const bar = page.getByRole("region", { name: "Auswahl zum Teilen" });
+  await expect(bar.getByRole("button", { name: "Teilen …" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: "sample auswählen" }).check();
+  await page.getByRole("checkbox", { name: "sample hell auswählen" }).check();
+  await expect(bar.getByTestId("pick-count")).toHaveText("2 Themes ausgewählt");
+  await shot(page, "17-sammlung-auswahl");
+  await bar.getByRole("button", { name: "Teilen …" }).click();
+  const dlg = page.getByRole("dialog", { name: "Mehrere Themes teilen" });
+  await expect(dlg.getByRole("heading", { level: 2 })).toHaveText("2 Themes teilen");
+  await expect(dlg.getByRole("textbox", { name: "Text für einen Post" })).toHaveValue(/• sample hell – .* · hell/);
+  await shot(page, "17b-mehrere-teilen");
+  const link = await dlg.getByRole("textbox", { name: "Link für alle Themes" }).inputValue();
+  expect(link).toContain("#ts=");
+  const dl = page.waitForEvent("download");
+  await dlg.getByRole("button", { name: "Datei herunterladen" }).click();
+  expect((await dl).suggestedFilename()).toBe("theme-studio-2-themes.theme.json");
+  const setFile = fs.readFileSync(await (await dl).path());
+  await page.keyboard.press("Escape");
+  await expect(dlg).toBeHidden();
+  await expect(bar).toBeHidden();
+
+  // Ein Theme löschen, dann den Link einfügen → Leiste mit beiden, „Alle speichern (1)“
+  await page.getByRole("button", { name: "Weitere Aktionen für sample hell" }).click();
+  await page.getByRole("menuitem", { name: "Löschen …" }).click();
+  await page.locator(".theme-card").getByRole("button", { name: "Löschen" }).click();
+  await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("1");
+  await page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", text);
+    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data }));
+  }, link);
+  const banner = page.getByRole("status", { name: "Geteilte Themes" });
+  await expect(banner).toContainText("2 geteilte Themes geöffnet.");
+  // Reihenfolge wie in der Sammlung (neueste zuerst): offen ist „sample hell“, Wechsel zu „sample“
+  await expect(banner.getByRole("button", { name: "sample hell" })).toHaveAttribute("aria-pressed", "true");
+  const first = await accent(page);
+  await banner.getByRole("button", { name: "sample", exact: true }).click();
+  await expect(banner.getByRole("button", { name: "sample", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => accent(page)).not.toBe(first);
+  await shot(page, "17c-mehrere-angekommen");
+  await banner.getByRole("button", { name: "Alle speichern (1)" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "1 Theme gespeichert · 1 schon vorhanden" })).toBeVisible();
+  await expect(banner).toContainText("Alle sind schon in deiner Sammlung.");
+  await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("2");
+  await banner.getByRole("button", { name: "Hinweis schließen" }).click();
+
+  // Die Datei öffnet sich genauso; aus dem Teilen-Dialog geht es als Hell/Dunkel-Paar weiter
+  await page.locator("header input[type=file]").setInputFiles({ name: "set.theme.json", mimeType: "application/json", buffer: setFile });
+  await expect(banner).toContainText("2 geteilte Themes geöffnet.");
+  await banner.getByRole("button", { name: "sample", exact: true }).click();
+  await header.getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
+  await page.getByRole("menuitem", { name: "Teilen …" }).click();
+  await page.getByRole("button", { name: "Mit heller Fassung als Paar teilen …" }).click();
+  await expect(dlg.getByRole("heading", { level: 2 })).toHaveText("2 Themes teilen");
+  await expect(dlg.getByRole("list", { name: "Themes" })).toContainText("sample (hell)");
   void errors;
 });
 

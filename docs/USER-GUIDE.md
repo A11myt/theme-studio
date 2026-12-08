@@ -11,6 +11,7 @@ something does not work. Feature overview: [README](../README.md).
   - [Built-in (no scripts needed)](#built-in-no-scripts-needed)
   - [Own scripts (wallthemes + fontgen)](#own-scripts-wallthemes--fontgen)
 - [Exports without applying](#exports-without-applying)
+- [Share and take along](#share-and-take-along)
 - [Privacy and offline use](#privacy-and-offline-use)
 - [Troubleshooting](#troubleshooting)
 
@@ -177,10 +178,38 @@ bash install.sh --yes      # without asking
 bash install.sh --undo     # restore the state before the last run
 ```
 
+## Share and take along
+
+**⋯ More › Share …** (or ⋯ on a card in the Collection) opens the share dialog for one theme:
+
+- **Link** – the whole theme (colors, variant, fine-tuning, overrides, fonts; no image) sits in the link after
+  `#`. Nothing is uploaded. Whoever opens it sees the theme right away; in the app pasting it (`Ctrl+V`) is enough.
+- **Text for a post** – name, variant, main colors and the link, as plain text or as Markdown with a color table
+  (Reddit, GitHub, Discord).
+- **Image** – a theme card as PNG, landscape 1200×630 or square 1080×1080: wallpaper, mini terminal, main colors
+  and the 16 terminal colors. Copy it or download it – for places where links show no preview.
+- **File** – the theme file (`.theme.json`), importable anywhere, also offline.
+- **Share as a pair with the light/dark version …** – the same theme in both modes as one link.
+
+**Several themes at once:** Collection › ⋯ › **Share several …**, tick the themes, **Share …**. You get one link,
+one post text (one line per theme) and one file (`theme-studio-N-themes.theme.json`) for all of them – up to 24.
+
+**When a shared link arrives** (opened or pasted), a bar at the top says what was opened and offers the next
+steps: **Save to collection**, **Find a matching wallpaper** (desktop app) and – when you pasted it while working
+on your own theme – **Back to my theme**, which restores what you had open including its image. With several
+themes you click through them in the bar and **Save all** in one go; themes you already have are skipped.
+
+**Back up the collection:** Collection › ⋯ › **Back up & restore …** (also in ⚙ Settings). **Download backup**
+saves one ZIP with all saved themes – favorites, fonts and overrides included – and optionally the wallpapers from
+the image library. **Open backup …** on another computer (or after clearing the browser data) merges it: your
+existing themes stay, ones you already have are skipped, nothing is overwritten. Dropping the ZIP on the image
+library works too.
+
 ## Privacy and offline use
 
 Theme Studio has no account and sends no usage data. Images, themes and the collection stay on your device.
 A shared theme link carries the theme in the part after `#`, which browsers do not send to the server.
+Backups of the collection are ZIP files on your disk – they go wherever you take them, nowhere else.
 
 The app only goes online when:
 

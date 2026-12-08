@@ -8,6 +8,17 @@ you bump the version.
 ## [Unreleased]
 
 ### Added
+- Share dialog (⋯ More › Share …, and ⋯ on every Collection card) instead of a silent “copy link”: the link,
+  a ready-made post text (plain or Markdown with a color table) and the theme file.
+- Theme card as an image in the share dialog: PNG 1200×630 or 1080×1080 with wallpaper, mini terminal, main colors
+  and the 16 terminal colors – copy or download. Drawn locally, nothing is uploaded.
+- Shared links now arrive with a bar: *Save to collection*, *Find a matching wallpaper* and – when pasted over
+  your own theme – *Back to my theme*, which restores what you had open.
+- Share several themes at once: Collection › ⋯ › Share several …, or *Share as a pair with the light/dark version*
+  in the share dialog. One link (compressed, `#ts=`), one post text and one file for all; on arrival you click
+  through them and *Save all* (duplicates skipped).
+- Back up & restore the collection (Collection › ⋯, or Settings): one ZIP with all themes and optionally the
+  wallpapers; restoring merges – existing themes stay, duplicates are skipped, nothing is overwritten.
 - Export: **All as ZIP** saves every file of the current selection (hidden formats too, plus the VS Code
   extension, prompt and own templates) as one theme package, sorted into `windows/`, `linux/`, `vscode/` and
   `general/`, with a `README.md` saying where each file goes.
@@ -59,6 +70,7 @@ you bump the version.
   (`--filesystem=xdg-config/kitty` …), so the built-in way works in the sandbox without `flatpak-spawn`.
 
 ### Fixed
+- A new notification could disappear too early because the previous one's timer cleared it.
 - Web version and landing page show the real Theme Studio icon (four color dots) as favicon and logo. The
   landing page used to show a leftover logo from the project template; the web app had no favicon at all.
   Unused template placeholder images are gone.

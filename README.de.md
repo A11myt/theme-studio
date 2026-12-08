@@ -53,7 +53,11 @@ Schritt für Schritt: **[Handbuch](docs/USER-GUIDE.de.md)** (Schnellstart, Windo
   komorebi-Theme, oh-my-posh- und powerlevel10k-Prompt, kitty, Alacritty, foot, Ghostty, WezTerm, GTK 3/4,
   Hyprland, Waybar, fuzzel, rofi, mako, dunst, btop, base16-YAML, pywal `colors.json`, Xresources,
   CSS-Variablen und eigene Vorlagen (`{{colors.<rolle>.<variante>.<format>}}`, `{{fonts.*}}`, `{{mode}}`)
-- **Sammlung** mit Favoriten, Suche und Sortierung; **Themes als Link teilen**; Rückgängig/Wiederholen; Zufall
+- **Sammlung** mit Favoriten, Suche und Sortierung; Rückgängig/Wiederholen; Zufall
+- **Teilen und mitnehmen**: Link, fertiger Post-Text (schlicht/Markdown), Theme-Karte als PNG und Theme-Datei;
+  mehrere Themes (z. B. hell + dunkel) als ein Link; geteilte Links kommen mit einer Leiste zum Speichern oder
+  Zurückgehen an; die ganze Sammlung als ZIP **sichern & wiederherstellen**, ohne Duplikate zusammengeführt
+  ([Handbuch](docs/USER-GUIDE.de.md#teilen-und-mitnehmen))
 - **Barrierefrei**: komplett per Tastatur, Fokus in Dialogen, beschriftete Bedienelemente, WCAG-Kontraste,
   Kürzel-Übersicht mit `?`, Einzeltasten-Kürzel abschaltbar
 
