@@ -141,7 +141,13 @@ export function useStudio() {
   const image = images.find((i) => i.id === imageId);
   const pal = useMemo(() => palette(settings), [settings]);
 
-  const flash = (msg: string, ms = 1800) => { setToast(msg); setTimeout(() => setToast(""), ms); };
+  // Hinweis unten: ein neuer ersetzt den alten samt dessen Ablaufzeit (sonst löschte der alte Timer den neuen zu früh)
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const flash = (msg: string, ms = 1800) => {
+    clearTimeout(toastTimer.current);
+    setToast(msg);
+    toastTimer.current = setTimeout(() => setToast(""), ms);
+  };
   const update = (patch: Partial<ThemeSettings>) => setSettings((s) => ({ ...s, ...patch }));
 
   function selectImage(i: StoredImage) {
@@ -289,8 +295,8 @@ export function useStudio() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Teilen-Dialog (Link, Text für einen Post, Theme-Datei) für das offene oder ein gespeichertes Theme
-  const [share, setShare] = useState<{ name: string; settings: ThemeSettings; fonts: Fonts } | null>(null);
-  const shareTheme = (n: string, st: ThemeSettings, f: Fonts) => setShare({ name: n, settings: st, fonts: f });
+  const [share, setShare] = useState<{ name: string; settings: ThemeSettings; fonts: Fonts; image?: string } | null>(null);
+  const shareTheme = (n: string, st: ThemeSettings, f: Fonts, imageUrl?: string) => setShare({ name: n, settings: st, fonts: f, image: imageUrl });
   const copyWith = async (text: string, message: string) => {
     try {
       await copyText(text);

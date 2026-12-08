@@ -29,7 +29,7 @@ const areaIcons = { farbe: Palette, schrift: Type, terminal: SquareTerminal, vor
 export function App() {
   const lang = useLang();          // Sprachwechsel → alles neu zeichnen
   const s = useStudio();
-  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, libOpen, setLibOpen, systemChoice, setSystemChoice, detected, system } = s;
+  const { images, themes, imageId, settings, name, setName, busy, toast, wallhaven, setWallhaven, showApply, setShowApply, fonts, app, setApp, showSettings, setShowSettings, showKeys, setShowKeys, prompt, setPrompt, showWizard, setShowWizard, tab, setTab, canUndo, canRedo, undo, redo, urls, image, pal, flash, selectImage, addImages, deleteImage, saveTheme, importTheme, surprise, addTemplates, effSource, importInput, TABS, singleKeys, setSingleKeys, themeName, shareTheme, share, setShare, copyWith, saveFile, saveBinary, libOpen, setLibOpen, systemChoice, setSystemChoice, detected, system } = s;
   const keys = shortcuts();
 
   useBackground({ themes, lang, windows: system === "windows", fonts, prompt, flash });
@@ -71,7 +71,7 @@ export function App() {
           <MoreMenu text={t("Mehr")} items={[
             { label: t("Zufälliges Theme"), hint: singleKeys ? "Z" : undefined, onSelect: surprise },
             { label: t("Theme-Datei importieren …"), onSelect: () => importInput.current?.click() },
-            { label: t("Teilen …"), onSelect: () => shareTheme(themeName, settings, fonts) },
+            { label: t("Teilen …"), onSelect: () => shareTheme(themeName, settings, fonts, image ? urls[image.id] : undefined) },
             { label: t("Tastenkürzel"), hint: singleKeys ? "?" : undefined, onSelect: () => setShowKeys(true) },
           ]} />
           <input ref={importInput} type="file" accept=".json,application/json" hidden
@@ -107,7 +107,7 @@ export function App() {
       {showApply && (system === "windows"
         ? <WindowsApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />
         : <LinuxApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />)}
-      {share && <ShareDialog {...share} onClose={() => setShare(null)} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} />}
+      {share && <ShareDialog {...share} onClose={() => setShare(null)} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} onDownloadBytes={saveBinary} onFlash={flash} />}
       {showKeys && <ShortcutsDialog singleKeys={singleKeys} onClose={() => setShowKeys(false)} />}
       {showSettings && <SettingsDialog value={app} singleKeys={singleKeys} onSingleKeys={setSingleKeys}
         system={systemChoice ?? "auto"} detected={detected} onSystem={setSystemChoice} onClose={() => setShowSettings(false)}

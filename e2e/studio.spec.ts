@@ -315,6 +315,27 @@ test("Teilen: Link, Text für einen Post und Theme-Datei; der Link öffnet das T
   await shot(page, "13-teilen");
   await dialog.getByRole("button", { name: "Text kopieren" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[Theme öffnen](");
+  // Theme-Karte als Bild: quer 1200×630, quadratisch 1080×1080 (PNG-Kopf: Breite/Höhe ab Byte 16)
+  const card = dialog.getByRole("img", { name: "Vorschau der Theme-Karte" });
+  await expect(card).toHaveAttribute("data-ready", "true");
+  await card.scrollIntoViewIfNeeded();
+  await shot(page, "13b-teilen-bild");
+  const pngSize = async (d: import("@playwright/test").Download) => {
+    const b = fs.readFileSync((await d.path())!);
+    await d.saveAs(path.join(SHOTS, test.info().project.name, `14-karte-${d.suggestedFilename()}`));   // zum Ansehen
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  };
+  let pngDl = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Bild herunterladen" }).click();
+  expect((await pngDl).suggestedFilename()).toBe("sample.card.png");
+  expect(await pngSize(await pngDl)).toEqual([1200, 630]);
+  await dialog.getByRole("button", { name: /Quadrat/ }).click();
+  await expect(card).toHaveAttribute("data-ready", "true");
+  pngDl = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Bild herunterladen" }).click();
+  expect(await pngSize(await pngDl)).toEqual([1080, 1080]);
+  await dialog.getByRole("button", { name: "Bild kopieren" }).click();
+  await expect(page.locator(".toast")).toContainText("Bild kopiert");
   // Theme-Datei
   const dl = page.waitForEvent("download");
   await dialog.getByRole("button", { name: "Theme-Datei herunterladen" }).click();
