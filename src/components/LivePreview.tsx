@@ -8,6 +8,7 @@ import { TerminalPreview } from "./TerminalPreview";
 import { SCHEMES } from "../lib/color";
 import type { Studio } from "../useStudio";
 import { t } from "../lib/i18n";
+import { modeLabel } from "../lib/modes";
 
 export type PreviewView = "desktop" | "terminal" | "apps";
 
@@ -56,7 +57,7 @@ export function LivePreview({ s, initial, actions, notice, footer, onDropFiles }
         </div>
         <p className="stage-title">
           <b>{SCHEMES[settings.scheme].label}</b>
-          <span>{settings.mode === "dark" ? t("dunkel") : t("hell")}</span>
+          <span>{modeLabel(settings)}</span>
         </p>
         <span className="grow" />
         {actions}

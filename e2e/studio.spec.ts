@@ -147,6 +147,23 @@ test("Niedriger Kontrast warnt direkt am Regler", async ({ page, errors }) => {
   void errors;
 });
 
+test("Hell + dunkel als Paar: beide Hälften im Bereich Farbe, Vorschau nebeneinander, Bezeichnung überall", async ({ page, errors }) => {
+  await loadSample(page);
+  const pair = page.getByRole("checkbox", { name: /Hell \+ dunkel als Paar/ });
+  await pair.check();
+  const peek = page.locator(".pair-peek .pair-half");
+  await expect(peek).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /Dunkel.*Standard/ })).toHaveAttribute("aria-pressed", "true");
+  await peek.first().scrollIntoViewIfNeeded();
+  await shot(page, "02d-farbe-paar");
+  await page.getByRole("tab", { name: /Vorschau/ }).click();
+  const tabs = page.getByRole("tablist", { name: "Ansicht" });
+  if (await tabs.isVisible()) await tabs.getByRole("tab", { name: "Desktop" }).click();
+  await expect(page.getByRole("checkbox", { name: "Hell und dunkel nebeneinander" })).toBeChecked();
+  await expect(page.locator(".stage-title")).toContainText("hell + dunkel");
+  void errors;
+});
+
 test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   await loadSample(page);
 

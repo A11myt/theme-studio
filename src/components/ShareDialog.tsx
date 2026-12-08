@@ -95,7 +95,7 @@ export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onD
                 <button type="button" className="ghost" onClick={() => void navigator.share({ title: name, text: t("Theme „{name}“ aus Theme Studio", { name }), url: link }).catch(() => undefined)}>{t("Teilen …")}</button>
               )}
             </div>
-            {onSharePair && (
+            {onSharePair && !settings.pair && (
               <div className="share-row end">
                 <button type="button" className="ghost" onClick={onSharePair}>
                   {settings.mode === "dark" ? t("Mit heller Fassung als Paar teilen …") : t("Mit dunkler Fassung als Paar teilen …")}</button>

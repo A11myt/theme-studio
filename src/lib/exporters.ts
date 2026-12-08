@@ -246,7 +246,7 @@ export function parseThemeFile(text: string): { name: string; settings: ThemeSet
     : undefined;
   return {
     name: String(d.name ?? "Importiert"),
-    settings: { source: d.source.toLowerCase(), scheme: d.scheme, mode: d.mode, contrast, tune, overrides: overrides as Record<string, string> | undefined },
+    settings: { source: d.source.toLowerCase(), scheme: d.scheme, mode: d.mode, ...(d.pair === true ? { pair: true } : {}), contrast, tune, overrides: overrides as Record<string, string> | undefined },
     fonts,
   };
 }

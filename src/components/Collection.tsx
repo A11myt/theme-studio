@@ -8,6 +8,7 @@ import { Desktop, type Os } from "./Desktop";
 import { MoreMenu } from "./MoreMenu";
 import { comboText, shortcuts } from "../lib/keys";
 import { t } from "../lib/i18n";
+import { modeLabel } from "../lib/modes";
 
 interface Props {
   themes: StoredTheme[];
@@ -134,7 +135,7 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
                 ) : (
                   <span className="tc-name" onDoubleClick={() => setRenaming(th.id)}>
                     <b>{th.name}</b>
-                    <small>{[SCHEMES[th.settings.scheme].label, th.settings.mode === "dark" ? t("dunkel") : t("hell"), f.mono].filter(Boolean).join(" · ")}</small>
+                    <small>{[SCHEMES[th.settings.scheme].label, modeLabel(th.settings), f.mono].filter(Boolean).join(" · ")}</small>
                   </span>
                 )}
                 <span className="strip">{[c.primary, c.secondary, c.tertiary, c.surface].map((x, i) => <i key={i} style={{ background: x }} />)}</span>

@@ -4,8 +4,8 @@
 import { ansi } from "./ansi";
 import { palette, SCHEMES, type ThemeSettings } from "./color";
 import type { Fonts } from "./fonts";
-import { t } from "./i18n";
 import { postColors } from "./sharePost";
+import { modeLabel } from "./modes";
 
 export type CardFormat = "wide" | "square";
 export const CARD_SIZE: Record<CardFormat, { w: number; h: number }> = { wide: { w: 1200, h: 630 }, square: { w: 1080, h: 1080 } };
@@ -127,7 +127,7 @@ export function drawCard(canvas: HTMLCanvasElement, format: CardFormat, { name, 
   ctx.font = `400 ${wide ? 22 : 26}px ${sans}`;
   ctx.fillStyle = c.on_surface_variant;
   y += wide ? 38 : 44;
-  ctx.fillText(fitText(ctx, `${SCHEMES[settings.scheme].label} · ${settings.mode === "dark" ? t("dunkel") : t("hell")}`, info.w), info.x, y);
+  ctx.fillText(fitText(ctx, `${SCHEMES[settings.scheme].label} · ${modeLabel(settings)}`, info.w), info.x, y);
 
   // Hauptfarben: 2 Spalten (breit) bzw. 3 Spalten (quadratisch)
   const colors = postColors(settings);

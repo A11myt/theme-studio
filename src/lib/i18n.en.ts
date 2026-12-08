@@ -767,4 +767,9 @@ export const EN: Record<string, string> = {
   "{n} Themes gespeichert": "{n} themes saved",
   "{n} Themes teilen": "Share {n} themes",
   "{n} geteilte Themes geöffnet.": "Opened {n} shared themes.",
+  // Hell + dunkel als Paar
+  "hell + dunkel": "light + dark",
+  "Hell + dunkel als Paar – folgt dem System": "Light + dark as a pair – follows the system",
+  "Programme, die es können, wechseln mit dem System zwischen hell und dunkel. Die Auswahl hier ist der Standard für alle anderen.": "Apps that support it switch between light and dark with the system. The choice here is the default for all others.",
+  "Einzeln angepasste Farben gelten nur für den Standard ({mode}).": "Individually changed colors only apply to the default ({mode}).",
 };

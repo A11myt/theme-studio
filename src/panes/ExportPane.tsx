@@ -12,6 +12,7 @@ import { storeSettings } from "../lib/settings";
 import { vscodeTheme, vscodeVsix } from "../lib/vscode";
 import type { Studio } from "../useStudio";
 import { t } from "../lib/i18n";
+import { modeLabel } from "../lib/modes";
 
 export function ExportPane({ s }: { s: Studio }) {
   const tplInput = useRef<HTMLInputElement>(null);
@@ -29,7 +30,7 @@ export function ExportPane({ s }: { s: Studio }) {
   const showTemplates = visible('templates') && (filter === 'alle' || filter === 'linux');
   const count = listed.length + Number(showP10k) + Number(showOmp) + (showTemplates ? templates.length : 0);
   const hasPanels = visible('vscode') || visible('apply') || visible('templates');
-  const summary = `${SCHEMES[settings.scheme].label} · ${settings.mode === "dark" ? t("dunkel") : t("hell")} · ${effSource}${overrideCount ? t(" · {n} überschrieben", { n: overrideCount }) : ""}${fonts.mono ? ` · ${fonts.mono}` : ""}`;
+  const summary = `${SCHEMES[settings.scheme].label} · ${modeLabel(settings)} · ${effSource}${overrideCount ? t(" · {n} überschrieben", { n: overrideCount }) : ""}${fonts.mono ? ` · ${fonts.mono}` : ""}`;
   // Paket = alles dieser Auswahl (auch ausgeblendete Formate), dazu VS Code, Prompts und eigene Vorlagen
   const bundleEntries = (): BundleEntry[] => {
     const e: BundleEntry[] = files.filter(inFilter).map((f) => ({ group: f.group, label: t(f.label), hint: t(f.hint, f.vars), filename: f.filename, data: f.text }));
