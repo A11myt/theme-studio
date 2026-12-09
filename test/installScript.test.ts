@@ -96,3 +96,27 @@ describe("install.sh im Theme-Paket", () => {
     expect(has(h, "theme-studio")).toBe(false);
   });
 });
+
+describe("install.sh: hell + dunkel als Paar", () => {
+  const pair = { ...t, pair: true };
+  const withScript = (h: string, s: string) => { writeFileSync(join(h, "install.sh"), s); return h; };
+  it("legt kitty-Autodateien und Ghostty-Themes an, --undo entfernt sie; ohne Paar verschwinden nur eigene", () => {
+    const h = withScript(home({ "kitty/kitty.conf": "", "ghostty/config": "" }), installScript("Paar", pair));
+    run(h, "--yes");
+    expect(read(h, "kitty/dark-theme.auto.conf")).toContain(`background ${c.background}`);
+    expect(read(h, "ghostty/theme-studio")).toContain("theme = light:theme-studio-light,dark:theme-studio-dark");
+    expect(has(h, "ghostty/themes/theme-studio-light")).toBe(true);
+    run(h, "--undo");
+    expect(has(h, "kitty/dark-theme.auto.conf")).toBe(false);
+    expect(has(h, "ghostty/themes/theme-studio-light")).toBe(false);
+
+    run(h, "--yes");
+    writeFileSync(join(h, ".config/kitty/light-theme.auto.conf"), "# mein eigenes\n");
+    withScript(h, installScript("Einzeln", t));
+    run(h, "--yes");
+    expect(has(h, "kitty/dark-theme.auto.conf")).toBe(false);
+    expect(read(h, "kitty/light-theme.auto.conf")).toBe("# mein eigenes\n");
+    run(h, "--undo");
+    expect(read(h, "kitty/dark-theme.auto.conf")).toContain(`background ${c.background}`);
+  });
+});

@@ -13,6 +13,7 @@ import { applyAll, conflicts, detect, diagnose, LABELS, type Detection, type Tar
 import { tauriBridge, type Bridge } from "../lib/windows/bridge";
 import { resetAll } from "../lib/windows/reset";
 import { rememberApply } from "../lib/background";
+import { modeLabel } from "../lib/modes";
 
 // Ziele, die der Nutzer abgewählt hat – bleiben abgewählt (z. B. komorebi nie einfärben)
 const OFF_KEY = "theme-studio-win-off";
@@ -79,7 +80,7 @@ export function WindowsApply({ name, settings, fonts, prompt, image, wallpaperDi
       setSession(r.session);
       setLogFile(r.logFile);
       // fürs automatische Einfärben merken, womit angewendet wurde
-      rememberApply({ scheme: settings.scheme, mode: settings.mode, contrast: settings.contrast, fonts, prompt, titlebars, withFonts, only: [...chosen] });
+      rememberApply({ scheme: settings.scheme, mode: settings.mode, pair: settings.pair, contrast: settings.contrast, fonts, prompt, titlebars, withFonts, only: [...chosen] });
     } catch (e) {
       setNote(t("Anwenden abgebrochen: {e}", { e: errText(e) }));
     }
@@ -145,7 +146,7 @@ export function WindowsApply({ name, settings, fonts, prompt, image, wallpaperDi
           <button type="button" className="ghost icon" onClick={onClose} disabled={state === "running"} aria-label={t("Schließen")}><X size={16} aria-hidden="true" /></button>
         </div>
         <div className="pad form">
-          <p className="win-summary"><i className="sw inline" style={{ background: effectiveSource(settings) }} /> <b>{name}</b> · {SCHEMES[settings.scheme].label} · {settings.mode === "dark" ? t("dunkel") : t("hell")}</p>
+          <p className="win-summary"><i className="sw inline" style={{ background: effectiveSource(settings) }} /> <b>{name}</b> · {SCHEMES[settings.scheme].label} · {modeLabel(settings)}</p>
 
           {state === "detecting" && <p className="empty">{t("Suche installierte Programme …")}</p>}
           {warnings.map((w) => <p key={w} className="win-warn" role="alert">⚠ {w}</p>)}

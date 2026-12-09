@@ -20,7 +20,7 @@ function allKeys(): string[] {
   for (const s of Object.values(SCHEMES)) keys.add(s.hint);
   for (const g of Object.values(GRADE_LABEL)) keys.add(g);
   for (const [, , label] of PAIRS) keys.add(label);
-  for (const f of exportsFor("x", { source: "#db79a9", scheme: "tonal-spot", mode: "dark", contrast: 0 }, undefined, FONT_PRESETS.iosevka)) { keys.add(f.label); keys.add(f.hint); }
+  for (const pair of [false, true]) for (const f of exportsFor("x", { source: "#db79a9", scheme: "tonal-spot", mode: "dark", contrast: 0, pair }, undefined, FONT_PRESETS.iosevka)) { keys.add(f.label); keys.add(f.hint); }
   for (const l of Object.values(RIGHT_LABELS)) keys.add(l);
   for (const [title] of PALETTE_GROUPS) keys.add(title);
   for (const r of ROLES) { keys.add(r.label); keys.add(r.hint); keys.add(r.sample); }

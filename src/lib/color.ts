@@ -41,7 +41,8 @@ export interface Tune {
 export interface ThemeSettings {
   source: string;        // Ausgangsfarbe #rrggbb (aus dem Bild oder eigene)
   scheme: SchemeName;
-  mode: Mode;
+  mode: Mode;            // bei pair: Standard-Modus (Vorschau, Programme ohne Umschaltung)
+  pair?: boolean;        // hell + dunkel als Paar – Programme, die es können, folgen dem System
   contrast: number;      // -1 … 1
   tune?: Tune;           // Feinjustierung der Ausgangsfarbe – bleibt überall exakt (es ist wieder nur eine Farbe)
   overrides?: Partial<Record<string, string>>;   // einzelne Rollen ersetzen (→ --override bei wallthemes/wintheme)

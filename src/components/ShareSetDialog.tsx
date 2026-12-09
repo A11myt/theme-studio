@@ -1,4 +1,4 @@
-// Mehrere Themes auf einmal teilen (Auswahl in der Sammlung oder Hell/Dunkel-Paar): ein Link, ein Text für einen Post
+// Mehrere Themes auf einmal teilen (Auswahl in der Sammlung): ein Link, ein Text für einen Post
 // und eine Datei. Wer den Link öffnet, kann zwischen den Themes wechseln und alle auf einmal speichern.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -7,6 +7,7 @@ import { t } from "../lib/i18n";
 import { MAX_SET, shareSetLink, themeSetFile, type SharedTheme } from "../lib/share";
 import { setPostText, type PostFormat } from "../lib/sharePost";
 import { useDialog } from "../lib/useDialog";
+import { modeLabel } from "../lib/modes";
 
 interface Props {
   themes: SharedTheme[];
@@ -50,7 +51,7 @@ export function ShareSetDialog({ themes: all, onClose, onCopy, onDownload }: Pro
                 <li key={i}>
                   <span className="strip" aria-hidden="true">{[c.primary, c.secondary, c.tertiary, c.surface].map((h, j) => <i key={j} style={{ background: h }} />)}</span>
                   <b>{x.name}</b>
-                  <small>{SCHEMES[x.settings.scheme].label} · {x.settings.mode === "dark" ? t("dunkel") : t("hell")}</small>
+                  <small>{SCHEMES[x.settings.scheme].label} · {modeLabel(x.settings)}</small>
                 </li>
               );
             })}

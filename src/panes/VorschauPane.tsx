@@ -12,9 +12,11 @@ import { onColor, palette, SCHEMES, type Mode } from "../lib/color";
 import { grade, PARTNER, ratio } from "../lib/contrast";
 import { PALETTE_GROUPS, type Studio } from "../useStudio";
 import { t } from "../lib/i18n";
+import { inMode, modeLabel } from "../lib/modes";
 
 export function VorschauPane({ s }: { s: Studio }) {
   const { settings, os, setOs, onlyOs, editRole, setEditRole, fonts, bothModes, setBothModes, prompt, pal, copy, setOverride, bg } = s;
+  const both = bothModes || !!settings.pair;   // Paare immer nebeneinander
   const [view, setViewState] = useState<View>(() => { try { return (localStorage.getItem("theme-studio-preview") as View) || "desktop"; } catch { return "desktop"; } });
   const setView = (v: View) => { setViewState(v); try { localStorage.setItem("theme-studio-preview", v); } catch { /* egal */ } };
   return (
@@ -29,16 +31,16 @@ export function VorschauPane({ s }: { s: Studio }) {
                 </button>
               ))}
             </div>
-            <p className="stage-title"><b>{SCHEMES[settings.scheme].label}</b><span>{settings.mode === "dark" ? t("dunkel") : t("hell")}</span></p>
+            <p className="stage-title"><b>{SCHEMES[settings.scheme].label}</b><span>{modeLabel(settings)}</span></p>
             <span className="grow" />
-            {view === "desktop" && bothModes && !onlyOs && <OsToggle os={os} onChange={setOs} />}
-            {view === "desktop" && <label className="check"><input type="checkbox" checked={bothModes} onChange={(e) => setBothModes(e.target.checked)} />{" "}{t("Hell und dunkel nebeneinander")}</label>}
+            {view === "desktop" && both && !onlyOs && <OsToggle os={os} onChange={setOs} />}
+            {view === "desktop" && <label className="check"><input type="checkbox" checked={both} disabled={!!settings.pair} onChange={(e) => setBothModes(e.target.checked)} />{" "}{t("Hell und dunkel nebeneinander")}</label>}
           </div>
           <div className="view-body">
-          {view === "desktop" && (bothModes ? (
+          {view === "desktop" && (both ? (
             <div className="big">
               {(["light", "dark"] as Mode[]).map((m) => (
-                <Desktop key={m} c={palette({ ...settings, mode: m })} os={onlyOs ?? os} image={bg} size="large" fonts={fonts} />
+                <Desktop key={m} c={palette(inMode(settings, m))} os={onlyOs ?? os} image={bg} size="large" fonts={fonts} />
               ))}
             </div>
           ) : (

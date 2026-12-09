@@ -5,7 +5,7 @@
 import { palette, type ThemeSettings } from "../color";
 import type { Fonts } from "../fonts";
 import { t as tr } from "../i18n";
-import { LINUX_TARGETS, MARK } from "./apply";
+import { LINUX_TARGETS, MARK, OURS } from "./apply";
 
 /** Für bash in einfache Anführungszeichen setzen. */
 export const sq = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
@@ -21,6 +21,10 @@ export function installScript(name: string, settings: ThemeSettings, fonts?: Fon
       `target ${sq(t.id)} ${sq(t.label)} ${sq(t.dir)} ${sq(t.file)} ${sq(t.at)} ${t.createMain ? 1 : 0} ${sq(begin)} ${sq(end)} ${sq(t.include(PATH, t.file))} ${sq(tr(t.reload))} ${t.main.map(sq).join(" ")} <<'${eof}'`,
       t.text(name, c, settings, fonts).replace(/\n$/, ""),
       eof,
+      // Zusatzdateien (hell + dunkel als Paar); ohne Inhalt = eigene alte Fassung entfernen
+      ...(t.extras?.(name, settings) ?? []).map((x, j) => x.text === null
+        ? `extra ${sq(t.id)} ${sq(t.dir)} ${sq(x.file)} < /dev/null`
+        : [`extra ${sq(t.id)} ${sq(t.dir)} ${sq(x.file)} <<'${eof}_${j}'`, x.text.replace(/\n$/, ""), `${eof}_${j}`].join("\n")),
     ].join("\n");
   }).join("\n\n");
 
@@ -120,6 +124,12 @@ target() {   # target <id> <label> <ordner> <datei> <at> <createMain> <begin> <e
   ats+=("$at"); begins+=("$begin"); ends+=("$end"); lines+=("\${line//${PATH}/$dir/$file}"); reloads+=("$reload")
 }
 
+xids=(); xpaths=(); xtexts=()
+extra() {    # extra <id> <ordner> <datei>  (Inhalt auf stdin; leer = von Theme Studio angelegte Fassung entfernen)
+  local n=\${#xids[@]}
+  cat > "$TMP/x$n"; xids+=("$1"); xpaths+=("$CFG/$2/$3"); xtexts+=("$TMP/x$n")
+}
+
 # --- Ziele (aus Theme Studio erzeugt) ----------------------------------------------------------------------
 ${targets}
 
@@ -140,6 +150,11 @@ fi
 for i in "\${!ids[@]}"; do
   [ "\${found[$i]}" = 1 ] || continue
   put "\${themes[$i]}" "\${texts[$i]}"
+  for j in "\${!xids[@]}"; do
+    [ "\${xids[$j]}" = "\${ids[$i]}" ] || continue
+    if [ -s "\${xtexts[$j]}" ]; then put "\${xpaths[$j]}" "\${xtexts[$j]}"
+    elif [ -f "\${xpaths[$j]}" ] && grep -qF -- ${sq(OURS)} "\${xpaths[$j]}"; then backup "\${xpaths[$j]}"; rm -f "\${xpaths[$j]}"; fi
+  done
   out="$TMP/\${ids[$i]}.main"; rc=0
   if [ "\${ids[$i]}" = alacritty ]; then alacritty "\${mains[$i]}" "\${begins[$i]}" "\${ends[$i]}" "\${lines[$i]}" > "$out" || rc=$?
   else place "\${mains[$i]}" "\${ats[$i]}" "\${begins[$i]}" "\${ends[$i]}" "\${lines[$i]}" > "$out"; fi

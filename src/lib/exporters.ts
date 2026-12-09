@@ -5,12 +5,14 @@ import { t as tr } from "./i18n";
 import { effectiveSource, palette, SCHEMES, type Palette, type ThemeSettings } from "./color";
 import { DEFAULT_FONTS, hasFonts, fontValues, type Fonts } from "./fonts";
 import { btopTheme, dunstConf, fuzzelIni, gtkCss, hyprlandConf, makoConf, rofiRasi, waybarCss } from "./linuxDesktop";
-import { alacrittyToml, footIni, ghosttyConf, kittyConf, weztermToml } from "./linuxTerminals";
+import { alacrittyToml, footIni, ghosttyConf, ghosttyPairConf, kittyConf, weztermToml } from "./linuxTerminals";
+import { inMode, modesOf, pairName } from "./modes";
 
 export type ExportGroup = "windows" | "linux" | "allgemein";
 
 export interface ExportFile {
   id: string;
+  of?: string;        // gehört zu diesem Format (Ein-/Ausblenden), z. B. kitty-dark → kitty
   group: ExportGroup;
   label: string;
   hint: string;
@@ -102,7 +104,10 @@ export function fontgenProfile(name: string, f: Fonts) {
 export function exportsFor(name: string, t: ThemeSettings, imageName?: string, f: Fonts = DEFAULT_FONTS): ExportFile[] {
   const c = palette(t);
   const s = slug(name);
-  const css = Object.entries(c).map(([k, v]) => `  --${k.replace(/_/g, "-")}: ${v};`).join("\n");
+  const vars = (p: Palette, ind = "  ") => Object.entries(p).map(([k, v]) => `${ind}--${k.replace(/_/g, "-")}: ${v};`).join("\n");
+  const css = vars(c);
+  // Paar: beide Hälften – Standard in :root, die andere per Systemeinstellung; .dark/.light erzwingen eine Hälfte
+  const halves = modesOf(t).map((m) => ({ m, t: inMode(t, m), c: m === t.mode ? c : palette(inMode(t, m)) }));
   const all: ExportFile[] = [
     {
       id: "theme", group: "allgemein", label: "Theme-Datei", hint: "alles in einer Datei – zum Aufheben und Teilen",
@@ -195,11 +200,59 @@ export function exportsFor(name: string, t: ThemeSettings, imageName?: string, f
     },
     {
       id: "css", group: "allgemein", label: "CSS-Variablen", hint: "für Webseiten, Obsidian-Snippets, Firefox userChrome",
-      filename: `${s}.css`, text: `/* ${name} – ${t.scheme}, ${t.mode} */\n:root {\n${css}\n}\n`,
+      filename: `${s}.css`, text: t.pair
+        ? `/* ${name} – ${t.scheme}, light + dark (Standard: ${t.mode}) */\n:root {\n  color-scheme: ${t.mode};\n${css}\n}\n` +
+          `@media (prefers-color-scheme: ${halves[1].m}) {\n  :root:not(.${t.mode}) {\n    color-scheme: ${halves[1].m};\n${vars(halves[1].c, "    ")}\n  }\n}\n` +
+          halves.map((h) => `:root.${h.m}, .${h.m} {\n  color-scheme: ${h.m};\n${vars(h.c)}\n}\n`).join("")
+        : `/* ${name} – ${t.scheme}, ${t.mode} */\n:root {\n${css}\n}\n`,
     },
   ];
+  if (t.pair) {
+    // Programme, die selbst mit dem System umschalten, bekommen beide Hälften
+    const wt = all.find((x) => x.id === "terminal")!;
+    wt.label = "Windows Terminal (hell + dunkel)";
+    wt.hint = "„schemes“ und „profiles.defaults.colorScheme“ in settings.json übernehmen – wechselt mit dem Windows-Modus";
+    wt.text = json({
+      theme: "system",
+      schemes: halves.map((h) => terminalScheme(h.c, h.t, pairName(name, h.m))),
+      profiles: { defaults: { colorScheme: { light: pairName(name, "light"), dark: pairName(name, "dark") } } },
+    });
+    const at = (id: string) => all.findIndex((x) => x.id === id) + 1;
+    all.splice(at("kitty"), 0, ...halves.map((h): ExportFile => ({
+      id: `kitty-${h.m}`, of: "kitty", group: "linux", label: h.m === "dark" ? "kitty: dunkel (automatisch)" : "kitty: hell (automatisch)",
+      hint: "nach ~/.config/kitty/ – kitty ab 0.38 wechselt damit selbst mit dem System",
+      filename: `${h.m}-theme.auto.conf`, text: kittyConf(pairName(name, h.m), h.c, h.t),
+    })));
+    const gh = all.find((x) => x.id === "ghostty")!;
+    gh.hint = "nach ~/.config/ghostty/theme-studio, in der Ghostty-Konfig: config-file = theme-studio – die Farben kommen aus „Ghostty: hell“ und „Ghostty: dunkel“";
+    gh.text = ghosttyPairConf(name, t, f);
+    all.splice(at("ghostty"), 0, ...halves.map((h): ExportFile => ({
+      id: `ghostty-${h.m}`, of: "ghostty", group: "linux", label: h.m === "dark" ? "Ghostty: dunkel" : "Ghostty: hell",
+      hint: "nach ~/.config/ghostty/themes/{file}", vars: { file: `theme-studio-${h.m}` },
+      filename: `theme-studio-${h.m}`, text: ghosttyConf(pairName(name, h.m), h.c, h.t),
+    })));
+    const wz = all.find((x) => x.id === "wezterm")!;
+    const wzi = all.indexOf(wz);
+    all.splice(wzi, 1, ...halves.map((h): ExportFile => ({
+      id: `wezterm-${h.m}`, of: "wezterm", group: "linux", label: h.m === "dark" ? "WezTerm: dunkel" : "WezTerm: hell",
+      hint: "nach ~/.config/wezterm/colors/", filename: `${s}-${h.m}.wezterm.toml`, text: weztermToml(pairName(name, h.m), h.c, h.t),
+    })), {
+      id: "wezterm-auto", of: "wezterm", group: "linux", label: "WezTerm: automatisch wechseln", hint: "in wezterm.lua einfügen – wählt das Schema nach dem System",
+      filename: `${s}.wezterm.lua`, text: weztermAutoLua(name),
+    });
+  }
   // ohne gewählte Schrift keine Schrift-Dateien (Standard = Programme behalten ihre Schrift)
   return all.filter((x) => (x.id === "terminal-font" ? !!f.mono : x.id === "fontgen" ? hasFonts(f) : true));
+}
+
+/** WezTerm: Schema nach dem System wählen (wezterm.gui.get_appearance()). */
+export function weztermAutoLua(name: string): string {
+  const q = JSON.stringify;
+  return `-- ${name} – Theme Studio: hell + dunkel, folgt dem System\n` +
+    `-- in wezterm.lua nach \`local config = wezterm.config_builder()\` einfügen\n` +
+    `local function theme_studio_scheme(appearance)\n` +
+    `  if appearance:find 'Dark' then return ${q(pairName(name, "dark"))} end\n  return ${q(pairName(name, "light"))}\nend\n` +
+    `config.color_scheme = theme_studio_scheme(wezterm.gui and wezterm.gui.get_appearance() or 'Dark')\n`;
 }
 
 function base16Yaml(name: string, t: ThemeSettings, c: Palette): string {
@@ -246,7 +299,7 @@ export function parseThemeFile(text: string): { name: string; settings: ThemeSet
     : undefined;
   return {
     name: String(d.name ?? "Importiert"),
-    settings: { source: d.source.toLowerCase(), scheme: d.scheme, mode: d.mode, contrast, tune, overrides: overrides as Record<string, string> | undefined },
+    settings: { source: d.source.toLowerCase(), scheme: d.scheme, mode: d.mode, ...(d.pair === true ? { pair: true } : {}), contrast, tune, overrides: overrides as Record<string, string> | undefined },
     fonts,
   };
 }

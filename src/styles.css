@@ -343,6 +343,12 @@ kbd { font: 500 .7rem var(--mono); border: 1px solid var(--line); border-radius:
 .tc-preview { padding: 0; border: 0; background: none; border-radius: 9px; overflow: hidden; }
 .tc-body { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; }
 .tc-body .strip { grid-column: 1 / -1; }
+.tc-body .tc-strips { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tc-strips .strip { grid-column: auto; }
+/* Paar: zweite Hälfte diagonal über die erste gelegt */
+.tc-pair { display: block; position: relative; }
+.tc-pair-other { position: absolute; inset: 0; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+.tc-pair-other .desk { width: 100%; height: 100%; }
 .tc-name { display: grid; min-width: 0; cursor: text; }
 .tc-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-name small { color: var(--muted); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1108,3 +1114,14 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--accent); outl
 .tc-pick { position: relative; display: block; cursor: pointer; }
 .tc-pick input { position: absolute; top: 8px; left: 8px; z-index: 1; width: 20px; height: 20px; accent-color: var(--accent); }
 .theme-card.picked { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+/* Hell + dunkel als Paar (Bereich Farbe) */
+.pair-check { margin-top: 10px; font-size: .9rem; }
+.seg .seg-note { font-size: .7rem; font-weight: 500; opacity: .7; }
+.pair-peek { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.pair-half { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; font-size: .85rem; box-shadow: inset 0 0 0 1px #8884; }
+.pair-dots { display: inline-flex; gap: 3px; }
+.pair-dots i { width: 12px; height: 12px; border-radius: 50%; }
+.field-note { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.pair-note { margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: var(--panel-2, #8881); font-size: .85rem; color: var(--muted); line-height: 1.45; }
+.pair-note b { color: var(--fg); }

@@ -16,6 +16,7 @@ import type { StoredImage } from "../lib/store";
 import { useDialog } from "../lib/useDialog";
 import { tauriBridge, type Bridge } from "../lib/windows/bridge";
 import { ApplyDialog } from "./ApplyDialog";
+import { modeLabel } from "../lib/modes";
 
 export type LinuxWay = "builtin" | "scripts";
 const WAY_KEY = "theme-studio-linux-way";
@@ -194,7 +195,7 @@ function BuiltinApply({ name, settings, fonts, prompt, onClose, top, ready }: Pr
         </div>
         <div className="pad form">
           {top}
-          <p className="win-summary"><i className="sw inline" style={{ background: effectiveSource(settings) }} /> <b>{name}</b> · {SCHEMES[settings.scheme].label} · {settings.mode === "dark" ? t("dunkel") : t("hell")}</p>
+          <p className="win-summary"><i className="sw inline" style={{ background: effectiveSource(settings) }} /> <b>{name}</b> · {SCHEMES[settings.scheme].label} · {modeLabel(settings)}</p>
 
           {(state === "detecting" || !ready) && <p className="empty">{t("Suche installierte Programme …")}</p>}
 

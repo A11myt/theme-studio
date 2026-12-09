@@ -12,7 +12,6 @@ import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { ShareDialog } from "./components/ShareDialog";
 import { BackupDialog } from "./components/BackupDialog";
 import { ShareSetDialog } from "./components/ShareSetDialog";
-import { withOtherMode } from "./lib/share";
 import { FirstRun } from "./components/FirstRun";
 import { Wallhaven } from "./components/Wallhaven";
 import { hasWallhaven, isTauri } from "./lib/platform";
@@ -115,8 +114,7 @@ export function App() {
         ? <WindowsApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />
         : <LinuxApply name={themeName} settings={settings} fonts={fonts} image={image} prompt={prompt} wallpaperDir={app.wallpaperDir} onClose={() => setShowApply(false)} />)}
       {shareSet && <ShareSetDialog themes={shareSet} onClose={() => setShareSet(null)} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} />}
-      {share && <ShareDialog {...share} onClose={() => setShare(null)}
-        onSharePair={() => { setShare(null); setShareSet(withOtherMode(share, (m) => (m === "dark" ? t("dunkel") : t("hell")))); }} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} onDownloadBytes={saveBinary} onFlash={flash} />}
+      {share && <ShareDialog {...share} onClose={() => setShare(null)} onCopy={(text, msg) => void copyWith(text, msg)} onDownload={saveFile} onDownloadBytes={saveBinary} onFlash={flash} />}
       {showBackup && <BackupDialog themes={themes} images={images} onBackup={backupCollection} onRestore={restoreCollection} onClose={() => setShowBackup(false)} />}
       {showKeys && <ShortcutsDialog singleKeys={singleKeys} onClose={() => setShowKeys(false)} />}
       {showSettings && <SettingsDialog value={app} singleKeys={singleKeys} onSingleKeys={setSingleKeys}

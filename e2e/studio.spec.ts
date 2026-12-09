@@ -147,6 +147,44 @@ test("Niedriger Kontrast warnt direkt am Regler", async ({ page, errors }) => {
   void errors;
 });
 
+test("Hell + dunkel als Paar: beide Hälften im Bereich Farbe, Vorschau nebeneinander, Bezeichnung überall", async ({ page, errors }) => {
+  await loadSample(page);
+  const pair = page.getByRole("checkbox", { name: /Hell \+ dunkel als Paar/ });
+  await pair.check();
+  const peek = page.locator(".pair-peek .pair-half");
+  await expect(peek).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /Dunkel.*Standard/ })).toHaveAttribute("aria-pressed", "true");
+  await peek.first().scrollIntoViewIfNeeded();
+  await shot(page, "02d-farbe-paar");
+  await page.getByRole("tab", { name: /Vorschau/ }).click();
+  const tabs = page.getByRole("tablist", { name: "Ansicht" });
+  if (await tabs.isVisible()) await tabs.getByRole("tab", { name: "Desktop" }).click();
+  await expect(page.getByRole("checkbox", { name: "Hell und dunkel nebeneinander" })).toBeChecked();
+  await expect(page.locator(".stage-title")).toContainText("hell + dunkel");
+
+  // Export: Hinweis + Dateien mit Umschaltung (kitty-Autodateien, Windows Terminal mit beiden Schemata)
+  await page.getByRole("tab", { name: /Export/ }).click();
+  await expect(page.locator(".pair-note")).toContainText("wechseln mit dem System");
+  await expect(page.locator(".export-pane .summary")).toContainText("hell + dunkel");
+  const files = page.locator(".files > li");
+  await expect(files.filter({ hasText: "Windows Terminal (hell + dunkel)" })).toBeVisible();
+  await page.getByRole("group", { name: "Dateien filtern" }).getByRole("button", { name: "Linux" }).click();
+  await expect(files.filter({ hasText: "kitty: dunkel (automatisch)" })).toBeVisible();
+  const dl = page.waitForEvent("download");
+  await files.filter({ hasText: "kitty: hell (automatisch)" }).getByRole("button", { name: "Speichern" }).click();
+  expect((await dl).suggestedFilename()).toBe("light-theme.auto.conf");
+  await shot(page, "08e-export-paar");
+  // Sammlung: Karte diagonal geteilt (beide Hälften) und zwei Farbstreifen
+  await page.locator("header").getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("tab", { name: /Sammlung/ }).click();
+  const card = page.locator(".theme-card").filter({ hasText: "sample" });
+  await expect(card.locator(".tc-pair .desk")).toHaveCount(2);
+  await expect(card.locator(".tc-strips .strip")).toHaveCount(2);
+  await expect(card).toContainText("hell + dunkel");
+  await shot(page, "10b-sammlung-paar");
+  void errors;
+});
+
 test("Vorschau und Export sind sichtbar", async ({ page, errors }) => {
   await loadSample(page);
 
@@ -385,6 +423,15 @@ test("Teilen: Link, Text für einen Post und Theme-Datei; der Link öffnet das T
   const dl = page.waitForEvent("download");
   await dialog.getByRole("button", { name: "Theme-Datei herunterladen" }).click();
   expect((await dl).suggestedFilename()).toBe("sample.theme.json");
+  // Als Paar teilen: Link, Text und Bild tragen beide Modi (ein Theme statt zweier)
+  await dialog.getByRole("checkbox", { name: /Als Paar teilen/ }).check();
+  await expect(post).toHaveValue(/Tonal Spot · hell \+ dunkel/);
+  await expect(dialog.getByRole("textbox", { name: "Theme-Link" })).not.toHaveValue(link);
+  await dialog.getByRole("button", { name: /Quer/ }).click();
+  await expect(card).toHaveAttribute("data-ready", "true");
+  pngDl = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Bild herunterladen" }).click();
+  expect(await pngSize(await pngDl)).toEqual([1200, 630]);   // liegt als 14-karte-sample.card.png zum Ansehen
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   // Link in einem frischen Tab öffnen → gleiches Theme
@@ -476,15 +523,13 @@ test("Mehrere Themes teilen: Auswahl in der Sammlung, ein Link für alle, Ankunf
   await expect(page.getByRole("tab", { name: /Sammlung/ })).toContainText("2");
   await banner.getByRole("button", { name: "Hinweis schließen" }).click();
 
-  // Die Datei öffnet sich genauso; aus dem Teilen-Dialog geht es als Hell/Dunkel-Paar weiter
+  // Die Datei öffnet sich genauso; im Teilen-Dialog lässt sich ein Theme als Hell/Dunkel-Paar teilen
   await page.locator("header input[type=file]").setInputFiles({ name: "set.theme.json", mimeType: "application/json", buffer: setFile });
   await expect(banner).toContainText("2 geteilte Themes geöffnet.");
   await banner.getByRole("button", { name: "sample", exact: true }).click();
   await header.getByRole("button", { name: /Weitere Aktionen|Mehr/ }).click();
   await page.getByRole("menuitem", { name: "Teilen …" }).click();
-  await page.getByRole("button", { name: "Mit heller Fassung als Paar teilen …" }).click();
-  await expect(dlg.getByRole("heading", { level: 2 })).toHaveText("2 Themes teilen");
-  await expect(dlg.getByRole("list", { name: "Themes" })).toContainText("sample (hell)");
+  await expect(page.getByRole("checkbox", { name: /Als Paar teilen/ })).toBeVisible();
   void errors;
 });
 

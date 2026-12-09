@@ -19,7 +19,7 @@ interface Props {
 }
 
 const same = (a: ThemeSettings, b: ThemeSettings) =>
-  a.source === b.source && a.scheme === b.scheme && a.mode === b.mode && a.contrast === b.contrast &&
+  a.source === b.source && a.scheme === b.scheme && a.mode === b.mode && !!a.pair === !!b.pair && a.contrast === b.contrast &&
   JSON.stringify(a.tune ?? null) === JSON.stringify(b.tune ?? null) && JSON.stringify(a.overrides ?? {}) === JSON.stringify(b.overrides ?? {});
 
 export function SharedBanner({ arrival, settings, themes, onSave, onSaveAll, onShow, onWallpaper, onBack, onClose }: Props) {

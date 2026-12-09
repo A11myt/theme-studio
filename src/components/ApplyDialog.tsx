@@ -9,6 +9,7 @@ import { applyTheme, errText, imageToDisk } from "../lib/platform";
 import { applyLinuxShells } from "../lib/linuxShells";
 import type { StoredImage } from "../lib/store";
 import { t } from "../lib/i18n";
+import { modeLabel } from "../lib/modes";
 
 interface Props {
   settings: ThemeSettings;
@@ -72,7 +73,7 @@ export function ApplyDialog({ settings, fonts, prompt, image, wallpaperDir, onCl
           {top}
           <ul className="apply-list">
             <li><b>{t("Wallpaper")}</b>{image ? image.name : t("bleibt (aktuelles Wallpaper wird neu eingefärbt)")}</li>
-            <li><b>{t("Farben")}</b><span><i className="sw inline" style={{ background: src }} /> {src} · {SCHEMES[settings.scheme].label} · {settings.mode === "dark" ? t("dunkel") : t("hell")}
+            <li><b>{t("Farben")}</b><span><i className="sw inline" style={{ background: src }} /> {src} · {SCHEMES[settings.scheme].label} · {modeLabel(settings)}
               {settings.contrast ? t(" · Kontrast {c}", { c: settings.contrast }) : ""}{Object.keys(overrides).length ? t(" · {n} überschrieben", { n: Object.keys(overrides).length }) : ""}</span></li>
             <li><b>{t("Prompt")}</b>{prompt.enabled ? t(prompt.lines > 1 ? "aus dem Studio ({style}, {n} Zeilen)" : "aus dem Studio ({style}, 1 Zeile)", { style: prompt.style, n: prompt.lines }) : t("dein eigener (Studio-Prompt wird entfernt, falls gesetzt)")}</li>
             <li><b>{t("Über")}</b>{t("wallthemes: deine Vorlagen + Hooks (Leiste, Terminal, GTK, VS Code …)")}</li>

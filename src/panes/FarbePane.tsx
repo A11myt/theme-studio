@@ -6,6 +6,7 @@ import { Onboarding } from "../components/Onboarding";
 import { Field, StepLayout } from "../components/StepLayout";
 import { hueName, onColor, palette, SCHEMES, type Mode, type SchemeName } from "../lib/color";
 import { readability } from "../lib/contrast";
+import { inMode, MODES, modesOf } from "../lib/modes";
 import { hasWallhaven } from "../lib/platform";
 import { nearestWallhavenColor } from "../lib/wallhaven";
 import type { Studio } from "../useStudio";
@@ -17,7 +18,9 @@ export function FarbePane({ s }: { s: Studio }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const schemes = Object.keys(SCHEMES) as SchemeName[];
   // Niedriger Kontrast macht v. a. Kommentare/Linien unleserlich – direkt am Regler sagen, statt erst in der Vorschau
-  const unreadable = readability(pal as unknown as Record<string, string>).filter((x) => x.g === "fail");
+  // bei Paaren beide Modi prüfen (gleiche Stelle doppelt nur einmal nennen)
+  const unreadable = modesOf(settings).flatMap((m) => readability(palette(inMode(settings, m)) as unknown as Record<string, string>)
+    .filter((x) => x.g === "fail").map((x) => ({ ...x, m })));
 
   const notice = !bg && (
     <div className="stage-notice">
@@ -99,14 +102,28 @@ export function FarbePane({ s }: { s: Studio }) {
         </div>
       </Field>
 
-      <Field label={t("Modus")}>
+      <Field label={t("Modus")} hint={settings.pair
+        ? t("Programme, die es können, wechseln mit dem System zwischen hell und dunkel. Die Auswahl hier ist der Standard für alle anderen.")
+        : undefined}>
         <div className="seg seg-full">
           {(["dark", "light"] as Mode[]).map((m) => (
             <button key={m} type="button" aria-pressed={settings.mode === m} onClick={() => update({ mode: m })}>
-              {m === "dark" ? t("Dunkel") : t("Hell")}
+              {m === "dark" ? t("Dunkel") : t("Hell")}{settings.pair && settings.mode === m && <small className="seg-note">{t("Standard")}</small>}
             </button>
           ))}
         </div>
+        <label className="check pair-check">
+          <input type="checkbox" checked={!!settings.pair} onChange={(e) => update({ pair: e.target.checked || undefined })} />{" "}
+          {t("Hell + dunkel als Paar – folgt dem System")}
+        </label>
+        {settings.pair && <div className="pair-peek" aria-hidden="true">
+          {MODES.map((m) => { const c = palette(inMode(settings, m)); return (
+            <span key={m} className="pair-half" style={{ background: c.surface, color: c.on_surface }}>
+              <span className="pair-dots">{[c.primary, c.secondary, c.tertiary].map((x, j) => <i key={j} style={{ background: x }} />)}</span>
+              {m === "dark" ? t("Dunkel") : t("Hell")}
+            </span>); })}
+        </div>}
+        {settings.pair && overrideCount > 0 && <p className="field-note">{t("Einzeln angepasste Farben gelten nur für den Standard ({mode}).", { mode: settings.mode === "dark" ? t("dunkel") : t("hell") })}</p>}
       </Field>
 
       <Field label={t("Kontrast")} hint={t("Höher = besser lesbar, niedriger = weicher.")}
@@ -116,7 +133,7 @@ export function FarbePane({ s }: { s: Studio }) {
           aria-describedby={unreadable.length ? "contrast-warn" : undefined} />
         {unreadable.length > 0 && <p id="contrast-warn" className="contrast-warn" role="status">
           <span className="badge fail">{t("schlecht lesbar")}</span>{" "}
-          {unreadable.map((x) => `${t(x.label)} (${x.r.toFixed(1)} : 1)`).join(", ")}
+          {unreadable.map((x) => `${t(x.label)}${settings.pair ? ` ${x.m === "dark" ? t("dunkel") : t("hell")}` : ""} (${x.r.toFixed(1)} : 1)`).join(", ")}
         </p>}
       </Field>
 

@@ -5,7 +5,8 @@
 import { palette, type Palette, type ThemeSettings } from "../color";
 import type { Fonts } from "../fonts";
 import { fuzzelIni, gtkCss, hyprlandConf, waybarCss } from "../linuxDesktop";
-import { alacrittyToml, footIni, ghosttyConf, kittyConf } from "../linuxTerminals";
+import { alacrittyToml, footIni, ghosttyConf, ghosttyPairConf, kittyConf } from "../linuxTerminals";
+import { inMode, MODES, pairName } from "../modes";
 import type { Bridge, WinEnv } from "../windows/bridge";
 
 export type LinuxTargetId = "kitty" | "alacritty" | "foot" | "ghostty" | "gtk3" | "gtk4" | "hyprland" | "waybar" | "fuzzel";
@@ -25,17 +26,32 @@ interface Target {
   include: (themePath: string, file: string) => string;
   text: (name: string, c: Palette, t: ThemeSettings, f?: Fonts) => string;
   reload: string;              // was der Nutzer danach tun muss
+  extras?: (name: string, t: ThemeSettings) => Extra[];   // weitere Dateien im Ordner (hell + dunkel als Paar)
 }
+
+/** Zusatzdatei relativ zum Programmordner; text = null → eine frühere Fassung von uns entfernen (Theme ohne Paar). */
+export interface Extra { file: string; text: string | null }
+/** Nur Dateien entfernen, die von Theme Studio stammen (Kopfzeile) – eigene Dateien gleichen Namens bleiben. */
+export const OURS = "– Theme Studio (";
+
+/** Je Modus eine Datei (Farben ohne Schrift); ohne Paar: alte Dateien wegräumen, sonst würden sie weiter umschalten. */
+const pairFiles = (file: (m: "dark" | "light") => string, text: (n: string, c: Palette, t: ThemeSettings) => string) =>
+  (name: string, t: ThemeSettings): Extra[] => MODES.map((m) => ({
+    file: file(m), text: t.pair ? text(pairName(name, m), palette(inMode(t, m)), inMode(t, m)) : null,
+  }));
 
 export const LINUX_TARGETS: Target[] = [
   { id: "kitty", label: "kitty", dir: "kitty", main: ["kitty.conf"], file: "theme-studio.conf", style: "hash", at: "bottom",
-    include: (_p, f) => `include ${f}`, text: kittyConf, reload: "neu laden: Strg+Umschalt+F5" },
+    include: (_p, f) => `include ${f}`, text: kittyConf, reload: "neu laden: Strg+Umschalt+F5",
+    extras: pairFiles((m) => `${m}-theme.auto.conf`, (n, c, t) => kittyConf(n, c, t)) },
   { id: "alacritty", label: "Alacritty", dir: "alacritty", main: ["alacritty.toml"], file: "theme-studio.toml", style: "hash", at: "bottom",
     include: (p) => `import = [${JSON.stringify(p)}]`, text: alacrittyToml, reload: "lädt selbst nach" },
   { id: "foot", label: "foot", dir: "foot", main: ["foot.ini"], file: "theme-studio.ini", style: "hash", at: "top",
     include: (p) => `include=${p}`, text: footIni, reload: "wirkt in neuen Fenstern" },
   { id: "ghostty", label: "Ghostty", dir: "ghostty", main: ["config.ghostty", "config"], file: "theme-studio", style: "hash", at: "bottom",
-    include: (_p, f) => `config-file = ${f}`, text: ghosttyConf, reload: "neu laden: Strg+Umschalt+," },
+    include: (_p, f) => `config-file = ${f}`, reload: "neu laden: Strg+Umschalt+,",
+    text: (n, c, t, f) => (t.pair ? ghosttyPairConf(n, t, f) : ghosttyConf(n, c, t, f)),
+    extras: pairFiles((m) => `themes/theme-studio-${m}`, (n, c, t) => ghosttyConf(n, c, t)) },
   { id: "gtk3", label: "GTK 3", dir: "gtk-3.0", main: ["gtk.css"], createMain: true, file: "theme-studio.css", style: "css", at: "top",
     include: (_p, f) => `@import '${f}';`, text: (n, c, t) => gtkCss(n, c, t), reload: "wirkt in neu gestarteten Programmen" },
   { id: "gtk4", label: "GTK 4 / libadwaita", dir: "gtk-4.0", main: ["gtk.css"], createMain: true, file: "theme-studio.css", style: "css", at: "top",
@@ -91,6 +107,7 @@ export interface LinuxDetection {
   found: boolean;
   main: string;        // Hauptkonfig (vorhanden oder wird angelegt)
   themeFile: string;
+  dir: string;
   hint?: string;       // wenn nicht gefunden
 }
 
@@ -108,7 +125,7 @@ export async function detectLinux(b: LinuxBridge, e?: WinEnv): Promise<LinuxDete
     for (const m of t.main) if (await b.exists(`${dir}/${m}`)) { main = `${dir}/${m}`; found = true; break; }
     if (!found && t.createMain && await b.exists(dir)) found = true;
     out.push({
-      id: t.id, label: t.label, found, main, themeFile: `${dir}/${t.file}`,
+      id: t.id, label: t.label, found, main, themeFile: `${dir}/${t.file}`, dir,
       hint: found ? undefined : t.createMain ? `Ordner ~/.config/${t.dir} fehlt` : `keine ~/.config/${t.dir}/${t.main[0]} gefunden`,
     });
   }
@@ -145,6 +162,7 @@ export async function applyLinux(b: LinuxBridge, o: LinuxApplyOptions): Promise<
     }
     try {
       await b.write(session, d.themeFile, t.text(o.name, c, o.settings, o.fonts));
+      const extra = await writeExtras(b, session, d.dir, t.extras?.(o.name, o.settings) ?? []);
       const line = t.include(d.themeFile.replace(env.home.replace(/\/+$/, ""), "~"), t.file);
       const old = await b.read(d.main);
       const next = t.id === "alacritty" ? alacrittyInclude(old, line) : placeMarked(old, t.style, line, t.at);
@@ -154,7 +172,7 @@ export async function applyLinux(b: LinuxBridge, o: LinuxApplyOptions): Promise<
         continue;
       }
       if (next !== old) await b.write(session, d.main, next);
-      results.push({ id: t.id, label: t.label, status: "ok", message: t.reload, files: [d.themeFile, d.main] });
+      results.push({ id: t.id, label: t.label, status: "ok", message: t.reload, files: [d.themeFile, ...extra, d.main] });
     } catch (e) {
       results.push({ id: t.id, label: t.label, status: "error", message: String((e as Error)?.message ?? e), files: [] });
     }
@@ -163,6 +181,22 @@ export async function applyLinux(b: LinuxBridge, o: LinuxApplyOptions): Promise<
   await b.log([`=== Linux eingebaut: ${o.name} (Sicherung ${session})`,
     ...results.map((r) => `  ${sym[r.status]} ${r.label}: ${r.message}`)]).catch(() => undefined);
   return { session, results };
+}
+
+async function removeOurs(b: LinuxBridge, session: string, path: string): Promise<boolean> {
+  const old = await b.read(path);
+  return old !== null && old.includes(OURS) && await b.remove(session, path);
+}
+
+/** Zusatzdateien schreiben bzw. eigene alte entfernen → geschriebene Pfade. */
+async function writeExtras(b: LinuxBridge, session: string, dir: string, extras: Extra[]): Promise<string[]> {
+  const out: string[] = [];
+  for (const x of extras) {
+    const path = `${dir}/${x.file}`;
+    if (x.text === null) await removeOurs(b, session, path);
+    else { await b.write(session, path, x.text); out.push(path); }
+  }
+  return out;
 }
 
 /** Alles entfernen, was der eingebaute Weg je geschrieben hat: Einbinde-Blöcke raus, Theme-Dateien weg (mit Sicherung). */
@@ -180,6 +214,9 @@ export async function resetLinux(b: LinuxBridge): Promise<string[]> {
       done.push(`${t.label}: Einbindung entfernt`);
     }
     if (await b.remove(session, d.themeFile)) done.push(`${t.label}: ${t.file} entfernt`);
+    // Paar-Dateien: immer wegräumen (auch wenn das aktuelle Theme kein Paar ist)
+    for (const x of t.extras?.("", { source: "#000000", scheme: "tonal-spot", mode: "dark", contrast: 0 }) ?? [])
+      if (await removeOurs(b, session, `${d.dir}/${x.file}`)) done.push(`${t.label}: ${x.file} entfernt`);
   }
   await b.log([`=== Linux zurückgesetzt (Sicherung ${session})`, ...done.map((l) => `  ${l}`)]).catch(() => undefined);
   return done;

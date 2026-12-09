@@ -10,6 +10,7 @@ something does not work. Feature overview: [README](../README.md).
 - [Apply on Linux](#apply-on-linux)
   - [Built-in (no scripts needed)](#built-in-no-scripts-needed)
   - [Own scripts (wallthemes + fontgen)](#own-scripts-wallthemes--fontgen)
+- [Light + dark as a pair](#light--dark-as-a-pair)
 - [Exports without applying](#exports-without-applying)
 - [Share and take along](#share-and-take-along)
 - [Privacy and offline use](#privacy-and-offline-use)
@@ -147,6 +148,29 @@ A matching `fontgen` only needs to understand `use <profile>` and `define studio
 your configs (e.g. GTK `font-name`, terminal config, editor settings). The **Export** tab also offers a
 *fontgen profile* (TOML) if your script reads profiles from `~/.config/fontgen/config.toml`.
 
+## Light + dark as a pair
+
+One theme can be **light and dark at the same time**. Tick **Light + dark as a pair – follows the system** in the
+**Color** section. Both halves are shown next to each other; the mode you picked (`D`/`H`) is the *default*.
+
+- **Apps that can switch by themselves get both versions** and follow your system's light/dark setting:
+  VS Code (the extension contains “<Name> Light” and “<Name> Dark”, plus `window.autoDetectColorScheme`),
+  Windows Terminal (two schemes, `colorScheme: {light, dark}`), Ghostty (`theme = light:…,dark:…`), kitty 0.38+
+  (`light-theme.auto.conf` / `dark-theme.auto.conf`), WezTerm (a Lua snippet that picks the scheme) and CSS
+  variables (`prefers-color-scheme` plus `.dark`/`.light` classes).
+- **All other formats** (GTK, Hyprland, Waybar, rofi …) use the default mode. The Export section says so above
+  the file list.
+- **Individually changed colors** (overrides) belong to the default mode only – a dark surface color would not
+  fit the light half.
+- **Apply on Windows**: Windows Terminal and VS Code follow the system; Theme Studio leaves the Windows light/dark
+  switch alone, so whatever you set in Windows decides. The background service remembers the pair, too.
+- **Apply on Linux** (built-in and `install.sh`): kitty and Ghostty get the files for both modes. Without a pair,
+  or on reset, only files written by Theme Studio are removed.
+- **Preview**: Preview › Desktop shows light and dark side by side automatically.
+- **Collection and sharing**: pair cards are split diagonally and show two color strips; the theme card image
+  shows two terminals. In the share dialog, **Share as a pair – light + dark, follows the system** turns a
+  single theme into a pair for the link, post text, image and file – without changing your saved theme.
+
 ## Exports without applying
 
 The **Export** tab writes files you can use anywhere: theme file (re-importable), VS Code extension (`.vsix`),
@@ -189,7 +213,8 @@ bash install.sh --undo     # restore the state before the last run
 - **Image** – a theme card as PNG, landscape 1200×630 or square 1080×1080: wallpaper, mini terminal, main colors
   and the 16 terminal colors. Copy it or download it – for places where links show no preview.
 - **File** – the theme file (`.theme.json`), importable anywhere, also offline.
-- **Share as a pair with the light/dark version …** – the same theme in both modes as one link.
+- **Share as a pair – light + dark, follows the system** – shares the theme as a [pair](#light--dark-as-a-pair)
+  that switches with the system (one theme, not two).
 
 **Several themes at once:** Collection › ⋯ › **Share several …**, tick the themes, **Share …**. You get one link,
 one post text (one line per theme) and one file (`theme-studio-N-themes.theme.json`) for all of them – up to 24.

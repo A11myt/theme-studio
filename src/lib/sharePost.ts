@@ -3,6 +3,7 @@
 import { effectiveSource, palette, SCHEMES, type ThemeSettings } from "./color";
 import type { Fonts } from "./fonts";
 import { t } from "./i18n";
+import { modeLabel } from "./modes";
 
 export type PostFormat = "text" | "markdown";
 
@@ -17,7 +18,7 @@ export function postColors(settings: ThemeSettings): [string, string][] {
 
 export function postText(format: PostFormat, name: string, settings: ThemeSettings, fonts: Fonts, link: string): string {
   const scheme = SCHEMES[settings.scheme].label;
-  const mode = settings.mode === "dark" ? t("dunkel") : t("hell");
+  const mode = modeLabel(settings);
   const source = effectiveSource(settings);
   const colors = postColors(settings);
   const font = fonts.mono || fonts.ui;
@@ -47,7 +48,7 @@ export function postText(format: PostFormat, name: string, settings: ThemeSettin
 export function setPostText(format: PostFormat, themes: { name: string; settings: ThemeSettings }[], link: string): string {
   const row = (x: { name: string; settings: ThemeSettings }) => {
     const c = palette(x.settings);
-    return { name: x.name, kind: `${SCHEMES[x.settings.scheme].label} · ${x.settings.mode === "dark" ? t("dunkel") : t("hell")}`, primary: c.primary, surface: c.surface };
+    return { name: x.name, kind: `${SCHEMES[x.settings.scheme].label} · ${modeLabel(x.settings)}`, primary: c.primary, surface: c.surface };
   };
   const rows = themes.map(row);
   const head = t("{n} Themes aus Theme Studio", { n: themes.length });

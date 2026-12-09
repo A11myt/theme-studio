@@ -156,3 +156,34 @@ describe("Linux eingebaut: Bausteine", () => {
     expect(alacrittyInclude(out, 'import = ["x"]')).toBe(out);
   });
 });
+
+describe("Linux eingebaut: hell + dunkel als Paar", () => {
+  const PAIR = { ...SETTINGS, pair: true };
+  it("kitty bekommt Autodateien, Ghostty theme = light:…,dark:… mit Dateien in themes/", async () => {
+    const { b, fs } = fakeLinux({ [`${C}/kitty/kitty.conf`]: KITTY, [`${C}/ghostty/config`]: "font-size = 11\n" });
+    await applyLinux(b, { name: "Paar", settings: PAIR });
+    expect(fs.get(`${C}/kitty/dark-theme.auto.conf`)).toContain(`background ${palette(SETTINGS).background}`);
+    expect(fs.get(`${C}/kitty/light-theme.auto.conf`)).toContain(`background ${palette({ ...SETTINGS, mode: "light" }).background}`);
+    expect(fs.get(`${C}/ghostty/theme-studio`)).toContain("theme = light:theme-studio-light,dark:theme-studio-dark");
+    expect(fs.has(`${C}/ghostty/themes/theme-studio-dark`)).toBe(true);
+  });
+
+  it("ohne Paar verschwinden eigene Autodateien wieder, fremde bleiben; Zurücksetzen räumt alles weg", async () => {
+    const { b, fs } = fakeLinux({ [`${C}/kitty/kitty.conf`]: KITTY, [`${C}/ghostty/config`]: "", [`${C}/ghostty/themes/theme-studio-light`]: "background = #ffffff\n" });
+    await applyLinux(b, { name: "Paar", settings: PAIR });
+    await applyLinux(b, { name: "Einzeln", settings: SETTINGS });
+    expect(fs.has(`${C}/kitty/dark-theme.auto.conf`)).toBe(false);
+    expect(fs.has(`${C}/ghostty/themes/theme-studio-dark`)).toBe(false);
+    await applyLinux(b, { name: "Paar", settings: PAIR });
+    await resetLinux(b);
+    expect([...fs.keys()].filter((p) => p.includes(".auto.conf") || p.includes("/themes/theme-studio-dark"))).toEqual([]);
+  });
+
+  it("eigene Autodateien des Nutzers bleiben bei einem Theme ohne Paar unberührt", async () => {
+    const mine = "# mein helles Theme\nbackground #ffffff\n";
+    const { b, fs } = fakeLinux({ [`${C}/kitty/kitty.conf`]: KITTY, [`${C}/kitty/light-theme.auto.conf`]: mine });
+    await applyLinux(b, { name: "Einzeln", settings: SETTINGS });
+    await resetLinux(b);
+    expect(fs.get(`${C}/kitty/light-theme.auto.conf`)).toBe(mine);
+  });
+});

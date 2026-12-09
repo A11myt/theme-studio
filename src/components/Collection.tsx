@@ -8,6 +8,8 @@ import { Desktop, type Os } from "./Desktop";
 import { MoreMenu } from "./MoreMenu";
 import { comboText, shortcuts } from "../lib/keys";
 import { t } from "../lib/i18n";
+import { modeLabel, otherMode, pairPalettes } from "../lib/modes";
+import type { Palette, ThemeSettings } from "../lib/color";
 
 interface Props {
   themes: StoredTheme[];
@@ -23,6 +25,26 @@ interface Props {
   onNew?: () => void;                              // zum Bereich Farbe, neues Theme bauen
   onBackup?: () => void;                           // Sammlung sichern & wiederherstellen
   onShareMany?: (themes: StoredTheme[]) => void;   // mehrere ausgewählte Themes als ein Link/eine Datei teilen
+}
+
+/** Vorschau einer Karte: bei einem Paar diagonal geteilt – links der Standard-Modus, rechts der andere. */
+function Thumb({ settings, c, ...rest }: { settings: ThemeSettings; c: Palette } & Omit<Parameters<typeof Desktop>[0], "c">) {
+  if (!settings.pair) return <Desktop c={c} {...rest} />;
+  const other = pairPalettes(settings)[otherMode(settings.mode)];
+  return (
+    <span className="tc-pair">
+      <Desktop c={c} {...rest} />
+      <span className="tc-pair-other" aria-hidden="true"><Desktop c={other} {...rest} /></span>
+    </span>
+  );
+}
+
+/** Farbstreifen unter dem Namen – bei einem Paar beide Hälften (Standard zuerst). */
+function Strips({ settings, c }: { settings: ThemeSettings; c: Palette }) {
+  const strip = (p: Palette, key?: string) => <span className="strip" key={key}>{[p.primary, p.secondary, p.tertiary, p.surface].map((x, i) => <i key={i} style={{ background: x }} />)}</span>;
+  if (!settings.pair) return strip(c);
+  const other = pairPalettes(settings)[otherMode(settings.mode)];
+  return <span className="tc-strips" title={modeLabel(settings)}>{strip(c, "a")}{strip(other, "b")}</span>;
 }
 
 /** Bis zu so vielen Themes füllt eine Tipp-Karte die sonst leere Fläche. */
@@ -94,7 +116,7 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
         <div className="pick-bar" role="region" aria-label={t("Auswahl zum Teilen")}>
           <span className="grow" data-testid="pick-count">{picked.size
             ? t(picked.size === 1 ? "1 Theme ausgewählt" : "{n} Themes ausgewählt", { n: picked.size })
-            : t("Themes zum Teilen antippen – z. B. hell und dunkel als Paar.")}</span>
+            : t("Themes zum Teilen antippen – z. B. mehrere zum selben Wallpaper.")}</span>
           <button type="button" className="ghost" onClick={() => setPicked(picked.size === shown.length ? new Set() : new Set(shown.map((x) => x.id)))}>
             {picked.size === shown.length ? t("Keine") : t("Alle")}</button>
           <button type="button" className="ghost" onClick={() => setPicked(null)}>{t("Abbrechen")}</button>
@@ -112,11 +134,11 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
               {picked ? (
                 <label className="tc-preview tc-pick">
                   <input type="checkbox" checked={picked.has(th.id)} onChange={() => togglePick(th.id)} aria-label={t("{name} auswählen", { name: th.name })} />
-                  <Desktop c={c} os={os} image={th.imageId ? urls[th.imageId] : undefined} fonts={f} />
+                  <Thumb settings={th.settings} c={c} os={os} image={th.imageId ? urls[th.imageId] : undefined} fonts={f} />
                 </label>
               ) : (
               <button type="button" className="tc-preview" onClick={() => onOpen(th)} title={t("Öffnen")} aria-label={t("Theme {name} öffnen", { name: th.name })}>
-                <Desktop c={c} os={os} image={th.imageId ? urls[th.imageId] : undefined} fonts={f} />
+                <Thumb settings={th.settings} c={c} os={os} image={th.imageId ? urls[th.imageId] : undefined} fonts={f} />
               </button>
               )}
               <div className="tc-body">
@@ -134,10 +156,10 @@ export function Collection({ themes, urls, os, onOpen, onUpdate, onDuplicate, on
                 ) : (
                   <span className="tc-name" onDoubleClick={() => setRenaming(th.id)}>
                     <b>{th.name}</b>
-                    <small>{[SCHEMES[th.settings.scheme].label, th.settings.mode === "dark" ? t("dunkel") : t("hell"), f.mono].filter(Boolean).join(" · ")}</small>
+                    <small>{[SCHEMES[th.settings.scheme].label, modeLabel(th.settings), f.mono].filter(Boolean).join(" · ")}</small>
                   </span>
                 )}
-                <span className="strip">{[c.primary, c.secondary, c.tertiary, c.surface].map((x, i) => <i key={i} style={{ background: x }} />)}</span>
+                <Strips settings={th.settings} c={c} />
               </div>
               {!picked && <div className="tc-actions">
                 {onApply

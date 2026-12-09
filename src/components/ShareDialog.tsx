@@ -19,7 +19,6 @@ interface Props extends ShareTarget {
   onDownload: (filename: string, text: string) => void;
   onDownloadBytes: (filename: string, bytes: Uint8Array) => void;
   onFlash: (message: string, ms?: number) => void;
-  onSharePair?: () => void;      // zusammen mit der hellen bzw. dunklen Fassung teilen
 }
 
 const canCopyImage = () => typeof ClipboardItem !== "undefined" && typeof navigator !== "undefined" && !!navigator.clipboard?.write;
@@ -27,7 +26,7 @@ const toBlob = (canvas: HTMLCanvasElement) => new Promise<Blob>((ok, fail) => ca
 
 const canNativeShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onDownload, onDownloadBytes, onFlash, onSharePair }: Props) {
+export function ShareDialog({ name, settings: own, fonts, image, onClose, onCopy, onDownload, onDownloadBytes, onFlash }: Props) {
   const sheetRef = useRef<HTMLDivElement>(null);
   useDialog(sheetRef);
   const closeRef = useRef(onClose);
@@ -38,6 +37,9 @@ export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onD
     return () => window.removeEventListener("keydown", esc);
   }, []);
 
+  // Einzelnes Theme als Paar teilen: Link, Text, Bild und Datei tragen dann beide Modi (ein Theme, das mit dem System umschaltet)
+  const [asPair, setAsPair] = useState(false);
+  const settings = useMemo(() => (asPair && !own.pair ? { ...own, pair: true } : own), [own, asPair]);
   const [format, setFormat] = useState<PostFormat>("text");
   const link = useMemo(() => shareLink(name, settings, fonts), [name, settings, fonts]);
   const post = useMemo(() => postText(format, name, settings, fonts, link), [format, name, settings, fonts, link]);
@@ -79,6 +81,12 @@ export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onD
           <button type="button" className="ghost icon" onClick={onClose} aria-label={t("Schließen")}><X size={16} aria-hidden="true" /></button>
         </div>
         <div className="pad share-body">
+          {!own.pair && (
+            <label className="check share-pair">
+              <input type="checkbox" checked={asPair} onChange={(e) => setAsPair(e.target.checked)} />
+              <span>{t("Als Paar teilen – hell + dunkel, folgt dem System")}</span>
+            </label>
+          )}
           <ul className="share-colors" aria-label={t("Hauptfarben")}>
             {colors.map(([label, hex]) => (
               <li key={label}><i style={{ background: hex }} aria-hidden="true" /><span>{label}</span><code>{hex}</code></li>
@@ -95,12 +103,6 @@ export function ShareDialog({ name, settings, fonts, image, onClose, onCopy, onD
                 <button type="button" className="ghost" onClick={() => void navigator.share({ title: name, text: t("Theme „{name}“ aus Theme Studio", { name }), url: link }).catch(() => undefined)}>{t("Teilen …")}</button>
               )}
             </div>
-            {onSharePair && (
-              <div className="share-row end">
-                <button type="button" className="ghost" onClick={onSharePair}>
-                  {settings.mode === "dark" ? t("Mit heller Fassung als Paar teilen …") : t("Mit dunkler Fassung als Paar teilen …")}</button>
-              </div>
-            )}
           </section>
 
           <section>

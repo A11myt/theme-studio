@@ -10,6 +10,7 @@ etwas nicht klappt. Funktionsüberblick: [README](../README.de.md).
 - [Anwenden unter Linux](#anwenden-unter-linux)
   - [Eingebaut (ohne eigene Skripte)](#eingebaut-ohne-eigene-skripte)
   - [Eigene Skripte (wallthemes + fontgen)](#eigene-skripte-wallthemes--fontgen)
+- [Hell + dunkel als Paar](#hell--dunkel-als-paar)
 - [Exportieren ohne Anwenden](#exportieren-ohne-anwenden)
 - [Teilen und mitnehmen](#teilen-und-mitnehmen)
 - [Datenschutz und offline](#datenschutz-und-offline)
@@ -151,6 +152,30 @@ Ein passendes `fontgen` muss nur `use <profil>` und `define studio …` verstehe
 Konfigurationen schreiben (z. B. GTK `font-name`, Terminal-Konfig, Editor-Einstellungen). Der Bereich **Export**
 bietet außerdem ein *fontgen-Profil* (TOML), falls dein Skript Profile aus `~/.config/fontgen/config.toml` liest.
 
+## Hell + dunkel als Paar
+
+Ein Theme kann **hell und dunkel zugleich** sein. Im Bereich **Farbe** **Hell + dunkel als Paar – folgt dem System**
+ankreuzen. Beide Hälften stehen nebeneinander; der gewählte Modus (`D`/`H`) ist der *Standard*.
+
+- **Programme, die selbst umschalten können, bekommen beide Fassungen** und folgen der Hell/Dunkel-Einstellung
+  des Systems: VS Code (die Erweiterung enthält „<Name> Light“ und „<Name> Dark“, dazu
+  `window.autoDetectColorScheme`), Windows Terminal (zwei Schemata, `colorScheme: {light, dark}`), Ghostty
+  (`theme = light:…,dark:…`), kitty ab 0.38 (`light-theme.auto.conf` / `dark-theme.auto.conf`), WezTerm
+  (Lua-Schnipsel, der das Schema wählt) und CSS-Variablen (`prefers-color-scheme` plus Klassen `.dark`/`.light`).
+- **Alle anderen Formate** (GTK, Hyprland, Waybar, rofi …) nutzen den Standard-Modus. Der Bereich Export sagt das
+  über der Dateiliste.
+- **Einzeln angepasste Farben** (Überschreibungen) gehören nur zum Standard-Modus – eine dunkle Fläche passt nicht
+  in die helle Hälfte.
+- **Anwenden unter Windows**: Windows Terminal und VS Code folgen dem System; den Hell/Dunkel-Schalter von Windows
+  lässt Theme Studio in Ruhe – es gilt, was du in Windows eingestellt hast. Auch der Hintergrunddienst merkt sich
+  das Paar.
+- **Anwenden unter Linux** (eingebaut und `install.sh`): kitty und Ghostty bekommen die Dateien für beide Modi.
+  Ohne Paar oder beim Zurücksetzen werden nur Dateien entfernt, die Theme Studio selbst geschrieben hat.
+- **Vorschau**: Vorschau › Desktop zeigt hell und dunkel automatisch nebeneinander.
+- **Sammlung und Teilen**: Paar-Karten sind diagonal geteilt und haben zwei Farbstreifen, die Theme-Karte als Bild
+  zeigt zwei Terminals. Im Teilen-Dialog macht **Als Paar teilen – hell + dunkel, folgt dem System** aus einem
+  einzelnen Theme ein Paar für Link, Post-Text, Bild und Datei – dein gespeichertes Theme bleibt, wie es ist.
+
 ## Exportieren ohne Anwenden
 
 Der Bereich **Export** schreibt Dateien, die du überall nutzen kannst: Theme-Datei (wieder importierbar),
@@ -195,7 +220,8 @@ bash install.sh --undo     # Stand vor dem letzten Lauf wiederherstellen
 - **Bild** – eine Theme-Karte als PNG, quer 1200×630 oder quadratisch 1080×1080: Wallpaper, Mini-Terminal,
   Hauptfarben und die 16 Terminalfarben. Kopieren oder herunterladen – für Orte, an denen Links keine Vorschau zeigen.
 - **Datei** – die Theme-Datei (`.theme.json`), überall importierbar, auch offline.
-- **Mit heller/dunkler Fassung als Paar teilen …** – dasselbe Theme in beiden Modi als ein Link.
+- **Als Paar teilen – hell + dunkel, folgt dem System** – teilt das Theme als [Paar](#hell--dunkel-als-paar),
+  das mit dem System umschaltet (ein Theme statt zweier).
 
 **Mehrere Themes auf einmal:** Sammlung › ⋯ › **Mehrere teilen …**, Themes ankreuzen, **Teilen …**. Es gibt einen
 Link, einen Post-Text (eine Zeile je Theme) und eine Datei (`theme-studio-N-themes.theme.json`) für alle – bis zu 24.

@@ -19,6 +19,7 @@ eher halten. Punkte mit Entscheidungsbedarf stehen zusätzlich in [`TODO-Jason.m
 | 9 | **Doku-Links geprüft** | Doku | Anker im Handbuch (de/en) gingen nach Übersetzungen leicht kaputt | erledigt (2026-12-07): `test/docs.test.ts` prüft relative Links und #Anker (GitHub-Slugs) in README, CONTRIBUTING, CHANGELOG und `docs/` |
 | 11 | **Themes teilen und mitnehmen** | Design/UX, Vertrieb | Teilen war ein unsichtbares „Link kopieren“, die Sammlung lag nur in IndexedDB | erledigt (2026-12-08, PR #21): Teilen-Dialog, Theme-Karte als PNG, Ankunftsleiste, mehrere Themes als ein Link, Sammlung sichern/wiederherstellen |
 | 10 | **Echtes Icon im Web** | Design/Vertrieb | Landingpage zeigte das Logo der v0-Vorlage, die Web-App hatte kein Favicon | erledigt (2026-12-07): `public/icon.svg` nach dem App-Icon, Platzhalter entfernt; `test/docs.test.ts` prüft auch alle Links/Bilder der Landingpage |
+| 12 | **Hell + dunkel als Paar** | Design/UX | Wer abends auf dunkel umschaltet, hatte ein falsches Terminal/VS Code oder musste zwei Themes pflegen | erledigt (2026-12-08, PR #22): Paar-Modell, Exporte mit Umschaltung (VS Code, Windows Terminal, Ghostty, kitty, WezTerm, CSS), Anwenden Windows/Linux, Sammlung/Teilen; Test auf echten Systemen offen |
 
 ## Danach
 
